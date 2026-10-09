@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Backups and scratch work
+*.bak
+scratch/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Node and Cloudflare tooling (from slice 5)
+node_modules/
+.wrangler/
+
+# Secrets stay local; scripts/check.py also refuses them
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key

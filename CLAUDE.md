@@ -1,0 +1,103 @@
+# Time Capsule (working title)
+
+An accessible app for every age to document anything (life stories, trips, a child's picture journal) by AI
+interview, speech, writing, photos and optional location, then turn it into keepsakes such as books.
+Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI languages at launch.
+
+## Start every session
+- Open the session in this folder (`/Users/zim/Claude Code/time-capsule`), not the parent. The parent is the
+  Nomadic Almanac repo, and this file and `.claude/launch.json` only load from here.
+- Read this file and `docs/HANDOFF.md`, then only the current slice in `docs/PLAN.md` and the files it names.
+- One slice per session (`/slice`), then `/handoff`. Sonnet builds; Opus only for planning and hard bugs.
+
+## Stack
+- Plain ES modules, no frontend build step, no framework: HTML, CSS and JS served from `site/`.
+- Cloudflare Pages: `site/` is the only published folder; `functions/` is the API (Pages Functions);
+  D1 (database), R2 (photos, voice clips, PDFs), Workers AI. The Claude API is called only from Functions.
+- Scripts are Python 3.9 (the macOS system python3): no 3.10+ syntax. There is no Homebrew on this Mac.
+- Node is not installed until slice 5 (for wrangler only). Until then `jsc -m` parses JS inside check.py.
+
+## Layout
+```text
+site/index.html             entry; loads js/app.js
+site/js/app.js              router only (300 lines max, guarded)
+site/js/screens/<name>.js   one module per screen
+site/js/lib/                shared helpers: i18n, store (schema version + migrations), api, voice, ui
+site/css/tokens.css         every colour, size, space and radius, day and night; the only place for raw values
+site/css/app.css            layout and components (split per screen when it grows)
+site/data/                  JSON fetched lazily by the screen that needs it: i18n/<lang>.json, formats/, example/
+site/_headers               CSP and security headers (Cloudflare Pages)
+functions/api/...           one file per endpoint; functions/_lib/ holds shared server helpers
+migrations/                 numbered D1 SQL migrations
+scripts/check.py            all guards;  scripts/build-manifest.py  asset manifest (offline, slice 18)
+docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDOFF.md  last session to next
+```
+
+## Commands
+- `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest. It is also
+  the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone) and the CI job.
+- Static preview (slices 1 to 4): preview_start `time-capsule`, which serves `site/` at http://127.0.0.1:8460.
+- Full-stack preview (slice 5 on): `npx wrangler pages dev site --port 8460`; launch.json is updated then.
+- Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Recipe:
+  `~/.claude/projects/-Users-zim-Claude-Code/memory/headless-chrome-cdp-capture.md`.
+  The in-app Browser pane is always hidden: use it for numbers (javascript_tool), never for layout.
+
+## Conventions
+- One module per screen. No source file over 1,500 lines (JS and CSS); `app.js` 300 lines max.
+- Tokens only: no raw colours, px sizes or inline styles outside `tokens.css`. Sizes in rem.
+- Every UI string comes from `site/data/i18n/<lang>.json`; `en.json` is the reference; no hard-coded text.
+- CSS logical properties only (`margin-inline-start`, `inset-inline-end`, `text-align: start`).
+  `/* rtl-ok */` is allowed only for print page geometry. `dir="rtl"` for Hebrew and Arabic.
+- Data is JSON loaded lazily; no data in JS globals.
+- Keepsake formats are data (`site/data/formats/<id>.json`); a new format needs no new screen.
+
+## Accessibility floor (hard requirement)
+- Contrast, day and night: normal text 7:1, large bold text (24px and up) 4.5:1, graphics and borders 3:1.
+- Tap targets 64px or more; the main emblem 160px or more across on a phone. Text size to 200% without breakage.
+- One main action per screen; every icon has a text label; no time limits; no gesture-only or drag-only actions;
+  undo instead of confirm dialogs; help one tap away; respect reduced motion.
+- A mic on every text box (speech becomes text) and a speaker on every text (read aloud). Captions for every
+  spoken question. Voice is user-terminated: tap to start, tap Done; never auto-stop on silence.
+- axe-core (vendored under `tools/`, never shipped): zero serious or critical issues on every screen.
+
+## Product rules
+- Capture, then entries, collections and keepsakes. Entries belong to profiles; a parent owns child profiles.
+- Never lose a recording or an answer: save locally first, upload after, retry.
+- The AI writer never invents facts; uncertain details become questions to the person.
+- Location is opt-in, stored privately, and left out of shared keepsakes unless the person adds it.
+- Kid mode is picture-first with spoken prompts, and has no sharing or location unless the parent allows it.
+- The personal "feels like home" look may change the stripes, emblem symbol and stars only: never layout,
+  controls or contrast.
+
+## Design: the retro space-age poster
+- Cream poster paper by day, the navy night poster at night (follows the device). Tokens: docs/PLAN.md section 9.
+- One sun orange (#E8632A) is the only action colour; red means danger only; the stripes are rust, teal,
+  mustard and sage, never orange.
+- Motifs: the round emblem button with the stripe arc and four-point stars, a thin poster frame, stripe bands.
+- Never imitate NASA's logotype, insignia or artwork. The poster reference image is personal: never commit,
+  publish or embed it.
+
+## Security and privacy (top priority)
+- No secrets, tokens, keys or personal data in the repo, the page, logs, commits or chat. Keys live in
+  Cloudflare secrets or `.dev.vars` (gitignored; the owner creates it and types the values).
+- Every Function calls `requireUser()`; every query is scoped to profiles the user owns. R2 is private and
+  media is served only through an ownership check. Writes check the Origin header.
+- Photos: read the date and (with consent) the location in the browser, then upload a resized copy with
+  EXIF stripped.
+- AI calls only server-side, within monthly allowances and a global budget cap.
+- CSP `'self'`: no third-party scripts, fonts or CDNs on our pages; sign-in uses the provider's hosted page.
+
+## Git
+- `main` is the integration branch; never commit to it directly. `feat/<slice>`, then PR, merge, delete.
+- Branches that touch the same lines are stacked, not parallel (prove with `git merge-tree`).
+- Stage named files only (never `git add -A`); check `git branch --show-current` and `git status` first.
+- No AI-attribution lines in commits or PR bodies (the devops-kit hook rejects them).
+- Finished feature branches may be pushed and PRs opened without asking. `git fetch` before any merge claim.
+
+## Known gotchas
+- The parent folder is the Nomadic Almanac repo; this folder is excluded there via its `.git/info/exclude`.
+  Never run git for this project from the parent.
+- Cloudflare Pages deploys every push (main is production, other branches are previews); the guards run in
+  GitHub Actions alongside, not as a deploy gate. Keep `main` green.
+- Geolocation: start a watch only when permission is already 'granted' or after a tap (re-prompt trap).
+- Service worker (slice 18): media goes in its own cache that a deploy never deletes.

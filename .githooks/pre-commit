@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs every guard before each commit; any failure blocks the commit. CI runs the same checks.
+# Enabled per clone with: git config core.hooksPath .githooks
+exec python3 scripts/check.py
