@@ -4,8 +4,9 @@ Desk research from the kickoff, 2026-10-10. Prices and features change often, so
 it anywhere. Every row links its main source; the method and its caveats are at the end.
 
 ## Summary
-- The nearest competitors are memoir services: Storyworth, Remento, StoriedLife, Meminto and at least eight small
-  AI-interviewer start-ups. Most charge $49 to $199 up front or about $99 a year, and their keepsake is a memoir book.
+- The nearest competitors are memoir services: Storyworth, Remento, Meminto and at least eight small
+  AI-interviewer start-ups such as StoriedLife. Most charge $49 to $199 up front or about $99 a year, and their
+  keepsake is a memoir book.
 - Every product found does one job: memoir, diary, child journal, photobook or travel. None combines an AI
   interview, a live trip with location, a child's own picture journal, a birth journey and several keepsake
   formats in one account. The search covered 25 products, so this means none was found, not that none exists.
@@ -37,7 +38,7 @@ it anywhere. Every row links its main source; the method and its caveats are at 
   guided phone interviewer. Mixbook launched Story Mode, Day One sells AI chat on Gold, and Tinybeans, which bought
   Qeepsake on 2025-11-03, announced plans for AI journaling, voice and video transcription, and books within a year.
 - Free platform features (Gemini Storybook, Apple Journal) will likely lower what people pay for "AI writes it".
-- At least eight small AI memoir products sell at $0 to $99: StoriedLife, Life-Story.ai, Memoirji, memoir.bot,
+- At least eight small AI memoir products sell mostly at $0 to $99: StoriedLife, Life-Story.ai, Memoirji, memoir.bot,
   Legacium, ChatMemoir, Autograph and Alfaaz. Only StoriedLife's launch date (June 2025) is confirmed.
 - HereAfter AI is reported to be closing. Buyers will ask what happens to their stories if a service stops.
 - Mixbook, Chatbooks, Polarsteps and FindPenguins already print at scale. Non-Latin typesetting is a barrier and
