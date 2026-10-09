@@ -268,7 +268,9 @@ Each slice is one Sonnet session: `/slice`, build on `feat/<slice>`, verify at 3
   the PR preview URL works.
 - **Verify:** check.py; CDP screenshots (375 and 1280, day and night, Hebrew at 375); curl; CI green.
 
-**2. Name and domain.** Movable; blocks nothing before launch.
+**2. Name and domain.** Movable; blocks nothing before launch. Status: research done
+(`docs/NAMING.md`, `scripts/domain-check.py`, 2026-10-10); waiting for your choice, the trademark check and
+the registration. Competitors: `docs/COMPETITORS.md`.
 - **Goal:** a final name with an available domain.
 - **Files:** `scripts/domain-check.py` (registry RDAP lookups), `docs/NAMING.md`, app name in
   `site/data/i18n/*.json` and `site/index.html`.
