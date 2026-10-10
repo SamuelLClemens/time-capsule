@@ -20,7 +20,8 @@
 ## Not done / known issues
 - No app code yet; slice 1 builds the skeleton.
 - Node is not installed; it is needed from slice 5.
-- The name and competitor research from the kickoff conversation lands on its own branch and PR.
+- The name and competitor research from the kickoff conversation is in `docs/NAMING.md` and
+  `docs/COMPETITORS.md` (branch `feat/name-research`).
 
 ## Open decisions (need the user)
 1. Where the database and media are stored (one region such as the EU, or automatic). Needed before slice 5.
