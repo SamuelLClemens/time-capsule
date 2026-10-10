@@ -1,5 +1,7 @@
 # Slice 9: Photos
 
+Issue: [#16](https://github.com/SamuelLClemens/time-capsule/issues/16).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`.
 
 - **Goal:** add photos privately, with dates and optional places.

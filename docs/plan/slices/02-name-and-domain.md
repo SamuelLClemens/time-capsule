@@ -1,5 +1,7 @@
 # Slice 2: Name and domain
 
+Issue: [#9](https://github.com/SamuelLClemens/time-capsule/issues/9).
+
 Movable; blocks nothing before launch. Status: research done
 (`docs/research/naming.md`, `scripts/domain-check.py`, 2026-10-10); waiting for your choice, the trademark check and
 the registration. Competitors: `docs/research/competitors/README.md`.

@@ -1,5 +1,7 @@
 # Slice 25: Public launch
 
+Issue: [#32](https://github.com/SamuelLClemens/time-capsule/issues/32).
+
 Read also: `docs/plan/legal.md`, `docs/plan/security.md`, `docs/plan/accessibility.md`, `docs/plan/languages.md`.
 
 - **Goal:** anyone can sign up on the public domain, with the sign-offs, protections and statements in

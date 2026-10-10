@@ -1,5 +1,7 @@
 # Slice 15: More formats
 
+Issue: [#22](https://github.com/SamuelLClemens/time-capsule/issues/22).
+
 Read also: `docs/plan/keepsakes.md`, `docs/plan/languages.md`, `docs/plan/design.md`.
 
 - **Goal:** the remaining launch formats, and keepsakes in another language.

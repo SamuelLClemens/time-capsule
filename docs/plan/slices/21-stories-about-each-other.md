@@ -1,5 +1,7 @@
 # Slice 21: Stories about each other
 
+Issue: [#28](https://github.com/SamuelLClemens/time-capsule/issues/28).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** people tell stories about each other and together, and a story about someone reaches others

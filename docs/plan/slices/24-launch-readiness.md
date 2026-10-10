@@ -1,5 +1,7 @@
 # Slice 24: Launch readiness
 
+Issue: [#31](https://github.com/SamuelLClemens/time-capsule/issues/31).
+
 Read also: `docs/plan/security.md`, `docs/plan/data.md`, `docs/plan/legal.md`, `docs/plan/accessibility.md`.
 
 - **Goal:** everything a person puts in can come out and can be deleted, the limits are fair, and the

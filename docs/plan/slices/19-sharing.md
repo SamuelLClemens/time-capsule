@@ -1,5 +1,7 @@
 # Slice 19: Sharing
 
+Issue: [#26](https://github.com/SamuelLClemens/time-capsule/issues/26).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`.
 
 - **Goal:** a person shares a keepsake through a private link that they can revoke.

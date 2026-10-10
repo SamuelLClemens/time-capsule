@@ -1,5 +1,7 @@
 # Slice 5: Backend foundations
 
+Issue: [#12](https://github.com/SamuelLClemens/time-capsule/issues/12).
+
 Read also: `docs/plan/architecture.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/guards.md`, `docs/plan/decisions.md`.
 
 - **Goal:** the server side exists and is testable on localhost.

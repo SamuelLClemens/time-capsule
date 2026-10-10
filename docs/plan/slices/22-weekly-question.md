@@ -1,5 +1,7 @@
 # Slice 22: Weekly question
 
+Issue: [#29](https://github.com/SamuelLClemens/time-capsule/issues/29).
+
 Read also: `docs/plan/product.md`, `docs/plan/security.md`, `docs/plan/legal.md`, `docs/plan/languages.md`.
 
 - **Goal:** people who opt in get one gentle question a week by email, in their language, and answer it in

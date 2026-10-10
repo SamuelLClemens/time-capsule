@@ -1,5 +1,7 @@
 # Slice 14: Keepsake engine
 
+Issue: [#21](https://github.com/SamuelLClemens/time-capsule/issues/21).
+
 Read also: `docs/plan/keepsakes.md`, `docs/plan/design.md`, `docs/plan/accessibility.md`.
 
 - **Goal:** the first keepsakes: Photobook and Autobiography.

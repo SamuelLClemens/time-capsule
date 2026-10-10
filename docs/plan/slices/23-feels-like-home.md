@@ -1,5 +1,7 @@
 # Slice 23: Feels like home
 
+Issue: [#30](https://github.com/SamuelLClemens/time-capsule/issues/30).
+
 Can move to after launch.
 
 Read also: `docs/plan/design.md`, `docs/plan/accessibility.md`.

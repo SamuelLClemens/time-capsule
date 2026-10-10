@@ -1,5 +1,7 @@
 # Slice 4: Design system and accessibility base
 
+Issue: [#11](https://github.com/SamuelLClemens/time-capsule/issues/11).
+
 Read also: `docs/plan/design.md`, `docs/plan/accessibility.md`, `docs/plan/languages.md`, `docs/plan/guards.md`.
 
 - **Goal:** the chosen look as reusable tokens and components, with accessibility measured.

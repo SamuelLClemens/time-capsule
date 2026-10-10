@@ -1,5 +1,7 @@
 # Slice 13: Family and kid mode
 
+Issue: [#20](https://github.com/SamuelLClemens/time-capsule/issues/20).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** a child keeps a picture journal under a parent's account.

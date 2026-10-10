@@ -1,5 +1,7 @@
 # Slice 3: Style gate
 
+Issue: [#10](https://github.com/SamuelLClemens/time-capsule/issues/10).
+
 Read also: `docs/plan/design.md`, `docs/plan/accessibility.md`, `docs/plan/languages.md`.
 
 - **Goal:** you choose how strong the poster look is.

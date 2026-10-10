@@ -1,5 +1,7 @@
 # Slice 20: Circles and people
 
+Issue: [#27](https://github.com/SamuelLClemens/time-capsule/issues/27).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** a family or a group of friends shares a private circle, and the circle knows its people and how

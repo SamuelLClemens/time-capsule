@@ -1,5 +1,7 @@
 # Slice 6: Sign-in and profiles
 
+Issue: [#13](https://github.com/SamuelLClemens/time-capsule/issues/13).
+
 Read also: `docs/plan/architecture.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** people sign in without passwords and see only their own data.

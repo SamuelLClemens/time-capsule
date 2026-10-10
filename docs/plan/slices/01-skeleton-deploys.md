@@ -1,5 +1,7 @@
 # Slice 1: Skeleton deploys
 
+Issue: [#8](https://github.com/SamuelLClemens/time-capsule/issues/8).
+
 Status: next.
 
 Read also: `docs/plan/design.md`, `docs/plan/languages.md`, `docs/plan/accessibility.md`, `docs/plan/security.md`.
