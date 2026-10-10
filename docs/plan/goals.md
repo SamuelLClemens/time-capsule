@@ -1,5 +1,10 @@
 # Goals and non-goals
 
+**Position:** for families and friends who want their stories kept, this is the free, accessible place where
+every generation tells any kind of story, by talking, writing or photos, alone or together, in 11 languages
+including Hebrew and Arabic, and turns it into keepsakes. The evidence is in
+`docs/research/competitors/positioning.md`.
+
 **v1 goals (public launch at slice 25)**
 - Anyone can document anything by AI interview, speech, writing, photos and optional location.
 - Every screen is usable by an elderly person and by a five-year-old with a parent: large, calm, spoken.

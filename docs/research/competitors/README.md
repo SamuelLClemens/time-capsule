@@ -9,13 +9,15 @@ it anywhere. Every row links its main source; the method and its caveats are at 
   keepsake is a memoir book.
 - Every product found does one job: memoir, diary, child journal, photobook or travel. None combines an AI
   interview, a live trip with location, a child's own picture journal, a birth journey and several keepsake
-  formats in one account. The search covered 25 products, so this means none was found, not that none exists.
+  formats in one account. The search covered 27 products, so this means none was found, not that none exists.
 - Languages are the clearest gap. Memoir services offer one to nine interface languages, and Storyworth's 35
   story-call languages leave out Hebrew and Arabic. StoriedLife claims 30 or more, including right to left, but
   publishes no list. Only general journals come close: Day One's 26 languages include all 11 of ours and Journey's
   15 include 10, but neither runs an interview.
-- Few products document accessibility. Meminto and StoriedLife describe settings; eight App Store listings (Day
-  One, Journey, Polarsteps, Tinybeans, Chatbooks, LifeBio, HereAfter AI, ChatMemoir) declare no accessibility
+- Few products document accessibility. Meminto and StoriedLife describe settings. Day One publishes a statement
+  that targets WCAG 2.1 AA, but only for its subscription flows, and Storyworth's statement names screen
+  readers, magnifiers, voice recognition and switch access without naming a standard. Seven App Store listings
+  (Journey, Polarsteps, Tinybeans, Chatbooks, LifeBio, HereAfter AI, ChatMemoir) declare no accessibility
   features. The services that suit very old people best (Storyworth, Remento, Storii) skip the app and work by
   email, text and landline calls. A web app has to be at least that simple.
 - Free entry is rare. Among memoir products only memoir.bot (10 voice minutes), Memoirji (the first memoir) and
@@ -30,7 +32,7 @@ it anywhere. Every row links its main source; the method and its caveats are at 
 - Storyworth: a proven weekly habit, landline capture and 35 story-call languages.
 - Remento: a printed book whose QR codes play the person's voice, aimed at people in their 90s.
 - Polarsteps: scale (25 million tracked trips) and free worldwide shipping.
-- Day One: 26 languages and end-to-end encryption on the free tier.
+- Day One: 26 languages, end-to-end encryption on the free tier, and a published accessibility statement.
 - Mixbook and Chatbooks: their own print supply chains.
 
 ## Threats
@@ -43,31 +45,41 @@ it anywhere. Every row links its main source; the method and its caveats are at 
 - HereAfter AI is reported to be closing. Buyers will ask what happens to their stories if a service stops.
 - Mixbook, Chatbooks, Polarsteps and FindPenguins already print at scale. Non-Latin typesetting is a barrier and
   an opening: Storyworth's print software still lacks Korean and Thai.
+- Personalised comic books already sell. My Life in Comics prints a 32-page hardcover from a story and photos
+  for $69, and ChapterforUs sells AI-illustrated digital comics about couples from $5.99. Our illustrated
+  formats after launch enter an existing market; neither product combines an interview, trips or family
+  keepsakes.
 - Competitors sell privacy (Day One's encryption, LifeBio's HIPAA claim, Tinybeans' "privacy-first" positioning).
   Children's, birth, voice and location data will draw scrutiny.
 
 ## What this means for us
-Proposals for the owner. `docs/PLAN.md` does not include them yet.
-- Lead with languages. Hebrew and Arabic speakers have almost nothing in this category. Slice 16 already makes 11
-  reviewed languages a launch gate; keep it a gate.
-- Make accessibility checkable. Publish an accessibility statement at launch (slice 22) with the measured contrast
-  ratios and the axe results. Almost no competitor documents accessibility, so a measured claim stands out.
-- Promise export. Say "you can download everything, any time" in the tutorial and on the privacy page (slices 17,
-  21 and 22). HereAfter AI's reported closure is exactly the fear a family has.
+The owner adopted all of these on 2026-10-10 (`docs/plan/interview.md`, round 5). Each line names where the plan
+now holds it.
+- Lead with languages. Hebrew and Arabic speakers have almost nothing in this category. Slice 16 keeps 11
+  reviewed languages as a launch gate.
+- Make accessibility checkable. Slice 25 publishes an accessibility statement with the measured contrast ratios,
+  the axe results and the VoiceOver walkthrough. Day One's statement covers only its subscription flows at
+  WCAG 2.1 AA; ours covers every screen with AAA text contrast, so a measured claim stands out.
+- Promise export. Slice 17 (the tutorial) and slice 24 (settings and the privacy page, in every language) say that
+  people can download everything at any time, and slice 24 adds a statement on what happens to the stories if the
+  service stops. HereAfter AI's reported closure is exactly the fear a family has.
 - Keep the free tier honest. Competitors recover AI and printing costs through $59 to $199 prices (an inference,
-  not a sourced fact). Slice 21 sets the allowances from the measured AI cost per story, and the global budget
-  cap stays.
-- After launch, consider a phone-call or email channel for people who will never open an app. Storyworth, Remento
-  and Storii show that this group is real and paying.
-- For printed books after launch, choose a print partner that typesets Hebrew, Arabic, Chinese, Japanese and Hindi.
+  not a sourced fact). Slice 24 sets the allowances from the measured AI cost per story, and the global budget
+  cap stays. The pricing benchmark is in `pricing.md`.
+- Capture for people who will never open an app: answering by phone call or by email comes right after launch
+  (`docs/plan/after-launch.md`). Storyworth, Remento and Storii show that this group is real and paying.
+- Printed books after launch come from a print partner that typesets Hebrew, Arabic, Chinese, Japanese and Hindi.
 - The child's own journal stays behind the legal review (`docs/plan/legal.md`).
+- Beyond these proposals, the owner added circles, stories about each other with the person's approval,
+  co-authored stories, family questions and the weekly question (slices 20 to 22), and the family tree with the
+  family story keepsake right after launch. No competitor in this research combines them.
 
 ## Competitor groups
 One file per group, each a table with a source on every row:
 - `memoir.md`: memoir and life-story services
 - `care.md`: human-led and care services
 - `journals.md`: journals and family apps
-- `photobooks.md`: photobooks
+- `photobooks.md`: photobooks and personalised comics
 - `travel.md`: travel
 - `platforms.md`: free platform features
 
@@ -83,10 +95,15 @@ One file per group, each a table with a source on every row:
 
 ## Unknowns
 - Polarsteps' current Travel Book price; Chatbooks' prices from a direct read of its pricing page.
-- Storii's current official prices; LifeBio's prices.
-- The languages of Autobiographer, Legacium, Storii and memoir.bot.
+- Storii's monthly price: its 2025-12-30 post gives only $99 a year and the $119 gift box.
+- The languages of Legacium and Storii.
 - Whether Storyworth's Magic Interviews use AI (the vendor does not say).
 - StoriedLife's language count (30+ on the site, 58 in its press release).
-- Whether a personal-story graphic novel or comic product exists (none found).
+
+- A second pass on 2026-10-10 re-read the vendors' own pages for the eight closest products (Storyworth,
+  Remento, StoriedLife, Meminto, Life-Story.ai, Day One, Qeepsake, Polarsteps) and the unknowns. The kickoff
+  session re-checked its eight differences and seven resolved unknowns on the vendor pages before editing.
+  Changed rows: Storyworth, Remento, StoriedLife, Meminto, Autobiographer, memoir.bot, Storii, LifeBio, Day
+  One and Polarsteps, plus two comic products.
 
 Every source, with its date: `sources.md`.
