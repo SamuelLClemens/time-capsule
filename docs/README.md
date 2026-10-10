@@ -1,0 +1,39 @@
+# Documentation map
+
+Every file under `docs/` is listed here with what it holds. Read only the files a task names, and find a
+section with grep before opening a whole file. The `docs` guard keeps each Markdown file at or under 12,000
+bytes (about 3,000 tokens), and it fails when a file is missing from this map.
+
+## Start here
+- `HANDOFF.md`: where the last session stopped, the open decisions, and the prompt for the next session.
+- `PLAN.md`: the slice list with each slice's status, and links to every plan part.
+
+## Plan parts
+- `plan/interview.md`: the owner's answers, verbatim. New rounds are appended at the end.
+- `plan/goals.md`: goals and non-goals.
+- `plan/product.md`: what the app is made of (capture, entries, collections, keepsakes) and its rules.
+- `plan/architecture.md`: each architecture decision with its reason.
+- `plan/data.md`: the database tables, the media layout and the access rules.
+- `plan/keepsakes.md`: the keepsake formats.
+- `plan/accessibility.md`: the accessibility commitments, a hard requirement.
+- `plan/languages.md`: the launch languages and the later ones.
+- `plan/design.md`: the retro space-age poster design and its tokens, with measured contrast.
+- `plan/security.md`: the security and privacy baseline.
+- `plan/guards.md`: what each guard in `scripts/guards/` checks.
+- `plan/after-launch.md`: work planned after the public launch.
+- `plan/legal.md`: the topics for the legal review, a launch gate. Topics only, no advice.
+- `plan/decisions.md`: the open decisions, with who decides and by when.
+- `plan/slices/*`: one file per slice, with its status, the parts to read, the files, the owner's steps, the
+  done-when and the verification. `PLAN.md` lists them in order.
+
+## Research
+- `research/naming.md`: the name shortlist and the domain checks.
+- `research/competitors/README.md`: the competitor summary, strengths, threats, what it means for us, the
+  method and the unknowns.
+- `research/competitors/memoir.md`: memoir and life-story services.
+- `research/competitors/care.md`: human-led and care services.
+- `research/competitors/journals.md`: journals and family apps.
+- `research/competitors/photobooks.md`: photobook makers.
+- `research/competitors/travel.md`: travel trackers with books.
+- `research/competitors/platforms.md`: free features built into Google and Apple products.
+- `research/competitors/sources.md`: every source, with the date it was read.

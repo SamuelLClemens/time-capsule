@@ -1,0 +1,15 @@
+# Goals and non-goals
+
+**v1 goals (public launch at slice 22)**
+- Anyone can document anything by AI interview, speech, writing, photos and optional location.
+- Every screen is usable by an elderly person and by a five-year-old with a parent: large, calm, spoken.
+- Stories are written in the person's own words, never invented.
+- Collections become keepsakes in the launch formats (`docs/plan/keepsakes.md`), as PDFs and online books.
+- 11 UI languages; stories in any language the AI and the device support.
+- Private by default; free with monthly allowances.
+
+**Not in v1**
+- Illustrated formats (graphic novel, comic book, illustrated children's book): right after launch.
+- Paid plans, printed books, audiobook keepsakes, a phone app, background route tracking.
+- More UI languages than the 11.
+- AI photo descriptions, unless the legal review allows them. Face recognition: never.

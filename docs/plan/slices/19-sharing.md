@@ -1,0 +1,9 @@
+# Slice 19: Sharing
+
+Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`.
+
+- **Files:** `migrations/0008_shares.sql`, `functions/api/shares/`, `functions/s/[token].js`,
+  `site/js/screens/share.js`.
+- **Done when:** a link opens a keepsake signed out on another device; location is absent unless added;
+  revoking returns 404.
+- **Verify:** curl; CDP; database.
