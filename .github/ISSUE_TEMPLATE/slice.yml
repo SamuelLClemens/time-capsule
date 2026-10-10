@@ -1,0 +1,31 @@
+name: Slice
+description: One planned slice of the roadmap
+title: "Slice N: name"
+labels: [slice]
+body:
+  - type: input
+    id: goal
+    attributes:
+      label: Goal
+      description: One sentence. What is true when the slice is done?
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+    validations:
+      required: true
+  - type: textarea
+    id: you-do
+    attributes:
+      label: You do
+      description: Steps only the owner can take (accounts, purchases, secrets). Leave empty if there are none.
+  - type: input
+    id: slice-file
+    attributes:
+      label: Slice file
+      description: The slice's file in docs/plan/slices/, which holds the files to change and how to verify.
+  - type: markdown
+    attributes:
+      value: Never paste passwords, tokens, keys or anyone's personal details into an issue.

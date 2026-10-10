@@ -1,0 +1,11 @@
+#!/bin/sh
+# Refuse any push that updates or deletes main. main changes only through a merged pull request on GitHub,
+# because GitHub Free has no branch rules for private repositories (the main-via-pr CI job is the second check).
+# git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: refusing to push to main. Push a feat/ branch and open a pull request instead." >&2
+    exit 1
+  fi
+done
+exit 0

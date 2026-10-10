@@ -1,0 +1,27 @@
+name: Decision
+description: A choice the owner makes
+labels: [decision]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its cost and its consequence.
+  - type: input
+    id: needed-by
+    attributes:
+      label: Needed by
+      description: The slice or the date that waits for this decision.
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+  - type: markdown
+    attributes:
+      value: Legal, HR and contract questions go to the organization's legal contacts; record only their outcome here.

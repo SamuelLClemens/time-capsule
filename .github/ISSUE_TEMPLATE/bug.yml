@@ -1,0 +1,36 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 13, Safari 18
+  - type: input
+    id: language
+    attributes:
+      label: Language and text size
+      placeholder: Hebrew, 200%
+  - type: dropdown
+    id: accessibility
+    attributes:
+      label: Does it block someone who uses assistive technology, large text or voice?
+      options:
+        - "No"
+        - "Yes"
+        - "Not sure"
+  - type: markdown
+    attributes:
+      value: Never paste passwords, tokens, keys or anyone's personal details into an issue.
