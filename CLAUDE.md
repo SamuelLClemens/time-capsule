@@ -94,8 +94,14 @@ docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDO
 - AI calls only server-side, within monthly allowances and a global budget cap.
 - CSP `'self'`: no third-party scripts, fonts or CDNs on our pages; sign-in uses the provider's hosted page.
 
-## Git
-- `main` is the integration branch; never commit to it directly. `feat/<slice>`, then PR, merge, delete.
+## Git and GitHub
+- `main` is the integration branch; never commit or push to it. Work on `feat/<slice>`; the PR says
+  `Closes #<slice issue>`; the owner squash-merges (the only merge method allowed) and GitHub deletes the branch.
+- GitHub Free has no branch rules for private repositories. The safeguards are `.githooks/pre-push` (refuses
+  pushes to `main`) and the `main-via-pr` CI job (fails when a commit reaches `main` without a merged PR), plus
+  gitleaks over the full history. Upgrade to Pro when the app earns money or a second person gets write access.
+- One issue per slice and per open decision. Labels: `slice`, `decision`, `owner-action`, `security`, `idea`.
+- Only GitHub-owned actions run, pinned to full SHAs (a repository setting). Dependabot PRs pass the same checks.
 - Branches that touch the same lines are stacked, not parallel (prove with `git merge-tree`).
 - Stage named files only (never `git add -A`); check `git branch --show-current` and `git status` first.
 - No AI-attribution lines in commits or PR bodies (the devops-kit hook rejects them).

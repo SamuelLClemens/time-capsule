@@ -1,0 +1,14 @@
+# Text files are stored with LF line endings; these types are binary and never converted.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
+*.m4a binary
+*.webm binary

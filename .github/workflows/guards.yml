@@ -3,22 +3,66 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: guards-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded PR runs only: every push to main keeps its own main-via-pr check.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       # Actions are pinned to full commit SHAs (tags can be moved); resolved 2026-10-10.
+      # The repository allows only GitHub-owned actions and requires full SHA pins.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the whole history, for the secret scan
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
       # Every check runs and reports, even after one fails.
       - run: python3 scripts/check.py
+      # GitHub's secret scanning is not offered for private repositories on personal accounts, so gitleaks
+      # scans the whole history instead. The binary is pinned by version and SHA-256 (GitHub's asset digest).
+      - name: gitleaks (whole history)
+        if: ${{ !cancelled() }}
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner .
+
+  main-via-pr:
+    # GitHub Free has no branch rules for private repositories. This job fails when a commit reaches main
+    # without a merged pull request; the pre-push hook blocks the same mistake on a configured clone.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: The commit came from a merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          for attempt in 1 2 3; do
+            merged=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length')
+            if [ "$merged" -gt 0 ]; then
+              echo "$SHA came from a merged pull request."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$SHA reached main without a merged pull request."
+          exit 1
