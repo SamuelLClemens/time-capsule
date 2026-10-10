@@ -56,6 +56,10 @@ slice ships, `/handoff` updates its status here.
 - Location is opt-in and private, and stays out of shared keepsakes unless the person adds it.
 - A web app cannot trace a route while the phone is locked; that needs a phone app later.
 
+**After the kickoff (2026-10-10)**
+- Type checking: "JSDoc + tsc in CI (Recommended)", chosen over TypeScript files for the server and over no
+  type checking.
+
 ## 2. Goals and non-goals
 
 **v1 goals (public launch at slice 22)**
@@ -108,7 +112,8 @@ slice ships, `/handoff` updates its status here.
 | Offline and install in slice 18: `sw.js` reads `asset-manifest.json`; user media in a separate cache that a deploy never deletes | The user's answer; memory note on release-scoped caches destroying user media. |
 | Free monthly allowances (interview and voice minutes, AI writing, keepsakes, storage) plus a global AI budget cap; numbers set in slice 21 from measured beta costs; paid plans after launch | The user's answer; protects against one heavy user or a bot. |
 | Tokens split into fixed (type, spacing, radius, tap sizes) and personal (stripe set, emblem symbol, star motif); `theme.js` rejects any personal theme that breaks a contrast floor | Prepares the adaptive "feels like home" look without breaking accessibility. |
-| Node LTS installed by the owner at slice 5 (official nodejs.org installer; no Homebrew on this Mac), used only for wrangler | Full-stack testing on localhost; the frontend keeps no build step. |
+| Node LTS installed by the owner at slice 5 (official nodejs.org installer; no Homebrew on this Mac), used only for wrangler and the type checker | Full-stack testing on localhost; the frontend keeps no build step. |
+| Types as JSDoc comments in plain `.js` files, checked by `tsc --noEmit` (strict, `checkJs`) from slice 5; a root `tsconfig.json` for `site/js` (browser types) and `functions/tsconfig.json` (Workers types from `wrangler types`), both outside the published folder; `typescript` pinned in `package-lock.json`, development only | Catches wrong value types, misspelt fields and missing null checks, above all in the sign-in and ownership code, with no build step and one language. The owner chose it on 2026-10-10 over `.ts` files for `functions/` and over no checking. |
 | Guards in CI from the first commit and as a git pre-commit hook | Kit rule; organization security policy. |
 
 ## 5. Data
@@ -246,6 +251,8 @@ only: never commit, publish or embed it.
 - **i18n:** every language file has exactly the keys of `en.json`.
 - **manifest:** `site/asset-manifest.json` matches the file hashes (from slice 18).
 - **Later:** a contrast guard in slice 4 (ported from Mekong's `scripts/check-contrast.py`).
+- **types (slice 5):** `tsc --noEmit` for each config. It fails when a config exists but `tsc` is missing, so
+  CI runs `npm ci` first and each clone runs it once.
 - **Proven at kickoff:** clean pass on the empty project; five planted faults (syntax error, 1,501-line
   file, 301-line router, fake key, `margin-left`, missing translation key) each failed, while a
   commented-out rule and an `rtl-ok` print rule did not.
@@ -304,13 +311,16 @@ the registration. Competitors: `docs/COMPETITORS.md`.
 
 **5. Backend foundations.**
 - **Goal:** the server side exists and is testable on localhost.
-- **Files:** `package.json` and `package-lock.json` (wrangler pinned, development only), `wrangler.toml`
-  (`pages_build_output_dir = "site"`; D1 `DB`, R2 `MEDIA`, `AI`), `migrations/0001_init.sql`,
-  `functions/api/health.js`, `functions/_lib/db.js`, `.dev.vars.example`, `.claude/launch.json`.
+- **Files:** `package.json` and `package-lock.json` (wrangler and typescript pinned, development only),
+  `wrangler.toml` (`pages_build_output_dir = "site"`; D1 `DB`, R2 `MEDIA`, `AI`), `migrations/0001_init.sql`,
+  `functions/api/health.js`, `functions/_lib/db.js`, `.dev.vars.example`, `.claude/launch.json`, `tsconfig.json`
+  (browser types for `site/js`), `functions/tsconfig.json` (Workers types), the types guard in `scripts/check.py`,
+  `npm ci` in `.github/workflows/guards.yml`.
 - **You do:** decide the data location first (section 15); install Node LTS from nodejs.org; run
   `npx wrangler login`.
-- **Done when:** `/api/health` returns ok for the database and the bucket on localhost and on the preview URL.
-- **Verify:** curl both; check.py; CI.
+- **Done when:** `/api/health` returns ok for the database and the bucket on localhost and on the preview URL;
+  `tsc --noEmit` passes for `site/js` and `functions/` in check.py and CI, and a planted type error fails it.
+- **Verify:** curl both; check.py, including the planted type error; CI.
 
 **6. Sign-in and profiles.**
 - **Goal:** people sign in without passwords and see only their own data.
