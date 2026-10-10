@@ -5,5 +5,5 @@ Read also: `docs/plan/product.md`, `docs/plan/accessibility.md`, `docs/plan/lang
 - **Goal:** a first-time user understands the app without help.
 - **Files:** `site/data/example/` (fictional), `site/js/screens/tutorial.js`, `help.js`.
 - **Done when:** a fresh profile reaches the first interview question in two taps or fewer; the tutorial
-  reads itself aloud; the example collection opens with its keepsake.
+  reads itself aloud and says that people can download everything they make, at any time; the example collection opens with its keepsake.
 - **Verify:** tap count measured over CDP; screenshots; axe.

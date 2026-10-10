@@ -1,14 +1,18 @@
 # Goals and non-goals
 
-**v1 goals (public launch at slice 22)**
+**v1 goals (public launch at slice 25)**
 - Anyone can document anything by AI interview, speech, writing, photos and optional location.
 - Every screen is usable by an elderly person and by a five-year-old with a parent: large, calm, spoken.
 - Stories are written in the person's own words, never invented.
 - Collections become keepsakes in the launch formats (`docs/plan/keepsakes.md`), as PDFs and online books.
 - 11 UI languages; stories in any language the AI and the device support.
 - Private by default; free with monthly allowances.
+- Families and friends share private circles and tell stories about each other and together; a story about
+  someone reaches others only after that person says yes.
+- An opt-in weekly question keeps people telling their stories.
 
 **Not in v1**
+- The visual family tree and the family story keepsake: right after launch, built on the circles' data.
 - Illustrated formats (graphic novel, comic book, illustrated children's book): right after launch.
 - Paid plans, printed books, audiobook keepsakes, a phone app, background route tracking.
 - More UI languages than the 11.

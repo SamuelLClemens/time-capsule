@@ -23,6 +23,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/after-launch.md`: work planned after the public launch.
 - `plan/legal.md`: the topics for the legal review, a launch gate. Topics only, no advice.
 - `plan/decisions.md`: the open decisions, with who decides and by when.
+- `plan/ideas.md`: how new ideas are kept, as `idea` issues, until the owner moves one into a slice.
 - `plan/slices/*`: one file per slice, with its status, the parts to read, the files, the owner's steps, the
   done-when and the verification. `PLAN.md` lists them in order.
 

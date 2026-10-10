@@ -7,7 +7,7 @@ Read also: `docs/plan/architecture.md`, `docs/plan/data.md`, `docs/plan/security
   `wrangler.toml` (`pages_build_output_dir = "site"`; D1 `DB`, R2 `MEDIA`, `AI`), `migrations/0001_init.sql`,
   `functions/api/health.js`, `functions/_lib/db.js`, `.dev.vars.example`, `.claude/launch.json`, `tsconfig.json`
   (browser types for `site/js`), `functions/tsconfig.json` (Workers types), the types guard in `scripts/check.py`,
-  `npm ci` in `.github/workflows/guards.yml`.
+  `npm ci` in `.github/workflows/guards.yml`, npm in `.github/dependabot.yml`.
 - **You do:** decide the data location first (`docs/plan/decisions.md`); install Node LTS from nodejs.org; run
   `npx wrangler login`.
 - **Done when:** `/api/health` returns ok for the database and the bucket on localhost and on the preview URL;

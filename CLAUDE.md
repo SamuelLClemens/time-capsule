@@ -78,6 +78,8 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - The AI writer never invents facts; uncertain details become questions to the person.
 - Location is opt-in, stored privately, and left out of shared keepsakes unless the person adds it.
 - Kid mode is picture-first with spoken prompts, and has no sharing or location unless the parent allows it.
+- A story about another person stays private to its author until that person approves (the parent for a child,
+  the circle's keeper for someone who has died); approval can be withdrawn. Circles share only with members.
 - The personal "feels like home" look may change the stripes, emblem symbol and stars only: never layout,
   controls or contrast.
 

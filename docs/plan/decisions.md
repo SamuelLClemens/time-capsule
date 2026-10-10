@@ -2,9 +2,11 @@
 
 | # | Decision | Needed by | Recommended |
 |---|---|---|---|
-| 1 | Data location for the database and media (one region, for example the EU, or automatic) | Slice 5 | Ask the legal contacts now; automatic if they set no requirement |
-| 2 | Final name and domain | Slice 22 (sooner is better) | Run slice 2 early; it blocks nothing |
+| 1 | Data location for the database and media (one region, for example the EU, or automatic) | Slice 5 | Ask the legal contacts now; automatic if they set no requirement (issue #3) |
+| 2 | Final name and domain | Slice 25 (sooner is better) | Run slice 2 early; it blocks nothing (issue #4) |
 | 3 | Poster intensity and display face | Slice 4 | Decided at the slice 3 gallery |
 | 4 | Sign-in provider | Slice 6 | Source-linked comparison in slice 6 |
 | 5 | Speech-to-text and read-aloud engines | Slice 8 | Listening test in slice 8 |
 | 6 | PDF method | Slice 14 | Compared in slice 14 |
+| 7 | Email provider for the weekly question | Slice 22 | Source-linked comparison: cost, deliverability, data region, one-click unsubscribe, no tracking pixels |
+| 8 | Consent wording for stories about someone | Before slice 21 | Draft in slice 20; cleared with the legal contacts |

@@ -12,3 +12,12 @@ lists topics only and gives no legal advice.
 - Handling disclosures of harm during interviews.
 - Duties to report illegal content in uploads.
 - Product name and domain trademark ("Time Capsule" was an Apple product name).
+- Stories about other people, including people who have died and people who do not use the app.
+- Consent to stories about oneself and its withdrawal; who decides for a child and for someone who has died.
+- Invitations to people who are not users, by link or by email.
+- The weekly email: consent, unsubscribing, and the email provider as a processor.
+- Circles that include children.
+- A continuity statement: what happens to people's stories if the service stops.
+- Any ownership or licence notice for the code and the content.
+
+Sending these topics is tracked in issue #5; the data location in issue #3; the name in issue #4.

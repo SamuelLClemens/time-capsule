@@ -53,3 +53,14 @@
 **After the kickoff (2026-10-10)**
 - Type checking: "JSDoc + tsc in CI (Recommended)", chosen over TypeScript files for the server and over no
   type checking.
+
+**Round 5 (2026-10-10): GitHub, research, the plan and the split**
+- Request: "competative analasys first and then improvements to the plan and then improvements to the pr and then I can merge them but before all that lets set up a whole thing in git hub and do all that and set it up properly and then the other things and much more"
+- GitHub plan (branch rules on a private repository need GitHub Pro): "what would you do if you want to keep it yours and private but dont want to pay unless it is successful". The answer, approved with the plan: stay on GitHub Free and private with free safeguards; upgrade to Pro when the app earns money or a second person gets write access.
+- Tracking: "Issues, milestones, board (Recommended)"
+- Competitive analysis: "Verify the closest rivals (Recommended)", "Positioning", "Pricing benchmark", "Shareable page"
+- Plan changes: "users can also have other people using the app share stories about them and vs versa and a family tree can get created and all the stories inform the family story or the best friends stories coauthored and more features", "Launch promises (Recommended)", "Weekly question", "Family asks questions", "After-launch list"
+- Sequencing: "Core before, tree after (Recommended)"
+- Consent: "That person approves (Recommended)"
+- Plan review: "break the project up into parts that when we edit those parts you don't need to read the entire project everytime but rather just the sections that we need edit"
+- PRs #1 and #2: "You merge them now (Recommended)"

@@ -19,49 +19,58 @@ file is `docs/README.md`. When a slice ships, `/handoff` updates its status here
 - [After launch](plan/after-launch.md)
 - [Legal review (launch gate)](plan/legal.md)
 - [Open decisions](plan/decisions.md)
+- [Ideas](plan/ideas.md)
 
 ## Slices
 Each slice is one Sonnet session: `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
-`/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets).
+`/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets). Each slice has a
+GitHub issue; its PR says `Closes #<issue>`.
 
 ### Foundation
-| # | Slice | Goal | Status |
-|---|---|---|---|
-| 1 | [Skeleton deploys](plan/slices/01-skeleton-deploys.md) | the app shell is live on Cloudflare Pages in the poster colours, by day and night, with English and a mirrored Hebrew stub. | next |
-| 2 | [Name and domain](plan/slices/02-name-and-domain.md) | a final name with an available domain. | research done; the owner chooses |
-| 3 | [Style gate](plan/slices/03-style-gate.md) | you choose how strong the poster look is. | planned |
-| 4 | [Design system and accessibility base](plan/slices/04-design-system-and-accessibility-base.md) | the chosen look as reusable tokens and components, with accessibility measured. | planned |
-| 5 | [Backend foundations](plan/slices/05-backend-foundations.md) | the server side exists and is testable on localhost. | planned |
-| 6 | [Sign-in and profiles](plan/slices/06-sign-in-and-profiles.md) | people sign in without passwords and see only their own data. | planned |
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 1 | [Skeleton deploys](plan/slices/01-skeleton-deploys.md) | the app shell is live on Cloudflare Pages in the poster colours, by day and night, with English and a mirrored Hebrew stub. | next |  |
+| 2 | [Name and domain](plan/slices/02-name-and-domain.md) | a final name with an available domain. | research done; the owner chooses |  |
+| 3 | [Style gate](plan/slices/03-style-gate.md) | you choose how strong the poster look is. | planned |  |
+| 4 | [Design system and accessibility base](plan/slices/04-design-system-and-accessibility-base.md) | the chosen look as reusable tokens and components, with accessibility measured. | planned |  |
+| 5 | [Backend foundations](plan/slices/05-backend-foundations.md) | the server side exists and is testable on localhost. | planned |  |
+| 6 | [Sign-in and profiles](plan/slices/06-sign-in-and-profiles.md) | people sign in without passwords and see only their own data. | planned |  |
 
 ### Capture
-| # | Slice | Goal | Status |
-|---|---|---|---|
-| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries; see them on a Today timeline. | planned |
-| 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | planned |
-| 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | planned |
-| 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview, one question at a time. | planned |
-| 11 | [Story writer](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words. | planned |
-| 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | planned |
-| 13 | [Family and kid mode](plan/slices/13-family-and-kid-mode.md) | a child keeps a picture journal under a parent's account. | planned |
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries; see them on a Today timeline. | planned |  |
+| 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | planned |  |
+| 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | planned |  |
+| 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview, one question at a time. | planned |  |
+| 11 | [Story writer](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words. | planned |  |
+| 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | planned |  |
+| 13 | [Family and kid mode](plan/slices/13-family-and-kid-mode.md) | a child keeps a picture journal under a parent's account. | planned |  |
 
 ### Keepsakes
-| # | Slice | Goal | Status |
-|---|---|---|---|
-| 14 | [Keepsake engine](plan/slices/14-keepsake-engine.md) | the first keepsakes: Photobook and Autobiography. | planned |
-| 15 | [More formats](plan/slices/15-more-formats.md) | the remaining launch formats, and keepsakes in another language. | planned |
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 14 | [Keepsake engine](plan/slices/14-keepsake-engine.md) | the first keepsakes: Photobook and Autobiography. | planned |  |
+| 15 | [More formats](plan/slices/15-more-formats.md) | the remaining launch formats, and keepsakes in another language. | planned |  |
 
 ### Reach and resilience
-| # | Slice | Goal | Status |
-|---|---|---|---|
-| 16 | [Translations](plan/slices/16-translations.md) | all 11 launch languages ready for native review. | planned |
-| 17 | [Example and tutorial](plan/slices/17-example-and-tutorial.md) | a first-time user understands the app without help. | planned |
-| 18 | [Offline and install](plan/slices/18-offline-and-install.md) |  | planned |
-| 19 | [Sharing](plan/slices/19-sharing.md) |  | planned |
-| 20 | [Feels like home](plan/slices/20-feels-like-home.md) |  | planned |
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 16 | [Translations](plan/slices/16-translations.md) | all 11 launch languages ready for native review. | planned |  |
+| 17 | [Example and tutorial](plan/slices/17-example-and-tutorial.md) | a first-time user understands the app without help. | planned |  |
+| 18 | [Offline and install](plan/slices/18-offline-and-install.md) | the app installs to a phone's home screen, and entries, clips and photos can be captured without a connection. | planned |  |
+| 19 | [Sharing](plan/slices/19-sharing.md) | a person shares a keepsake through a private link that they can revoke. | planned |  |
+
+### Family and friends
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 20 | [Circles and people](plan/slices/20-circles-and-people.md) | a family or a group of friends shares a private circle, and the circle knows its people and how they are related. | planned |  |
+| 21 | [Stories about each other](plan/slices/21-stories-about-each-other.md) | people tell stories about each other and together, and a story about someone reaches others only after that person says yes. | planned |  |
+| 22 | [Weekly question](plan/slices/22-weekly-question.md) | people who opt in get one gentle question a week by email, in their language, and answer it in the app with one tap. | planned |  |
 
 ### Launch
-| # | Slice | Goal | Status |
-|---|---|---|---|
-| 21 | [Launch readiness](plan/slices/21-launch-readiness.md) |  | planned |
-| 22 | [Public launch](plan/slices/22-public-launch.md) |  | planned |
+| # | Slice | Goal | Status | Issue |
+|---|---|---|---|---|
+| 23 | [Feels like home](plan/slices/23-feels-like-home.md) | the poster look adapts to each person's stories without moving the layout or the controls, and without breaking contrast. | planned; can move to after launch |  |
+| 24 | [Launch readiness](plan/slices/24-launch-readiness.md) | everything a person puts in can come out and can be deleted, the limits are fair, and the app passes a full accessibility audit. | planned |  |
+| 25 | [Public launch](plan/slices/25-public-launch.md) | anyone can sign up on the public domain, with the sign-offs, protections and statements in place. | planned |  |
