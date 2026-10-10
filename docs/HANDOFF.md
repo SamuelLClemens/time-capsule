@@ -6,8 +6,8 @@
 - The project in small parts: the plan, the research and the guards — `feat/project-parts` —
   https://github.com/SamuelLClemens/time-capsule/pull/7 (merged as f0a9d15)
 - The plan improvements (family and friends, the weekly question, the launch promises, 25 slices), the issue
-  links, the verified competitor research and this handoff — `feat/plan-and-research` — the open PR that
-  follows #7 (the owner merges)
+  links, the verified competitor research and this handoff — `feat/plan-and-research` —
+  https://github.com/SamuelLClemens/time-capsule/pull/39 (open; the owner merges)
 - Through the API, without a PR: squash merge only, branches deleted after merge, only GitHub-owned actions pinned
   to full SHAs, Dependabot alerts and security updates, 8 labels, 7 milestones. Issues: #3 to #5 (decisions),
   #8 to #32 (slices 1 to 25), #33 to #38 (ideas).
@@ -46,7 +46,7 @@
    weekly email, circles with children and a continuity statement. Recommended: send them now.
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet, after the plan PR is merged. Read
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet, after PR #39 is merged. Read
 > CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 1: skeleton deploys (issue #8). Read only
 > `docs/plan/slices/01-skeleton-deploys.md` and the parts its "Read also" line names.
 > Done when: the `*.pages.dev` URL shows Home with a placeholder emblem at 375px and 1280px, day and night; Hebrew
