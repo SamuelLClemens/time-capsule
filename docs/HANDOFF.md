@@ -2,10 +2,12 @@
 
 ## Shipped
 - GitHub setup on the free plan: the pre-push hook, the `main-via-pr` check, gitleaks, Dependabot, templates and a
-  README — `feat/github-setup` — https://github.com/SamuelLClemens/time-capsule/pull/6 (open; the owner merges)
-- The project in small parts, the plan improvements (family and friends, the weekly question, the launch
-  promises, 25 slices) and the verified competitor research — `feat/project-parts` —
-  https://github.com/SamuelLClemens/time-capsule/pull/7 (open; the owner merges)
+  README — `feat/github-setup` — https://github.com/SamuelLClemens/time-capsule/pull/6 (merged as 91282c5)
+- The project in small parts: the plan, the research and the guards — `feat/project-parts` —
+  https://github.com/SamuelLClemens/time-capsule/pull/7 (merged as f0a9d15)
+- The plan improvements (family and friends, the weekly question, the launch promises, 25 slices), the issue
+  links, the verified competitor research and this handoff — `feat/plan-and-research` — the open PR that
+  follows #7 (the owner merges)
 - Through the API, without a PR: squash merge only, branches deleted after merge, only GitHub-owned actions pinned
   to full SHAs, Dependabot alerts and security updates, 8 labels, 7 milestones. Issues: #3 to #5 (decisions),
   #8 to #32 (slices 1 to 25), #33 to #38 (ideas).
@@ -25,13 +27,12 @@
   re-checked on the vendor page before editing.
 - The shareable competitor page renders at 375 and 1280 px, light and dark, with no sideways scroll (headless
   Chrome over CDP). Its link is in the conversation, not in the repository.
-- The merge proof for PRs #6 and #7 is in the description of PR #7.
+- On `main` after both merges, `guards` and `main-via-pr` passed for 91282c5 and f0a9d15, and Dependabot's
+  first run under the "full SHA pins" rule succeeded.
 
 ## Not done / known issues
 - The Projects board waits for the owner to run `gh auth refresh -h github.com -s project`; then the 31 issues go
   on it.
-- Dependabot's own jobs under the "full SHA pins" rule are unproven until its first weekly run. If they fail, turn
-  the rule off and record why in CLAUDE.md.
 - GitHub Free gives `main` no server-side protection. The pre-push hook works only on clones that ran
   `git config core.hooksPath .githooks`, and `main-via-pr` reports after the fact.
 - Node is not installed; slice 5 needs it.
@@ -45,7 +46,7 @@
    weekly email, circles with children and a continuity statement. Recommended: send them now.
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet, after PRs #6 and #7 are merged. Read
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet, after the plan PR is merged. Read
 > CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 1: skeleton deploys (issue #8). Read only
 > `docs/plan/slices/01-skeleton-deploys.md` and the parts its "Read also" line names.
 > Done when: the `*.pages.dev` URL shows Home with a placeholder emblem at 375px and 1280px, day and night; Hebrew
