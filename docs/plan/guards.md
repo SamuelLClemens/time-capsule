@@ -13,7 +13,8 @@ a docstring that says why it exists. It prints `ok` or `FAIL` per guard and exit
 - **manifest:** `site/asset-manifest.json` matches the file hashes (from slice 18).
 - **docs:** every Markdown file under `docs/` is at most 12,000 bytes (about 3,000 tokens); `CLAUDE.md` is at
   most 150 lines; `docs/README.md` lists every file under `docs/` and names no missing file.
-- **Later:** a contrast guard in slice 4 (ported from Mekong's `scripts/check-contrast.py`).
+- **Later:** a contrast guard in slice 4 (ported from Mekong's `scripts/check-contrast.py`); a static
+  security scan of `functions/` from slice 6 (tool chosen then).
 - **types (slice 5):** `tsc --noEmit` for each config. It fails when a config exists but `tsc` is missing, so
   CI runs `npm ci` first and each clone runs it once.
 - **Proven at kickoff:** clean pass on the empty project; five planted faults (syntax error, 1,501-line

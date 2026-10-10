@@ -1,5 +1,7 @@
 # Slice 16: Translations
 
+Issue: [#23](https://github.com/SamuelLClemens/time-capsule/issues/23).
+
 Read also: `docs/plan/languages.md`, `docs/plan/accessibility.md`.
 
 - **Goal:** all 11 launch languages ready for native review.

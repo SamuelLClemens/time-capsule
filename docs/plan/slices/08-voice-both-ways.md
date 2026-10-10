@@ -1,5 +1,7 @@
 # Slice 8: Voice both ways
 
+Issue: [#15](https://github.com/SamuelLClemens/time-capsule/issues/15).
+
 Read also: `docs/plan/product.md`, `docs/plan/architecture.md`, `docs/plan/accessibility.md`, `docs/plan/languages.md`.
 
 - **Goal:** speak into any text box and hear any text read aloud.

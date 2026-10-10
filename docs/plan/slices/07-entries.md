@@ -1,5 +1,7 @@
 # Slice 7: Entries
 
+Issue: [#14](https://github.com/SamuelLClemens/time-capsule/issues/14).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/accessibility.md`.
 
 - **Goal:** write, date, edit and delete entries; see them on a Today timeline.

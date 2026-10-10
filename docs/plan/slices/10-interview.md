@@ -1,5 +1,7 @@
 # Slice 10: Interview
 
+Issue: [#17](https://github.com/SamuelLClemens/time-capsule/issues/17).
+
 Read also: `docs/plan/product.md`, `docs/plan/architecture.md`, `docs/plan/languages.md`, `docs/plan/accessibility.md`.
 
 - **Goal:** "Talk with me", a warm AI interview, one question at a time.

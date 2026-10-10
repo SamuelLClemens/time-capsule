@@ -63,3 +63,13 @@ All read on 2026-10-10. Source dates are shown where known; older or weaker sour
   (2025-06-17, beta coverage),
   [Common Sense Media journal apps](https://www.commonsensemedia.org/lists/journal-apps-online-diaries-and-digital-scrapbooks)
   (2021, older).
+- Second pass, 2026-10-10: [Remento FAQ](https://www.remento.co/faq),
+  [Meminto pricing](https://www.meminto.com/pricing/),
+  [Day One accessibility statement](https://dayoneapp.com/?p=120458) (2025-06-13),
+  [Storyworth accessibility](https://welcome.storyworth.com/accessibility) (undated),
+  [Polarsteps Plus](https://www.polarsteps.com/plus),
+  [LifeBio licensing](https://www.lifebio.org/health-care-senior-living/licensing-pricing-page/),
+  [Autobiographer on the App Store](https://apps.apple.com/us/app/autobiographer/id6469733133) (v1.2.3, 2025-09-09),
+  [memoir.bot on the App Store](https://apps.apple.com/us/app/memoir-bot/id6756570064),
+  [Storii blog](https://www.storii.com/blog/ai-tools-family-stories) (2025-12-30),
+  [My Life in Comics](https://mylifeincomics.com/), [ChapterforUs](https://chapterforus.com/).

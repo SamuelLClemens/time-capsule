@@ -1,5 +1,7 @@
 # Slice 12: Collections and trips
 
+Issue: [#19](https://github.com/SamuelLClemens/time-capsule/issues/19).
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`.
 
 - **Goal:** organise entries into collections and record a trip as it happens.
