@@ -1,42 +1,54 @@
 # Handoff — 2026-10-10
 
 ## Shipped
-- Kickoff: project rules (`CLAUDE.md`), the plan with 22 slices (`docs/PLAN.md`), guards
-  (`scripts/check.py`, the pre-commit hook, the GitHub Actions workflow) — `main` — the initial commit.
+- GitHub setup on the free plan: the pre-push hook, the `main-via-pr` check, gitleaks, Dependabot, templates and a
+  README — `feat/github-setup` — https://github.com/SamuelLClemens/time-capsule/pull/6 (open; the owner merges)
+- The project in small parts, the plan improvements (family and friends, the weekly question, the launch
+  promises, 25 slices) and the verified competitor research — `feat/project-parts` —
+  https://github.com/SamuelLClemens/time-capsule/pull/7 (open; the owner merges)
+- Through the API, without a PR: squash merge only, branches deleted after merge, only GitHub-owned actions pinned
+  to full SHAs, Dependabot alerts and security updates, 8 labels, 7 milestones. Issues: #3 to #5 (decisions),
+  #8 to #32 (slices 1 to 25), #33 to #38 (ideas).
 
 ## Verified
-- `python3 scripts/check.py` on the empty project: all six checks `ok`; the parser self-test passed with jsc.
-- Planted faults each failed as intended:
-  - a syntax error (parse);
-  - a 1,501-line file and a 301-line router (size);
-  - a fake key (secrets);
-  - `margin-left` (rtl);
-  - a missing translation key (i18n).
-
-  A commented-out rule and an `rtl-ok` print rule did not fail. The fixtures were removed, and a clean run
-  was `ok` again.
-- CI: the guards workflow runs on the first push to `main`; its result is reported in the kickoff conversation.
+- Every setting re-read through the API; the Dependabot alerts endpoint returned 204.
+- Pre-push hook, fed sample ref lines: pushing or deleting `main` exits 1, a `feat/` push exits 0. The real pushes
+  of both branches passed through it.
+- `main-via-pr`, run read-only: it flags `dea558e` (the kickoff push) and passes the merge commits of PRs #1 and #2.
+- PR #6 checks: all guards ok; gitleaks matched its SHA-256, scanned 5 commits and found no leaks.
+- The split: 625 of 681 old non-empty lines moved verbatim; the rest are 45 headings, 8 rewritten references and
+  the old index introduction. The moved guard code is identical in AST form. Every planted fault failed: a syntax
+  error, a 1,501-line file, a 301-line router, a fake key, `margin-left`, a missing translation key, a 12,001-byte
+  doc, a doc missing from the map, and a map entry for a missing file.
+- A slice-1 session start now reads 21,281 bytes instead of 45,796.
+- Competitor rows: a second pass re-read the vendor pages, and its 8 differences and 7 resolved unknowns were each
+  re-checked on the vendor page before editing.
+- The shareable competitor page renders at 375 and 1280 px, light and dark, with no sideways scroll (headless
+  Chrome over CDP). Its link is in the conversation, not in the repository.
+- The merge proof for PRs #6 and #7 is in the description of PR #7.
 
 ## Not done / known issues
-- No app code yet; slice 1 builds the skeleton.
-- Node is not installed; it is needed from slice 5.
-- The name and competitor research from the kickoff conversation is in `docs/research/naming.md` and
-  `docs/research/competitors/`.
+- The Projects board waits for the owner to run `gh auth refresh -h github.com -s project`; then the 31 issues go
+  on it.
+- Dependabot's own jobs under the "full SHA pins" rule are unproven until its first weekly run. If they fail, turn
+  the rule off and record why in CLAUDE.md.
+- GitHub Free gives `main` no server-side protection. The pre-push hook works only on clones that ran
+  `git config core.hooksPath .githooks`, and `main-via-pr` reports after the fact.
+- Node is not installed; slice 5 needs it.
 
 ## Open decisions (need the user)
-1. Where the database and media are stored (one region such as the EU, or automatic). Needed before slice 5.
-   Recommended: ask the organization's legal contacts now; use automatic placement if they set no requirement.
-2. Name and domain. Recommended: "Orbit Stories". The registries showed `orbitstories.com` and
-   `orbitstories.app` as unregistered on 2026-10-10, and a web search found no app with that exact name.
-   The trademark check goes to the legal contacts. Register it soon if you choose it, because availability can
-   change any day.
-3. The legal review topics (`docs/plan/legal.md`). Recommended: send them now, because the data location
-   blocks slice 5.
+1. Where the database and media are stored (issue #3). Recommended: ask the organization's legal contacts now, and
+   use automatic placement if they set no requirement. Needed before slice 5.
+2. The name and domain (issue #4). Recommended: Orbit Stories after the trademark check; re-run
+   `scripts/domain-check.py` just before buying.
+3. The legal review topics (issue #5), which now include stories about other people, consent, invitations, the
+   weekly email, circles with children and a continuity statement. Recommended: send them now.
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md and docs/HANDOFF.md.
-> Run /slice for slice 1: skeleton deploys.
-> Done when: the Cloudflare Pages URL shows Home with the placeholder emblem at 375px and 1280px, by day and
-> night; the Hebrew stub sets dir="rtl" and mirrors the layout; curl -sI shows the CSP and security headers;
-> check.py and CI pass; the PR is open.
-> Out of scope: sign-in, backend, AI, real content, service worker.
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet, after PRs #6 and #7 are merged. Read
+> CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 1: skeleton deploys (issue #8). Read only
+> `docs/plan/slices/01-skeleton-deploys.md` and the parts its "Read also" line names.
+> Done when: the `*.pages.dev` URL shows Home with a placeholder emblem at 375px and 1280px, day and night; Hebrew
+> sets `dir="rtl"` and mirrors the layout; `curl -sI` shows the CSP and security headers; the PR preview URL
+> works; the PR says `Closes #8`.
+> Out of scope: sign-in, backend, AI, real content, service worker. Every function gets JSDoc types from the start.
