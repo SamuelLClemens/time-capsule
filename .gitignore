@@ -5,6 +5,9 @@
 *.bak
 scratch/
 
+# Python bytecode (scripts/guards is a package)
+__pycache__/
+
 # Claude Code local state
 .claude/settings.local.json
 .claude/worktrees/

@@ -7,7 +7,9 @@ Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI l
 ## Start every session
 - Open the session in this folder (`/Users/zim/Claude Code/time-capsule`), not the parent. The parent is the
   Nomadic Almanac repo, and this file and `.claude/launch.json` only load from here.
-- Read this file and `docs/HANDOFF.md`, then only the current slice in `docs/PLAN.md` and the files it names.
+- Read this file and `docs/HANDOFF.md`, then the slice's row in `docs/PLAN.md`, its file in `docs/plan/slices/`,
+  and only the parts its "Read also" line names. Find a section with grep before opening a whole file, and
+  never read all of `docs/`; `docs/README.md` maps every file in one line each.
 - One slice per session (`/slice`), then `/handoff`. Sonnet builds; Opus only for planning and hard bugs.
 
 ## Stack
@@ -33,14 +35,17 @@ site/data/                  JSON fetched lazily by the screen that needs it: i18
 site/_headers               CSP and security headers (Cloudflare Pages)
 functions/api/...           one file per endpoint; functions/_lib/ holds shared server helpers
 migrations/                 numbered D1 SQL migrations
-scripts/check.py            all guards;  scripts/build-manifest.py  asset manifest (offline, slice 18)
-docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDOFF.md  last session to next
+scripts/check.py            runs every guard in scripts/guards/ (one module per guard)
+scripts/build-manifest.py   asset manifest (offline, slice 18)
+docs/README.md              map of the docs, one line per file; every Markdown file stays at or under 12,000 bytes
+docs/PLAN.md                slice index;  docs/plan/  the plan in parts, one file per topic and per slice
+docs/research/              naming and competitors;  docs/HANDOFF.md  last session to next
 ```
 
 ## Commands
-- `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest, and types
-  from slice 5. It is also the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone) and
-  the CI job.
+- `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest, docs, and
+  types from slice 5. It is also the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone)
+  and the CI job. To change one guard, read only its module in `scripts/guards/`.
 - Static preview (slices 1 to 4): preview_start `time-capsule`, which serves `site/` at http://127.0.0.1:8460.
 - Full-stack preview (slice 5 on): `npx wrangler pages dev site --port 8460`; launch.json is updated then.
 - Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Recipe:
@@ -77,7 +82,7 @@ docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDO
   controls or contrast.
 
 ## Design: the retro space-age poster
-- Cream poster paper by day, the navy night poster at night (follows the device). Tokens: docs/PLAN.md section 9.
+- Cream poster paper by day, the navy night poster at night (follows the device). Tokens: `docs/plan/design.md`.
 - One sun orange (#E8632A) is the only action colour; red means danger only; the stripes are rust, teal,
   mustard and sage, never orange.
 - Motifs: the round emblem button with the stripe arc and four-point stars, a thin poster frame, stripe bands.

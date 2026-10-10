@@ -20,8 +20,8 @@
 ## Not done / known issues
 - No app code yet; slice 1 builds the skeleton.
 - Node is not installed; it is needed from slice 5.
-- The name and competitor research from the kickoff conversation is in `docs/NAMING.md` and
-  `docs/COMPETITORS.md` (branch `feat/name-research`).
+- The name and competitor research from the kickoff conversation is in `docs/research/naming.md` and
+  `docs/research/competitors/`.
 
 ## Open decisions (need the user)
 1. Where the database and media are stored (one region such as the EU, or automatic). Needed before slice 5.
@@ -30,7 +30,7 @@
    `orbitstories.app` as unregistered on 2026-10-10, and a web search found no app with that exact name.
    The trademark check goes to the legal contacts. Register it soon if you choose it, because availability can
    change any day.
-3. The legal review topics (`docs/PLAN.md` section 14). Recommended: send them now, because the data location
+3. The legal review topics (`docs/plan/legal.md`). Recommended: send them now, because the data location
    blocks slice 5.
 
 ## Next session prompt

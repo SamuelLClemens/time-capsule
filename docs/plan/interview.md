@@ -1,0 +1,55 @@
+# Interview record (verbatim)
+
+**Round 1**
+- Project: "a new app"
+- Device: "Both equally"
+- Offline: "Later, as a planned slice"
+- Hosting: "Cloudflare Pages"
+
+**Round 2**
+- Purpose:
+  > It is an app that helps the user tell their stories
+  > For all ages and designed to make it easier for people of all ages share their stories, their histories and their journeys or tales
+  > It is like a time capsule for users to be able share about their lives with others or just for themselves to have a record for themselves
+  > Users can record or write or (very importantly) be interviewed and then a story is created by ai
+  > Meaning that the user writes a story or speaks one or is interviewed and the conversation is long enough that the users stories are able to be written from their words.
+  > This must work for the elderly as well as a 5 year old so the interface has to be very very simple.
+  > The design should be very simple and nothing can be overwhelming to the users
+  > The site needs to be able to interview the user at the push of a button from the users end and the process must be smooth and simple and not overwhelming at all
+  > the users can also upload pictures and other things to enhance the story
+  > At the end the user can choose from different delieverables that they might want their stories to be in the form of so as an example, the user is interviewed and the stories are written and they add photos now they can choose to have that all developed into a graphic novel for their teen child to read or a comic book or a novel or a ...
+  > the idea is to help people create a volume of work of their live stories and then be able to share that in a lot of ways so it can be as interesting and engaging as possible for the people that love them
+  > a way to share your life story with people to leave after you are gone, or to share your travel adventures with friends and other family or to share your summer vacation with the other kids in your daycare, for all ages and for all people
+- Users: "the public but I think the user needs to log in to have a place to store all this information about then in a secure and safe way but also in a way that they can have hundreds of stories and pictures that are theirs"
+- Content: "the info comes from users but an example to show them how it works would be good too and a tutorial, it needs to be suitable for the most tech illiterate people out there." and "People enter it"
+- User data: "On the device (Recommended)" (superseded in round 3)
+
+**Round 3**
+- Storage: "Sign-in + private cloud (Recommended)"
+- Audience: "Anyone, publicly"
+- Feel: "1 but nastagic and should make you feel like home and maybe as you use it and it learns about you it starts to change the way it looks to make you feel more confortable all the time" ("1" is "Warm and calm")
+- Name: "3 for now, but we need to come up with a name that is also an available domain" ("3" is "Time Capsule")
+
+**Plan review 1:** "design should be very nostalgic and like the retro nasa poster from mekonging"
+
+**Plan review 2:**
+> needs to work in several languages and the user needs to be able to record and have it come out as text and write and have it be read to them
+> needs to be fully accessable for the elderly
+> young user can use it as a journal with pictures
+> the feature of the app recording your location can be useful for the users who are using it to record their trip in real time with photos
+> Basically in the end the app wants to be able to enable the user to document anything the user wants and uses all the ways it can to make that easier for the user and in the end the app produces many different kinds of nicely organized deliverables like a photobook organizer with text, travel book, birth journey, autobiography, vinyets in the key of life, graphic novel, comic book, childrens book, chapter book, etc
+
+**Round 4**
+- Languages: "Hebrew, Spanish, English, Russian, Chinese, German, French, and any other major language I am missing."
+- Illustrated formats: "Right after launch (Recommended)"
+- Children: "Profiles under a parent (Recommended)"
+- Costs: "Free with monthly limits (Recommended)"
+
+**Defaults stated in chat, not contested**
+- The first end-to-end flow: one button, a spoken AI interview, a written story.
+- Location is opt-in and private, and stays out of shared keepsakes unless the person adds it.
+- A web app cannot trace a route while the phone is locked; that needs a phone app later.
+
+**After the kickoff (2026-10-10)**
+- Type checking: "JSDoc + tsc in CI (Recommended)", chosen over TypeScript files for the server and over no
+  type checking.
