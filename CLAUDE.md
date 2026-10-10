@@ -12,10 +12,14 @@ Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI l
 
 ## Stack
 - Plain ES modules, no frontend build step, no framework: HTML, CSS and JS served from `site/`.
+- Types are JSDoc comments in plain `.js` files, checked by `tsc --noEmit` (strict, `checkJs`) from slice 5.
+  No `.ts` files and no build step; `typescript` is a pinned development dependency; its configs stay
+  outside `site/`.
 - Cloudflare Pages: `site/` is the only published folder; `functions/` is the API (Pages Functions);
   D1 (database), R2 (photos, voice clips, PDFs), Workers AI. The Claude API is called only from Functions.
 - Scripts are Python 3.9 (the macOS system python3): no 3.10+ syntax. There is no Homebrew on this Mac.
-- Node is not installed until slice 5 (for wrangler only). Until then `jsc -m` parses JS inside check.py.
+- Node is not installed until slice 5 (for wrangler and the type checker). Until then `jsc -m` parses JS inside
+  check.py.
 
 ## Layout
 ```text
@@ -34,8 +38,9 @@ docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDO
 ```
 
 ## Commands
-- `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest. It is also
-  the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone) and the CI job.
+- `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest, and types
+  from slice 5. It is also the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone) and
+  the CI job.
 - Static preview (slices 1 to 4): preview_start `time-capsule`, which serves `site/` at http://127.0.0.1:8460.
 - Full-stack preview (slice 5 on): `npx wrangler pages dev site --port 8460`; launch.json is updated then.
 - Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Recipe:
@@ -44,6 +49,8 @@ docs/PLAN.md                decisions, design tokens, slice roadmap;  docs/HANDO
 
 ## Conventions
 - One module per screen. No source file over 1,500 lines (JS and CSS); `app.js` 300 lines max.
+- JSDoc on every function (`@param`, `@returns`) and a `@typedef` for every shared shape, from slice 1, so the
+  type checker starts clean in slice 5.
 - Tokens only: no raw colours, px sizes or inline styles outside `tokens.css`. Sizes in rem.
 - Every UI string comes from `site/data/i18n/<lang>.json`; `en.json` is the reference; no hard-coded text.
 - CSS logical properties only (`margin-inline-start`, `inset-inline-end`, `text-align: start`).
