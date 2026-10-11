@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "Time Capsule",
+    "tagline": "Keep the stories that matter."
+  },
+  "nav": {
+    "skip": "Skip to the main part"
+  },
+  "home": {
+    "start": "Tell a story",
+    "soon": "This part is not ready yet. Please come back soon."
+  },
+  "language": {
+    "label": "Language"
+  }
+}
