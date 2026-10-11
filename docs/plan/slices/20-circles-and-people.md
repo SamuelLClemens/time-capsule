@@ -6,7 +6,7 @@ Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`,
 
 - **Goal:** a family or a group of friends shares a private circle, and the circle knows its people and how
   they are related.
-- **Files:** `migrations/0009_circles.sql` (`circles`, `memberships`, `invites`, `people`, `relationships`),
+- **Files:** `migrations/0010_circles.sql` (`circles`, `memberships`, `invites`, `people`, `relationships`),
   `functions/api/circles/`, `functions/_lib/access.js` (circle rules inside `canAccess`),
   `site/js/screens/circle.js`, `site/data/i18n/*.json`, `scripts/test_api.py`.
 - **Done when:**

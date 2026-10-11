@@ -64,3 +64,12 @@
 - Consent: "That person approves (Recommended)"
 - Plan review: "break the project up into parts that when we edit those parts you don't need to read the entire project everytime but rather just the sections that we need edit"
 - PRs #1 and #2: "You merge them now (Recommended)"
+
+**Round 6 (2026-10-11): the interview and editing**
+- Request: "app needs to be able to verbally and text interview people to get them to share more and to share at all in some cases and then it needs to edit and let the user edit the work interview me with any questions and lets keep moving forward"
+- Spoken interview: "Hands-free turns (Recommended)"
+- Follow-ups: "1 and 4", that is "Follow their lead (Recommended)" by default and "Each person chooses" as a setting (Gentle, Follow my lead, Deep).
+- Reaching people who would not share: "Answer from a link", "Sit together", "Memory triggers", "Off the record"
+- Editing: "Plus AI suggestions", which includes typing and telling the AI what to change.
+- Ending a hands-free answer, asked because hands-free turns as first offered broke the CLAUDE.md rule that silence never ends an answer: "Ask before moving on (Recommended)"
+- Defaults stated in chat, not contested: talking and typing mix at any answer; skip, pause and stop always work, and nothing is shared until the storyteller chooses; the interviewer never raises painful topics and shows where to get help if someone may harm themselves; a summary of earlier interviews that the person can read and delete; a short draft after the first few answers; edits never change the original transcript or recording; an approval covers one version.

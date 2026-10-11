@@ -9,6 +9,10 @@ including Hebrew and Arabic, and turns it into keepsakes. The evidence is in
 - Anyone can document anything by AI interview, speech, writing, photos and optional location.
 - Every screen is usable by an elderly person and by a five-year-old with a parent: large, calm, spoken.
 - Stories are written in the person's own words, never invented.
+- The interview draws people out without pressure, and reaches people who would not share at all: from a
+  photo or another memory trigger, with a family member beside them, or through a link with no account.
+- People change their stories by typing, by telling the AI, or by confirming its questions; every version
+  is kept.
 - Collections become keepsakes in the launch formats (`docs/plan/keepsakes.md`), as PDFs and online books.
 - 11 UI languages; stories in any language the AI and the device support.
 - Private by default; free with monthly allowances.

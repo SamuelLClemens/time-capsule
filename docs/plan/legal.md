@@ -19,5 +19,11 @@ lists topics only and gives no legal advice.
 - Circles that include children.
 - A continuity statement: what happens to people's stories if the service stops.
 - Any ownership or licence notice for the code and the content.
+- Interviews with people who have no account, through answer links, including their voice recordings.
+- Consent given in person on another person's device (sit together).
+- Off-the-record answers: we delete them, but the AI provider has already processed them; the provider's
+  retention terms.
+- The help list shown when someone may harm themselves, and how it is kept current.
+- The summaries the AI keeps between interviews.
 
 Sending these topics is tracked in issue #5; the data location in issue #3; the name in issue #4.

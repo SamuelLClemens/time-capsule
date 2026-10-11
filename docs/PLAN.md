@@ -8,6 +8,8 @@ file is `docs/README.md`. When a slice ships, `/handoff` updates its status here
 - [Interview record (verbatim)](plan/interview.md)
 - [Goals and non-goals](plan/goals.md)
 - [Product shape](plan/product.md)
+- [Interviewing](plan/interviewing.md)
+- [Editing](plan/editing.md)
 - [Architecture decisions](plan/architecture.md)
 - [Data](plan/data.md)
 - [Keepsake formats](plan/keepsakes.md)
@@ -39,11 +41,11 @@ GitHub issue; its PR says `Closes #<issue>`.
 ### Capture
 | # | Slice | Goal | Status | Issue |
 |---|---|---|---|---|
-| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries; see them on a Today timeline. | planned | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
+| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries, with every version kept; see them on a Today timeline. | planned | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
 | 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | planned | [#15](https://github.com/SamuelLClemens/time-capsule/issues/15) |
 | 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | planned | [#16](https://github.com/SamuelLClemens/time-capsule/issues/16) |
-| 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview, one question at a time. | planned | [#17](https://github.com/SamuelLClemens/time-capsule/issues/17) |
-| 11 | [Story writer](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words. | planned | [#18](https://github.com/SamuelLClemens/time-capsule/issues/18) |
+| 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview that asks one question at a time, hands-free or typed, follows the person's lead and never presses. | planned | [#17](https://github.com/SamuelLClemens/time-capsule/issues/17) |
+| 11 | [Story writer and editing](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words, which the person changes by typing, by telling the AI, or by confirming its questions. | planned | [#18](https://github.com/SamuelLClemens/time-capsule/issues/18) |
 | 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | planned | [#19](https://github.com/SamuelLClemens/time-capsule/issues/19) |
 | 13 | [Family and kid mode](plan/slices/13-family-and-kid-mode.md) | a child keeps a picture journal under a parent's account. | planned | [#20](https://github.com/SamuelLClemens/time-capsule/issues/20) |
 
@@ -65,8 +67,8 @@ GitHub issue; its PR says `Closes #<issue>`.
 | # | Slice | Goal | Status | Issue |
 |---|---|---|---|---|
 | 20 | [Circles and people](plan/slices/20-circles-and-people.md) | a family or a group of friends shares a private circle, and the circle knows its people and how they are related. | planned | [#27](https://github.com/SamuelLClemens/time-capsule/issues/27) |
-| 21 | [Stories about each other](plan/slices/21-stories-about-each-other.md) | people tell stories about each other and together, and a story about someone reaches others only after that person says yes. | planned | [#28](https://github.com/SamuelLClemens/time-capsule/issues/28) |
-| 22 | [Weekly question](plan/slices/22-weekly-question.md) | people who opt in get one gentle question a week by email, in their language, and answer it in the app with one tap. | planned | [#29](https://github.com/SamuelLClemens/time-capsule/issues/29) |
+| 21 | [Stories about each other](plan/slices/21-stories-about-each-other.md) | people tell stories about each other and together, a family member can sit with a storyteller through an interview, and a story about someone reaches others only after that person says yes. | planned | [#28](https://github.com/SamuelLClemens/time-capsule/issues/28) |
+| 22 | [Weekly question and answer links](plan/slices/22-weekly-question.md) | people who opt in get one gentle question a week by email, in their language, and answer it in the app with one tap; a circle member can send a private link that lets a person without an account answer an interview. | planned | [#29](https://github.com/SamuelLClemens/time-capsule/issues/29) |
 
 ### Launch
 | # | Slice | Goal | Status | Issue |

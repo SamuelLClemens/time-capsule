@@ -6,6 +6,14 @@
 - A strict CSP in `site/_headers` (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`),
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a Permissions-Policy that allows
   only the microphone, camera and geolocation the app uses, and HSTS.
-- Authorization tests (user A against user B, a parent against another parent's children) grow with every
-  slice that adds an endpoint.
+- Authorization tests (user A against user B, a parent against another parent's children, an answer link
+  against another person's data) grow with every slice that adds an endpoint.
 - No personal data in logs. The local test sign-in bypass works only on localhost with a flag in `.dev.vars`.
+- Answer links (slice 22): a random token of at least 128 bits, stored hashed, for one person in one circle.
+  It expires, the sender or a keeper can revoke it at once, and requests through it are rate limited. Its
+  endpoints call `requireAnswerLink()` instead of `requireUser()` and reach only that person's own
+  interviews and stories. The token never appears in logs; `Referrer-Policy: no-referrer` and the `'self'`
+  CSP keep it from leaking to other sites.
+- Off the record and delete remove the D1 row and the R2 object at once. How long backups keep them is part
+  of the deletion duties on the legal list.
+- The AI's questions to confirm compare a story only with stories that `canAccess` lets the person read.
