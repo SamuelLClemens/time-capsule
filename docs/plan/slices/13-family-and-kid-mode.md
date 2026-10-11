@@ -5,7 +5,7 @@ Issue: [#20](https://github.com/SamuelLClemens/time-capsule/issues/20).
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** a child keeps a picture journal under a parent's account.
-- **Files:** `migrations/0006_profiles_kids.sql`, `site/js/screens/family.js`, `kid.js`,
+- **Files:** `migrations/0007_profiles_kids.sql`, `site/js/screens/family.js`, `kid.js`,
   `functions/api/profiles/`.
 - **Done when:** a parent adds a child profile; the child journals three entries with photos and spoken
   prompts; the child cannot reach settings, sharing or location; another parent cannot see the child.

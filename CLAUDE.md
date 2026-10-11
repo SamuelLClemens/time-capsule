@@ -69,17 +69,25 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - One main action per screen; every icon has a text label; no time limits; no gesture-only or drag-only actions;
   undo instead of confirm dialogs; help one tap away; respect reduced motion.
 - A mic on every text box (speech becomes text) and a speaker on every text (read aloud). Captions for every
-  spoken question. Voice is user-terminated: tap to start, tap Done; never auto-stop on silence.
+  spoken question. Silence never ends an answer: dictation is tap to start, tap Done; the hands-free
+  interview asks "is there more?" after a long pause and moves on only on the person's word or Done.
 - axe-core (vendored under `tools/`, never shipped): zero serious or critical issues on every screen.
 
 ## Product rules
 - Capture, then entries, collections and keepsakes. Entries belong to profiles; a parent owns child profiles.
-- Never lose a recording or an answer: save locally first, upload after, retry.
-- The AI writer never invents facts; uncertain details become questions to the person.
+- Never lose a recording or an answer by accident: save locally first, upload after, retry. "Off the
+  record" deletes an answer and its recording when the person asks.
+- The AI writer never invents facts; uncertain details become questions to the person. Nothing the AI
+  proposes changes a story without the person's yes; every save is a version, and the original transcript
+  and recording never change (`docs/plan/editing.md`).
+- The interviewer never raises painful topics and never presses; if someone may harm themselves, it stops
+  asking and shows where to get help (`docs/plan/interviewing.md`).
 - Location is opt-in, stored privately, and left out of shared keepsakes unless the person adds it.
 - Kid mode is picture-first with spoken prompts, and has no sharing or location unless the parent allows it.
 - A story about another person stays private to its author until that person approves (the parent for a child,
-  the circle's keeper for someone who has died); approval can be withdrawn. Circles share only with members.
+  the circle's keeper for someone who has died); an approval covers one version and can be withdrawn. A
+  story told through an answer link stays hidden, from the sender too, until its storyteller approves.
+  Circles share only with members.
 - The personal "feels like home" look may change the stripes, emblem symbol and stars only: never layout,
   controls or contrast.
 
@@ -94,8 +102,9 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 ## Security and privacy (top priority)
 - No secrets, tokens, keys or personal data in the repo, the page, logs, commits or chat. Keys live in
   Cloudflare secrets or `.dev.vars` (gitignored; the owner creates it and types the values).
-- Every Function calls `requireUser()`; every query is scoped to profiles the user owns. R2 is private and
-  media is served only through an ownership check. Writes check the Origin header.
+- Every Function calls `requireUser()`, except the answer-link endpoints, which call `requireAnswerLink()`
+  and reach only that one person's interviews and stories. Every query goes through `canAccess`. R2 is
+  private and media is served only through an ownership check. Writes check the Origin header.
 - Photos: read the date and (with consent) the location in the browser, then upload a resized copy with
   EXIF stripped.
 - AI calls only server-side, within monthly allowances and a global budget cap.

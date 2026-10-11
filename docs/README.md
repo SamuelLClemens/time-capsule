@@ -12,6 +12,10 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/interview.md`: the owner's answers, verbatim. New rounds are appended at the end.
 - `plan/goals.md`: goals and non-goals.
 - `plan/product.md`: what the app is made of (capture, entries, collections, keepsakes) and its rules.
+- `plan/interviewing.md`: how the AI interview draws people out, reaches people who would not share, and
+  handles painful topics.
+- `plan/editing.md`: how stories are written and changed: the rules, the ways to edit, who may edit, and
+  versions.
 - `plan/architecture.md`: each architecture decision with its reason.
 - `plan/data.md`: the database tables, the media layout and the access rules.
 - `plan/keepsakes.md`: the keepsake formats.
