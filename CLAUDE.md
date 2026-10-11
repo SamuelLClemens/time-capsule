@@ -130,3 +130,5 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
   GitHub Actions alongside, not as a deploy gate. Keep `main` green.
 - Geolocation: start a watch only when permission is already 'granted' or after a tap (re-prompt trap).
 - Service worker (slice 18): media goes in its own cache that a deploy never deletes.
+- The static preview (`python3 -m http.server`) sends no `_headers`, so it never exercises the CSP; check CSP-sensitive
+  changes on a server that applies `site/_headers` (slice 1 used a scratch one).
