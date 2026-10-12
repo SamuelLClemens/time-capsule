@@ -44,10 +44,13 @@ preview; consent before anyone is contacted.
   the family keeper says so." (gap 2; it is what the name promises)
 - **C. Nothing about you without your yes.** "A story about you stays private until you approve it, children
   through their parent." (gap 1, a trust promise no rival makes)
-Owner, 2026-10-12: none of these leads yet. Languages and a free tier can be copied in days, so the lead must be a
-killer feature that solves a real pain and is hard to copy; the claim and the audience follow from it (decision 10).
+Owner, 2026-10-12: none of these leads, because languages and a free tier can be copied in days. Decided the same
+day (round 8): the lead is the interviewer that knows your family, with the claim "It asks the questions only
+your family could ask" (`docs/plan/strategy.md`). A, B and C stay as supporting promises.
 
 ## The audience the app benefits most: multilingual families
+Round 8 set the order: adult children and their siblings first, multilingual families second, school roots
+projects third (`docs/plan/strategy.md`). The analysis below still holds for the second group.
 - **They lose the most without us.** When generations do not share a language, the grandchild cannot read a
   rival's book at all; giving each reader their own language is unserved (gap 3).
 - **Nobody serves their scripts well.** No measured site has a Hebrew or Arabic interface; Storyworth's 35

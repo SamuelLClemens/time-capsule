@@ -93,3 +93,5 @@
 - Decision 10, the audience: "refer to the last answer and lets come up with a strategy"
 - New ideas for the launch: "Consent before anyone is contacted (#46)", "A family word list for translations (#47)", "Answer on paper (#45)"
 - Next step: "Fresh Opus session (Recommended)"
+
+Round 8 onwards: `interview-2.md`.

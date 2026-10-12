@@ -9,7 +9,11 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
 
 ## Plan parts
-- `plan/interview.md`: the owner's answers, verbatim. New rounds are appended at the end.
+- `plan/interview.md`: the owner's answers, verbatim, rounds 1 to 7.
+- `plan/interview-2.md`: the owner's answers, verbatim, from round 8. New rounds are appended at the end.
+- `plan/strategy.md`: the killer feature, the pain it solves, why it is hard to copy, the claim and the
+  audiences (decision 10, closed).
+- `plan/costs.md`: what the project costs to build and run, with current prices and their sources.
 - `plan/goals.md`: goals and non-goals.
 - `plan/product.md`: what the app is made of (capture, entries, collections, keepsakes) and its rules.
 - `plan/interviewing.md`: how the AI interview draws people out, reaches people who would not share, and
@@ -43,7 +47,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `research/competitors/reviews.md`: what users of rival products praise and complain about.
 - `research/competitors/a11y-languages.md`: measured contrast, tap targets and languages on 8 rival sites.
 - `research/competitors/photobooks.md`: photobook makers and personalised comic books.
-- `research/competitors/positioning.md`: verified gaps, three candidate claims and the recommended first audience.
+- `research/competitors/positioning.md`: verified gaps and three supporting claims; the lead is in `plan/strategy.md`.
 - `research/competitors/pricing.md`: what rivals charge, with ranges and medians, and what that suggests.
 - `research/competitors/travel.md`: travel trackers with books.
 - `research/competitors/platforms.md`: free features built into Google and Apple products.

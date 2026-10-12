@@ -25,5 +25,10 @@ lists topics only and gives no legal advice.
   retention terms.
 - The help list shown when someone may harm themselves, and how it is kept current.
 - The summaries the AI keeps between interviews.
+- One person's stories used to ask another person questions (the lead feature), under each teller's consent
+  setting.
+- A child sealing a story from a parent, and a parent sealing one for a child.
+- A story sealed until its teller's death: how the death is confirmed and who may open it.
+- Places built from many people's stories, each shared only as far as its teller allowed.
 
 Sending these topics is tracked in issue #5; the data location in issue #3; the name in issue #4.

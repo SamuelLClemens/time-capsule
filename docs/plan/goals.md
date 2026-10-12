@@ -1,5 +1,9 @@
 # Goals and non-goals
 
+**Claim:** "It asks the questions only your family could ask." The interviewer draws on what each relative
+has already told, with that relative's yes, so every story a family adds makes the next interview better. The
+first audience is adult children and their siblings who want a parent's story told (`docs/plan/strategy.md`).
+
 **Position:** for families and friends who want their stories kept, this is the free, accessible place where
 every generation tells any kind of story, by talking, writing or photos, alone or together, in 11 languages
 including Hebrew and Arabic, and turns it into keepsakes. The evidence is in
@@ -7,6 +11,8 @@ including Hebrew and Arabic, and turns it into keepsakes. The evidence is in
 
 **v1 goals (public launch at slice 25)**
 - Anyone can document anything by AI interview, speech, writing, photos and optional location.
+- The interviewer asks each person questions drawn from relatives' stories, within each teller's consent
+  setting (the lead feature, `docs/plan/strategy.md`).
 - Every screen is usable by an elderly person and by a five-year-old with a parent: large, calm, spoken.
 - Stories are written in the person's own words, never invented.
 - The interview draws people out without pressure, and reaches people who would not share at all: from a
