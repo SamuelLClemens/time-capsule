@@ -30,5 +30,6 @@ lists topics only and gives no legal advice.
 - A child sealing a story from a parent, and a parent sealing one for a child.
 - A story sealed until its teller's death: how the death is confirmed and who may open it.
 - Places built from many people's stories, each shared only as far as its teller allowed.
+- WhatsApp calls: Meta as a processor, recording the call, and the teller's permission for calls we start.
 
 Sending these topics is tracked in issue #5; the data location in issue #3; the name in issue #4.

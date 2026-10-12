@@ -13,3 +13,9 @@ Part 1 (`interview.md`) holds rounds 1 to 7. New rounds are appended at the end 
   projects)
 - When the interviewer may use one relative's story to ask another relative: "1 and 3 and 2 all in the settings of the app but default to 1" (1 a yes for each story; 2 shared means usable; 3 topics only, never quoted)
 - The claim: "Questions only family asks (Recommended)", that is: "It asks the questions only your family could ask."
+- Costs, asked after `costs.md` was drafted:
+  - Budget cap: "is there a zero option". After the $0 step was explained: "start with 2 and then 1 and then 3 and then 4" ($0 with free tiers only, then $10, then $50, then $200 a month)
+  - Setup: "Lean, raise if tests fail (Recommended)"
+  - Phone: "whatsapp calls or 1" ("1" is "Both, by country")
+  - Native review of the languages: "[No preference]"; the recommended option applies (volunteers, paid review for Hebrew and Arabic)
+- Next session: "Naming, then planning (Recommended)"
