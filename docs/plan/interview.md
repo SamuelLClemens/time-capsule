@@ -73,3 +73,19 @@
 - Editing: "Plus AI suggestions", which includes typing and telling the AI what to change.
 - Ending a hands-free answer, asked because hands-free turns as first offered broke the CLAUDE.md rule that silence never ends an answer: "Ask before moving on (Recommended)"
 - Defaults stated in chat, not contested: talking and typing mix at any answer; skip, pause and stop always work, and nothing is shared until the storyteller chooses; the interviewer never raises painful topics and shows where to get help if someone may harm themselves; a summary of earlier interviews that the person can read and delete; a short draft after the first few answers; edits never change the original transcript or recording; an approval covers one version.
+
+**Slice 1 session (2026-10-11): deploys and the name**
+- Cloudflare Pages: "I think 1 if I understand but lets do what ever you need to do to make this the best site doing this out there and the only, even if we need to add features, such that no other site offers" ("1" is "Not yet, continue without it")
+- Search engines: "Yes, noindex until launch (Recommended)"
+- Cloudflare account and GitHub access: "Yes, signed in in Chrome (Recommended)" and "Yes, only time-capsule (Recommended)"
+- Project name: "still need to come up with a name. I will do that before we do anythin that locks in a name. we should do a session to ocme upw ith a name"
+- Deploy under a codename: "Wait for the naming session (Recommended)"; order: "Differentiation first, then naming (Recommended)"
+- Questions: "when ever you need something from me please interview style ask so it never holds things up and please make that a rule"
+
+**Round 7 (2026-10-12): what no other product offers**
+- Request: "add Told to the competitor research and do a better competitor analys"
+- Coverage: "we need to find what separates this site or come up with what does and we need a unique app that is better and more useful than everything else out there and available", with all four areas: the feature matrix, a sweep for 2026 entrants, review mining, and measured accessibility and languages. Depth: "Focused (Recommended)".
+- One sentence: "all of the above but we need to get better so that we have something to say that no other site can say" (the options: our family's stories in everyone's language; a real time capsule; anyone can tell any story and it becomes anything; the easiest for the oldest and the youngest)
+- New ideas: "all of the above and more so that we have something special that no other site offers": read and hear it in your own language; sealed time capsules; life map and timeline; answer by phone call at launch.
+- First users: "I think 1 and 3 and also 2 and 4 but lets focus on the group that this app benifits the most" (1 multilingual families, 2 grandparents set up by an adult child, 3 parents and young children, 4 travellers)
+- Launch: "All of them before launch"

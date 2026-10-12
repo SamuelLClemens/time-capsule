@@ -9,7 +9,7 @@ it anywhere. Every row links its main source; the method and its caveats are at 
   keepsake is a memoir book.
 - Every product found does one job: memoir, diary, child journal, photobook or travel. None combines an AI
   interview, a live trip with location, a child's own picture journal, a birth journey and several keepsake
-  formats in one account. The search covered 27 products, so this means none was found, not that none exists.
+  formats in one account. The search covered 27 products, and 3 more on 2026-10-11, so this means none was found, not that none exists.
 - Languages are the clearest gap. Memoir services offer one to nine interface languages, and Storyworth's 35
   story-call languages leave out Hebrew and Arabic. StoriedLife claims 30 or more, including right to left, but
   publishes no list. Only general journals come close: Day One's 26 languages include all 11 of ours and Journey's
@@ -27,6 +27,11 @@ it anywhere. Every row links its main source; the method and its caveats are at 
   Remento by the whole family ("9 to 99"), and a 2021 Common Sense Media list shows child tools such as Book Creator
   (ages 6 and up) without an interview-led flow. A child's picture journal that becomes a book looks underserved,
   but children's privacy law raises its cost.
+
+- Told (toldstories.co, closed beta, found 2026-10-11) is the nearest competitor found: a patient AI
+  interviewer that follows the thread, a one-tap link so the teller needs no account, family contributors by
+  topic, a "never invents facts" promise, export, and a voice-QR hardcover for GBP 65 once. It lists no
+  languages and cites no accessibility standard. The interview alone no longer sets us apart.
 
 ## Where competitors are strong
 - Storyworth: a proven weekly habit, landline capture and 35 story-call languages.
@@ -49,6 +54,8 @@ it anywhere. Every row links its main source; the method and its caveats are at 
   for $69, and ChapterforUs sells AI-illustrated digital comics about couples from $5.99. Our illustrated
   formats after launch enter an existing market; neither product combines an interview, trips or family
   keepsakes.
+- ToldByMe's description claims WCAG AAA contrast and full VoiceOver, so an accessibility claim alone is no
+  longer unique; published measurements still are.
 - Competitors sell privacy (Day One's encryption, LifeBio's HIPAA claim, Tinybeans' "privacy-first" positioning).
   Children's, birth, voice and location data will draw scrutiny.
 
