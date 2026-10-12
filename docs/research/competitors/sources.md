@@ -73,3 +73,9 @@ All read on 2026-10-10. Source dates are shown where known; older or weaker sour
   [memoir.bot on the App Store](https://apps.apple.com/us/app/memoir-bot/id6756570064),
   [Storii blog](https://www.storii.com/blog/ai-tools-family-stories) (2025-12-30),
   [My Life in Comics](https://mylifeincomics.com/), [ChapterforUs](https://chapterforus.com/).
+
+Added on 2026-10-11, from one read of each page:
+- Told: [home](https://toldstories.co) (closed beta; security, privacy and blog pages not read yet).
+- ToldByMe: [App Store](https://apps.apple.com/app/id6760141562) (version 2.1; the listing gives no year).
+- Retold: [Toolradar profile](https://toolradar.com/tools/retold) (third party, pricing checked 2026-10-08),
+  [site](https://stories-retold.com) (not read).

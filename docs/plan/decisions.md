@@ -11,3 +11,4 @@
 | 7 | Email provider for the weekly question | Slice 22 | Source-linked comparison: cost, deliverability, data region, one-click unsubscribe, no tracking pixels |
 | 8 | Consent wording for stories about someone, for answers given through a link, and for consent given in person (sit together) | Before slice 21 | Draft in slice 20; cleared with the legal contacts |
 | 9 | The help list shown when someone may harm themselves | Slice 10 | A source-linked comparison of maintained lists: countries covered, the 11 launch languages, and how often each is updated; the legal contacts confirm |
+| 10 | The one claim no other product can make, and the first audience the app benefits most (round 7) | Before the round 7 features are planned as slices | The analysis session ranks candidates with evidence; the owner picks |
