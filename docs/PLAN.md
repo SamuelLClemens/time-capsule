@@ -5,7 +5,9 @@ list, and links to the parts. Each part is a small file; read only the parts a t
 file is `docs/README.md`. When a slice ships, `/handoff` updates its status here and in its slice file.
 
 ## Parts
-- [Interview record (verbatim)](plan/interview.md)
+- [Interview record (verbatim)](plan/interview.md), [part 2](plan/interview-2.md)
+- [Strategy: the killer feature, the claim and the audiences](plan/strategy.md)
+- [Costs](plan/costs.md)
 - [Goals and non-goals](plan/goals.md)
 - [Product shape](plan/product.md)
 - [Interviewing](plan/interviewing.md)
