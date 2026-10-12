@@ -89,3 +89,7 @@
 - New ideas: "all of the above and more so that we have something special that no other site offers": read and hear it in your own language; sealed time capsules; life map and timeline; answer by phone call at launch.
 - First users: "I think 1 and 3 and also 2 and 4 but lets focus on the group that this app benifits the most" (1 multilingual families, 2 grandparents set up by an adult child, 3 parents and young children, 4 travellers)
 - Launch: "All of them before launch"
+- Decision 10, the claim (after the round 7 analysis): "this is hard because I think we are still trying to figure this out. our silver bullet feature can't be the languages because anyone can add that to their app in a day and beat us out it can't be that we are free again the competition could do that too. We need something that really makes us stand out and that is a killer feature that is the silver bullet and solves a painpoint we need to figure that out and then we will know the claim that should lead"
+- Decision 10, the audience: "refer to the last answer and lets come up with a strategy"
+- New ideas for the launch: "Consent before anyone is contacted (#46)", "A family word list for translations (#47)", "Answer on paper (#45)"
+- Next step: "Fresh Opus session (Recommended)"

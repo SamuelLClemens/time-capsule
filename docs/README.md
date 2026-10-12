@@ -38,8 +38,12 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `research/competitors/memoir.md`: memoir and life-story services.
 - `research/competitors/care.md`: human-led and care services.
 - `research/competitors/journals.md`: journals and family apps.
+- `research/competitors/matrix.md`: 12 products scored on 23 capabilities, round 7.
+- `research/competitors/entrants.md`: products new in 2025 and 2026, and prior art for the round 7 ideas.
+- `research/competitors/reviews.md`: what users of rival products praise and complain about.
+- `research/competitors/a11y-languages.md`: measured contrast, tap targets and languages on 8 rival sites.
 - `research/competitors/photobooks.md`: photobook makers and personalised comic books.
-- `research/competitors/positioning.md`: a feature matrix of us against six rivals, our audiences, our position.
+- `research/competitors/positioning.md`: verified gaps, three candidate claims and the recommended first audience.
 - `research/competitors/pricing.md`: what rivals charge, with ranges and medians, and what that suggests.
 - `research/competitors/travel.md`: travel trackers with books.
 - `research/competitors/platforms.md`: free features built into Google and Apple products.

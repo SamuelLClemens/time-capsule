@@ -1,43 +1,66 @@
 # Positioning
 
-Part of the competitor research from 2026-10-10. Our column shows planned features with the slice that builds
-them. The other columns come from the group files (`memoir.md`, `journals.md`, `travel.md`), where every row
-links its source. "Not checked" means our sources did not cover it.
+Rewritten on 2026-10-12 (round 7). The evidence: `matrix.md` (12 products by 23 capabilities, which replaces
+the six-rival matrix of 2026-10-10, kept in git history), `entrants.md` (20 new products and prior art),
+`reviews.md` (about 683 reviews) and `a11y-languages.md` (8 sites measured). Older group files hold the rest.
 
-## Matrix
-| Feature | Us (planned, slice) | Storyworth | Remento | StoriedLife | Meminto | Day One | Polarsteps |
-|---|---|---|---|---|---|---|---|
-| AI interview | Spoken, one button (10) | Guided phone interviewer, English only; the vendor does not say AI | No; prompts, then Speech-to-Story AI | Yes, by voice or typing | No; guided questions with AI wording help | AI chat on Gold, not an interview | No |
-| Speech to text | Every text box (8) | Phone calls, 35 languages | English, Spanish | Yes | Any language | Audio transcription, Silver and up | No |
-| Read aloud | Every text (8) | A free audiobook of the memoir | QR codes in the book play the voice | QR codes in the book play the storyteller's recording | Audio and video through QR codes | Not checked | Not checked |
-| Photos | Yes, private, location stripped before upload (9) | Yes | Yes, with a spoken backstory | Yes, with restoration | Yes | Yes | Yes |
-| Trips with location | Opt-in, with a map (12) | No | No | No | No | Location and map | Automatic route tracking |
-| Child as author | Picture-first kid journal (13) | No | Family-wide ("9 to 99") | No | No | No | No |
-| Family contributions | Questions and photos from the circle (21) | Group "Celebrations" books | Unlimited collaborators | A link for photos and questions | Family co-writing | Not checked | Not checked |
-| Co-authored stories | Each part attributed (21) | Group books | No | No | Family co-writing | Not checked | No |
-| Family tree | The data in 20; the view right after launch | No | No | No | No | No | No |
-| Keepsake types | Nine formats (14, 15) | Memoir, e-book, audiobook, group book | Memoir with audio | Memoir as PDF and print, with the voice | Life Story Book | Journal books | Travel Book, Trip Reel |
-| Interface languages | 11, with Hebrew and Arabic (16) | 2 | 1 | 30+ claimed, no list | 5 | 26, all 11 of ours | 13, without Hebrew or Arabic |
-| Documented accessibility | AAA text contrast, 64 px targets, text to 200%, a statement at launch (4, 25) | A statement naming screen readers, magnifiers, voice recognition and switch access; no standard named | Built for older adults; no settings documented | Large text, simple sign-in | One question at a time, larger text, contrast, spacing, reduced motion | A statement targeting WCAG 2.1 AA for the subscription flows; VoiceOver, text to 200% | None declared on the App Store |
-| Free tier | Yes, with monthly limits (24) | No | No | 7-day trial | No | Basic, $0 | The app is free |
-| Print | After launch | Yes | Yes | Yes | Yes | Yes | Yes |
+## What changed since 2026-10-10
+- The field is crowded. The sweep found 20 more products, most launched or announced in 2025 and 2026. Told
+  (closed beta) already has a patient AI interviewer, a no-account link, contributors by topic and a promise
+  never to invent facts. The interview alone sets nobody apart.
+- Answering by phone is common: Storyworth, Meminto, Storii, TellMel and Memorygram take landline calls. For
+  older storytellers it is a requirement, not a difference.
+- The language gap narrowed but did not close. StoriedLife writes the book in the teller's language, right to
+  left included, and translates whole books; Said & Saved works in 15 languages with Arabic; Heirloom4Life's
+  notes mention Hebrew; TellMel delivers chapters in 10 languages plus English. Still, none of the 8 measured
+  sites has a Hebrew or Arabic interface, and none gives each reader their own language with the original
+  beside it.
+- Accessibility is claimed, not shown. Measured AAA text ranged from 22% (Told) to 98% (Life-Story.ai), the
+  smallest text from 9 to 12.6 px, and 46 to 90% of tap targets were under 44 px. One accessibility statement
+  was found (Storyworth), naming no standard. ToldByMe claims AAA but declares nothing on the App Store.
 
-## Audiences
-- Older storytellers, and the adult children who often start the app for them and keep the book. Storyworth
-  and Remento sell to that buyer.
-- Parents of young children who want a picture journal the child makes, not only one the parent keeps.
-- Travellers who want the trip told as well as mapped.
-- Families and groups of friends who want one shared story that each of them adds to.
-- People who speak Hebrew, Arabic, Russian, Chinese, Japanese or Hindi, whom most memoir services do not serve.
+## Verified gaps: found in none of the products checked
+1. **Consent:** a story about a person is shared only after that person says yes (0 of 12 in the matrix).
+2. **Sealed stories:** a story or collection that waits for a date, an event or a keeper. Letter apps lock to a
+   date (FutureMe, Capsule, Tenderly) and vaults release after a death (Prisidio), but no story product does it
+   (0 of 12).
+3. **Every reader's language:** each relative reads and hears a story in their own language, with the
+   original words and voice beside it. Closest: TellMel (one language plus English), StoriedLife (a whole
+   translated book), Historia (translation on order).
+4. **The child as author:** 0 of 12 (Remento takes storytellers from age 9).
+5. **One account for any story:** a life story, a trip and a child's journal together; none found.
+6. **Measured, published accessibility:** none of the 8 sites; we can publish our numbers from the first slice.
 
-## Position
-For families and friends who want their stories kept, this is the free, accessible place where every
-generation tells any kind of story, by talking, writing or photos, alone or together, in 11 languages including
-Hebrew and Arabic, and turns it into keepsakes. Memoir services sell one English-first book a year; journals
-and travel apps each do one job.
+## What users ask for (`reviews.md`)
+The older person stops answering; work is lost when a plan lapses or a service closes; prices renew silently;
+layout and photo tools are weak; relatives are signed up without their consent. Each maps to a plan rule:
+voice, phone and a helper first; export and a closure promise; the full cost shown first; captions and a page
+preview; consent before anyone is contacted.
+
+## Three candidate claims no competitor found can make
+- **A. Every generation, in their own language.** "Grandma tells it in Hebrew; each grandchild reads and hears
+  it in theirs, with her own words and voice beside it." (gap 3, with Hebrew and Arabic interfaces)
+- **B. Sealed until the day it matters.** "Tell it now; it opens on her 18th birthday, at the wedding, or when
+  the family keeper says so." (gap 2; it is what the name promises)
+- **C. Nothing about you without your yes.** "A story about you stays private until you approve it, children
+  through their parent." (gap 1, a trust promise no rival makes)
+Owner, 2026-10-12: none of these leads yet. Languages and a free tier can be copied in days, so the lead must be a
+killer feature that solves a real pain and is hard to copy; the claim and the audience follow from it (decision 10).
+
+## The audience the app benefits most: multilingual families
+- **They lose the most without us.** When generations do not share a language, the grandchild cannot read a
+  rival's book at all; giving each reader their own language is unserved (gap 3).
+- **Nobody serves their scripts well.** No measured site has a Hebrew or Arabic interface; Storyworth's 35
+  call languages and Remento's two leave both out.
+- **It contains the other audiences:** grandparents who tell, children who read, listen and answer, and the
+  moves and trips between countries.
+- **Risks:** translation quality and cost; every language needs a native review (a launch gate); a translation
+  must be marked as one, and the original never changes.
+- **Second choice:** grandparents set up by an adult child, the largest paying market, where dozens of
+  products compete on price.
 
 ## Where we start behind
 - No printed book at launch, while every memoir rival prints.
-- No capture by phone call or email for people who never open an app; that comes after launch.
+- Phone answering joins the launch (round 7), but four rivals already take landline calls.
+- No name yet, against brands with years of reviews; a free tier whose AI and storage costs we carry.
 - A web app cannot track a route while the phone is locked; Polarsteps and FindPenguins can.
-- An unknown name against brands with years of reviews, and a free tier whose AI and storage costs we carry.

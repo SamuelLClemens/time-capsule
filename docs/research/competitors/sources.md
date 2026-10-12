@@ -79,3 +79,5 @@ Added on 2026-10-11, from one read of each page:
 - ToldByMe: [App Store](https://apps.apple.com/app/id6760141562) (version 2.1; the listing gives no year).
 - Retold: [Toolradar profile](https://toolradar.com/tools/retold) (third party, pricing checked 2026-10-08),
   [site](https://stories-retold.com) (not read).
+
+Round 7 (2026-10-12): `matrix.md`, `entrants.md`, `reviews.md` and `a11y-languages.md` list their own sources.

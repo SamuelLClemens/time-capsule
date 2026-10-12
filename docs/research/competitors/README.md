@@ -4,6 +4,10 @@ Desk research from the kickoff, 2026-10-10. Prices and features change often, so
 it anywhere. Every row links its main source; the method and its caveats are at the end.
 
 ## Summary
+- Round 7 (2026-10-12) added a 12-product feature matrix (`matrix.md`), 20 new entrants and prior art for the
+  four round 7 ideas (`entrants.md`), about 683 user reviews (`reviews.md`) and measured accessibility on 8
+  sites (`a11y-languages.md`). `positioning.md` now holds the verified gaps, three candidate claims and the
+  recommended first audience. Where the bullets below differ, the round 7 files are newer.
 - The nearest competitors are memoir services: Storyworth, Remento, Meminto and at least eight small
   AI-interviewer start-ups such as StoriedLife. Most charge $49 to $199 up front or about $99 a year, and their
   keepsake is a memoir book.
