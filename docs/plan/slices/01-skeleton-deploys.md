@@ -2,7 +2,7 @@
 
 Issue: [#8](https://github.com/SamuelLClemens/time-capsule/issues/8).
 
-Status: in review ([PR #41](https://github.com/SamuelLClemens/time-capsule/pull/41)); the Cloudflare checks wait for the owner to connect the repository.
+Status: merged ([PR #41](https://github.com/SamuelLClemens/time-capsule/pull/41)); the live checks wait for the Cloudflare connection ([#42](https://github.com/SamuelLClemens/time-capsule/issues/42)), which waits for the name.
 
 Read also: `docs/plan/design.md`, `docs/plan/languages.md`, `docs/plan/accessibility.md`, `docs/plan/security.md`.
 
