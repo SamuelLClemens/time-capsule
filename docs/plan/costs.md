@@ -15,6 +15,24 @@ the allowances and the global budget cap once people use the app. Not legal or f
 - **Free is possible** at launch scale: 300 active families cost about $200 a month on the lean setup. It
   stays possible through the allowances and the global budget cap already in the plan.
 
+## Decided (round 8)
+- **Budget cap, in steps the owner raises:** $0 (free tiers only), then $10, then $50, then $200 a month.
+- **Lean setup:** each part moves up only if the listening test or the interview tests show it falls short.
+- **Phone:** WhatsApp calls first; ordinary calls by country (we call where it is cheap, elsewhere the teller
+  calls our number) as the fallback.
+- **Native review:** volunteers for 8 languages and paid review for Hebrew and Arabic, about $960 to $1,440
+  (the recommended option; the owner had no preference).
+
+## The $0 step
+- **Free:** Cloudflare's Workers Free plan (100,000 requests a day, 10 ms of CPU per request, which excludes
+  time spent waiting on other services); D1 (5M rows read and 100,000 written a day, 5 GB); R2 (10 GB); Workers
+  AI (10,000 neurons a day, about 214 minutes of Whisper speech to text, at 46.63 neurons a minute); the free
+  `pages.dev` address until the domain is bought; email and sign-in free tiers; WhatsApp calls that the teller
+  starts.
+- **Not free:** the Claude API, after the "small amount of free credits" new accounts receive.
+- **So the $0 step** covers building and testing. The interview tests also try a small open model within the
+  free Workers AI allowance; if it fails, interviews wait until the owner moves to the $10 step.
+
 ## Before launch (one-off)
 | Item | Cost | Note |
 |---|---|---|
@@ -72,6 +90,9 @@ cheap. Which engines are used is decided by the listening test (decision 5, slic
     number, and $7.65 from a US number.
   - Telnyx is cheaper in the US ($0.007 out and $0.0035 for the stream).
   The cheapest design: the teller calls us, and we call only where calls are cheap.
+- **WhatsApp calls:** Meta's pricing page says "All user-initiated calls are free." Calls the business starts are
+  charged per minute by the country called, in six-second pulses, and need the teller's permission; the rates
+  were not read. A WhatsApp Business account and Meta's business verification are owner steps.
 - **Answering on paper** (#45): Lob prints and mails a colour letter for $1.22, plus a return envelope ($0.04)
   and perforation ($0.06), so $1.32 a mailing in the US before return postage (Unknown). The UK (Stannp) starts
   at GBP 0.38 a letter, return envelope Unknown.
@@ -97,7 +118,8 @@ cheap. Which engines are used is decided by the listening test (decision 5, slic
   cloud.google.com/speech-to-text/pricing
 - Read aloud: cloud.google.com/text-to-speech/pricing ; elevenlabs.io/pricing/api ;
   developers.openai.com/api/docs/guides/text-to-speech ; Azure retail price API (prices.azure.com)
-- Phone: twilio.com/en-us/voice/pricing/us ; /gb ; /il ; telnyx.com/pricing/voice-api
+- Phone: twilio.com/en-us/voice/pricing/us ; /gb ; /il ; telnyx.com/pricing/voice-api ;
+  developers.facebook.com/documentation/business-messaging/whatsapp/calling/pricing/
 - Email: aws.amazon.com/ses/pricing/ ; resend.com/pricing . Sign-in: clerk.com/pricing ; supabase.com/pricing
 - Letters: help.lob.com/print-and-mail/ready-to-get-started/pricing-details ; stannp.com/uk/letters
 - Translation: gengo.com/pricing-languages/ and the Gengo Hebrew page (the two disagree: $0.06 or $0.09)
