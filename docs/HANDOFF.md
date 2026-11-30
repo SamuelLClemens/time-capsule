@@ -1,54 +1,48 @@
-# Handoff — 2026-10-12
+# Handoff — 2026-11-30
 
 ## Shipped
-- Strategy session on `docs/strategy` (PR open; the owner merges). Decision 10 is closed.
-  - `docs/plan/strategy.md`: the lead feature is the interviewer that knows your family, with the claim "It asks
-    the questions only your family could ask". It also records the pain, why it is hard to copy, prior art,
-    scores, the audiences in order and the risks.
-  - `docs/plan/costs.md`: costs before launch, fixed and per family, with scenarios and the round 8 cost
-    decisions.
-  - `docs/plan/interview-2.md`: the round 8 answers, verbatim.
-  - Updated: goals, positioning, decisions, legal (five new topics), the docs map and `PLAN.md`.
-- Issues: #49 (the lead feature); ideas #50 (linked life stories and sharing per person), #51 (vaults), #52
-  (places), #53 (newspaper article and a person's history keepsakes), #54 (WhatsApp calls).
-- PR #48 (round 7 analysis) merged; its local branch is deleted.
+- Name decision on `feat/name-and-domain` (pushed; not merged; no pull request open):
+  - The owner chose **be4now** as the name (2026-11-30).
+  - `docs/research/naming.md`: the decision, the domain status, the name check, a method correction and next steps (e152bfd).
+  - `docs/plan/legal.md`: a trademark clearance topic for be4now, routed to the legal contacts. No advice given (e152bfd).
+  - `docs/research/competitors/landscape-2026-11.md`: the 2026-11-30 landscape refresh for the lead feature and the name (082d994).
+  - `docs/PLAN.md` and `docs/plan/slices/02-name-and-domain.md`: slice 2 status updated.
 
 ## Verified
-- Prior art, decisive pages re-read in this session:
-  - Storyworth Family Calls: a relative may ask, and a transcript is added; no live help is stated.
-  - Life-Story.ai: an interviewer mode ("sit with your parent").
-  - MILA: chats with each relative separately, then merges.
-  - TellMel: family input at setup; one narrator per memoir.
-  - TellKin: says nothing on the point.
-  - Roots On Click: AI writing help; no recording.
-  - Result: no product found in which one relative's told stories feed another's interview.
-- Prices re-read on the vendors' pages:
-  - Claude Sonnet 5.5: $2 in, $10 out, $0.10 cached. Haiku 5.5: $0.10 in, $0.50 out under 100,000 tokens.
-  - Workers AI Whisper: $0.0005 a minute.
-  - Twilio US: $0.0085 in, $0.0140 out, $1.15 a number.
-  - Meta: "All user-initiated calls are free".
-- All 7 guards pass.
+- Landscape, 2026-11-30: nine new candidates read; the three-part test applied (one relative's stories shape another's
+  interview; the teller approves each story; a Hebrew or Arabic interface). No product or substitute read that day does
+  the cross-relative mechanic on public pages. Confidence medium: gated features and launch dates after 2026-10-12 are unconfirmed.
+- Domains, RDAP at 09:26 UTC on 2026-11-30:
+  - `be4now.com`: HTTP 200 (registered; the holder is not shown).
+  - `be4now.net`: HTTP 404 (Verisign).
+  - `be4now.app`, `be4now.co`, `be4now.io`: HTTP 404 (rdap.org bootstrap).
+  - Verisign returned HTTP 400 for the non-`.com`/`.net` names. That was a method error, not a result, and the names were rechecked.
+- `python3 scripts/check.py`: 7 of 7 guards pass (parse, size, secrets, rtl, i18n, manifest, docs) before commit e152bfd.
+- Remote: after the push, `HEAD` and `origin/feat/name-and-domain` both point at e152bfd.
 
 ## Not done / known issues
-- From the research agents, not re-checked: Memoirji (search summary only), SafeBeyond, Afterlife AI, and the
-  other prices in `costs.md`.
-- Estimates in `costs.md`: an active family is 2 tellers doing 4 interviews of 20 minutes a month; the UI is
-  8,000 words. Unknown: WhatsApp rates for calls we start, Lulu and Mixam print prices, return postage.
-- Gathering capture (many voices at a meal) is unique so far but deferred: the owner focuses on one teller.
+- `be4now.com`: RDAP shows it as registered but not its holder. The owner states that it is theirs; the registrar has not
+  verified this. The slice 2 criterion "available by RDAP" is therefore not met for `.com`. See open decision 1.
+- Trademark clearance for be4now is not done. USPTO, EUIPO and WIPO were not directly reachable. Near-matches to check:
+  BeNow and Be Now (meditation), BeHereNow (social), BE NOW (dental, different class), BE4Group (commerce) and Be4 (field unknown).
+- Slice 2 remains open: the app name is not yet applied in `site/data/i18n/*.json` or `site/index.html`, and the site does not
+  yet load on the domain (this needs Cloudflare Pages, #42).
+- The working title "Time Capsule" still appears in `CLAUDE.md`, `docs/` and `site/`. It was not changed in this session.
+- `docs/plan/legal.md` now has two overlapping lines: the older "Product name and domain trademark" line that names
+  "Time Capsule", and the new be4now topic. See open decision 2.
+- Carried over: Memoirji (search summary only), SafeBeyond, Afterlife AI and the other prices in `docs/plan/costs.md` were
+  not re-checked. Not read: Lineage, 100 Tales, Kindred Tales, Fireside, Memoir, LifeScribe AI, Kinsome, Autograph, Reddit.
 
 ## Open decisions (need the user)
-1. The name (#4, slice 2): the next session. Then Cloudflare (#42), then the planning session.
-2. Unchanged: data location (#3), the legal topics (#5, now 27 topics), the help list (decision 9).
+1. Keep be4now? Recommended: keep it once the owner confirms the holder and renewal date of `be4now.com` at the registrar.
+   If the owner does not hold it, the free `.com` alternatives on 2026-11-30 were kanelu.com, lifeofu.com and jarofyou.com.
+2. Remove the older "Time Capsule" trademark line from `docs/plan/legal.md`? Recommended: remove it, since the be4now topic replaces it.
+3. Open the pull request for `feat/name-and-domain` now? Recommended: open it, closing issue #9 (slice 2). Issue #4 (the name)
+   can close when the owner confirms the domain.
+4. Unchanged: data location (#3); the legal topics (#5, now 28 topics); the help list (decision 9).
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Opus. Read CLAUDE.md, docs/HANDOFF.md,
-> `docs/plan/slices/02-name-and-domain.md`, `docs/research/naming.md` and the first two sections of
-> `docs/plan/strategy.md`. Run /slice for slice 2: the name and domain (#9, #4). The name should carry the claim
-> ("It asks the questions only your family could ask"): family, asking, telling, keeping. It must work in
-> Hebrew and Arabic as well as English, avoid "Time Capsule" (an Apple product name) and rivals' names
-> (Told, Storyworth, Remento and the others in `docs/research/competitors/`), and have an available .com.
-> Generate candidates, check them with `scripts/domain-check.py` (RDAP, dated), interview the owner in batched
-> forms, and record the result in `docs/research/naming.md`.
-> Done when: the owner has chosen a name in a form, the domain is available by RDAP, and the trademark check is
-> listed for the legal contacts. The owner registers the domain.
-> Out of scope: Cloudflare (#42, the session after) and planning the launch slices (#49 to #54, #45 to #47).
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md and the Cloudflare
+> live checks in docs/plan/slices/01-skeleton-deploys.md. Run /slice for issue #42: the slice 1 live checks on Cloudflare Pages.
+> Done when: the slice 1 live checks in that file pass on the deployed site. Out of scope: applying be4now to the app copy
+> (slice 2), the planning session, and any domain registration. Start no other sessions.

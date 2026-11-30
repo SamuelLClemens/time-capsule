@@ -34,7 +34,7 @@ GitHub issue; its PR says `Closes #<issue>`.
 | # | Slice | Goal | Status | Issue |
 |---|---|---|---|---|
 | 1 | [Skeleton deploys](plan/slices/01-skeleton-deploys.md) | the app shell is live on Cloudflare Pages in the poster colours, by day and night, with English and a mirrored Hebrew stub. | merged ([#41](https://github.com/SamuelLClemens/time-capsule/pull/41)); live checks wait for [#42](https://github.com/SamuelLClemens/time-capsule/issues/42) | [#8](https://github.com/SamuelLClemens/time-capsule/issues/8) |
-| 2 | [Name and domain](plan/slices/02-name-and-domain.md) | a final name with an available domain. | research done; the owner chooses | [#9](https://github.com/SamuelLClemens/time-capsule/issues/9) |
+| 2 | [Name and domain](plan/slices/02-name-and-domain.md) | a final name with an available domain. | be4now chosen 2026-11-30; trademark check, app name and live domain open | [#9](https://github.com/SamuelLClemens/time-capsule/issues/9) |
 | 3 | [Style gate](plan/slices/03-style-gate.md) | you choose how strong the poster look is. | planned | [#10](https://github.com/SamuelLClemens/time-capsule/issues/10) |
 | 4 | [Design system and accessibility base](plan/slices/04-design-system-and-accessibility-base.md) | the chosen look as reusable tokens and components, with accessibility measured. | planned | [#11](https://github.com/SamuelLClemens/time-capsule/issues/11) |
 | 5 | [Backend foundations](plan/slices/05-backend-foundations.md) | the server side exists and is testable on localhost. | planned | [#12](https://github.com/SamuelLClemens/time-capsule/issues/12) |
