@@ -1,7 +1,7 @@
 # Handoff — 2026-11-30
 
 ## Shipped
-- Name decision on `feat/name-and-domain` (pushed; not merged; no pull request open):
+- Name decision on `feat/name-and-domain` (pushed; a pull request closing #9 is open against `main`; not merged):
   - The owner chose **be4now** as the name (2026-11-30).
   - `docs/research/naming.md`: the decision, the domain status, the name check, a method correction and next steps (e152bfd).
   - `docs/plan/legal.md`: a trademark clearance topic for be4now, routed to the legal contacts. No advice given (e152bfd).
@@ -28,18 +28,16 @@
 - Slice 2 remains open: the app name is not yet applied in `site/data/i18n/*.json` or `site/index.html`, and the site does not
   yet load on the domain (this needs Cloudflare Pages, #42).
 - The working title "Time Capsule" still appears in `CLAUDE.md`, `docs/` and `site/`. It was not changed in this session.
-- `docs/plan/legal.md` now has two overlapping lines: the older "Product name and domain trademark" line that names
-  "Time Capsule", and the new be4now topic. See open decision 2.
 - Carried over: Memoirji (search summary only), SafeBeyond, Afterlife AI and the other prices in `docs/plan/costs.md` were
   not re-checked. Not read: Lineage, 100 Tales, Kindred Tales, Fireside, Memoir, LifeScribe AI, Kinsome, Autograph, Reddit.
 
-## Open decisions (need the user)
-1. Keep be4now? Recommended: keep it once the owner confirms the holder and renewal date of `be4now.com` at the registrar.
-   If the owner does not hold it, the free `.com` alternatives on 2026-11-30 were kanelu.com, lifeofu.com and jarofyou.com.
-2. Remove the older "Time Capsule" trademark line from `docs/plan/legal.md`? Recommended: remove it, since the be4now topic replaces it.
-3. Open the pull request for `feat/name-and-domain` now? Recommended: open it, closing issue #9 (slice 2). Issue #4 (the name)
-   can close when the owner confirms the domain.
-4. Unchanged: data location (#3); the legal topics (#5, now 28 topics); the help list (decision 9).
+## Decisions (answered 2026-11-30)
+1. The name stays be4now. Open: the owner confirms the holder and renewal date of `be4now.com` at the registrar. If the owner
+   does not hold it, the free `.com` alternatives on 2026-11-30 were kanelu.com, lifeofu.com and jarofyou.com.
+2. The older "Time Capsule" trademark line was removed from `docs/plan/legal.md`; the be4now topic replaces it.
+3. A pull request for `feat/name-and-domain` is open against `main` and closes #9. Issue #4 (the name) can close when the
+   owner confirms the domain.
+4. Unchanged: data location (#3); the legal topics (#5, now 27 topics); the help list (decision 9).
 
 ## Next session prompt
 > Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md and the Cloudflare
