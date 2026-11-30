@@ -1,5 +1,10 @@
 # Handoff — 2026-11-30
 
+## Update (be4now plan session)
+- `feat/apply-be4now-name`: the app name is now be4now in `site/index.html`, `site/js/app.js`, `site/data/i18n/en.json` and `he.json`. check.py 7 of 7; English home verified at a true 375px width (night). Hebrew not re-screenshotted; only the name string changed.
+- Docs keep the working title "Time Capsule" until the trademark result.
+- Owner actions: confirm be4now.com holder; connect Cloudflare Pages (#42); send legal topics (#5) to Omer Hanegbi or Omri Siri.
+
 ## Shipped
 - Name decision on `feat/name-and-domain` (pushed; a pull request closing #9 is open against `main`; not merged):
   - The owner chose **be4now** as the name (2026-11-30).

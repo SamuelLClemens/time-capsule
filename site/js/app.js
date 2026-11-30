@@ -27,7 +27,7 @@ async function main() {
     await initLanguage();
     await show();
   } catch {
-    root.textContent = 'Time Capsule could not load. Please check the connection and try again.';
+    root.textContent = 'be4now could not load. Please check the connection and try again.';
   }
 }
 
