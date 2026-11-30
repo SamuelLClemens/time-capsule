@@ -2,8 +2,8 @@
 
 Issue: [#9](https://github.com/SamuelLClemens/time-capsule/issues/9).
 
-Movable; blocks nothing before launch. Status: name chosen, be4now (2026-11-30). Open: the trademark check (legal
-contacts), the owner's confirmation of be4now.com at the registrar, the app name, and the site on the domain.
+Movable; blocks nothing before launch. Status: name chosen, be4now (2026-11-30). App name applied in site/ on 2026-11-30 (feat/apply-be4now-name). Open: the trademark check (legal
+contacts), the owner's confirmation of be4now.com at the registrar, and the site on the domain.
 Research: `docs/research/naming.md` and `scripts/domain-check.py` (2026-10-10 and 2026-11-30). Competitors:
 `docs/research/competitors/README.md`.
 
