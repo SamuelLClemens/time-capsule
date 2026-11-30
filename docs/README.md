@@ -44,6 +44,8 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `research/competitors/journals.md`: journals and family apps.
 - `research/competitors/matrix.md`: 12 products scored on 23 capabilities, round 7.
 - `research/competitors/entrants.md`: products new in 2025 and 2026, and prior art for the round 7 ideas.
+- `research/competitors/landscape-2026-11.md`: the 2026-11-30 refresh: new candidates, the cross-relative test,
+  substitutes, and the be4now name and domain check.
 - `research/competitors/reviews.md`: what users of rival products praise and complain about.
 - `research/competitors/a11y-languages.md`: measured contrast, tap targets and languages on 8 rival sites.
 - `research/competitors/photobooks.md`: photobook makers and personalised comic books.
