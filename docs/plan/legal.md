@@ -12,6 +12,8 @@ lists topics only and gives no legal advice.
 - Handling disclosures of harm during interviews.
 - Duties to report illegal content in uploads.
 - Product name and domain trademark ("Time Capsule" was an Apple product name).
+- Trademark clearance for the product name be4now, and the holder and renewal of its domain be4now.com (the owner
+  states that the domain is theirs; the registrar has not verified this). Near-matches are listed in research/naming.md.
 - Stories about other people, including people who have died and people who do not use the app.
 - Consent to stories about oneself and its withdrawal; who decides for a child and for someone who has died.
 - Invitations to people who are not users, by link or by email.
