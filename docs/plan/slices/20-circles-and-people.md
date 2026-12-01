@@ -2,6 +2,8 @@
 
 Issue: [#27](https://github.com/SamuelLClemens/time-capsule/issues/27).
 
+**Build order:** built right after slice 10 (see `docs/PLAN.md`). The child criterion waits for slice 13.
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** a family or a group of friends shares a private circle, and the circle knows its people and how

@@ -2,6 +2,8 @@
 
 Issue: [#20](https://github.com/SamuelLClemens/time-capsule/issues/20).
 
+**Build order:** built after slice 22. It also completes the child criteria deferred from slices 20 and 21.
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`.
 
 - **Goal:** a child keeps a picture journal under a parent's account.
