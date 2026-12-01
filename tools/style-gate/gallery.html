@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Style gate gallery (private)</title>
+<style>
+body{margin:0;padding:16px;font:14px system-ui;background:#777;color:#fff}
+h2{margin:16px 0 8px;font-size:16px}
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:nowrap}
+figure{margin:0}figcaption{margin-bottom:4px}
+iframe{border:0;background:#fff;display:block}
+</style></head><body>
+<script type="module">
+import { TITLES } from './titles.js';
+const q = new URLSearchParams(location.search);
+const w = +(q.get('w') || 375), h = w === 375 ? 640 : 560, face = q.get('face') || '', lang = q.get('lang') || 'en';
+const only = q.get('only'); // titles = the 11-language strip
+const src = (o) => 'preview.html?' + new URLSearchParams({ face, lang, ...o });
+const add = (html) => document.body.insertAdjacentHTML('beforeend', html);
+const tile = (cap, o) => `<figure><figcaption>${cap}</figcaption><iframe width="${w}" height="${h}" src="${src(o)}"></iframe></figure>`;
+if (only === 'titles') {
+  for (const theme of ['day', 'night']) {
+    add(`<h2>Story titles in every launch script, intensity C, ${theme}, ${w}px</h2><div class="row" style="flex-wrap:wrap">` +
+      Object.keys(TITLES).map(c => tile(TITLES[c].name, { v: 'C', screen: 'story', theme, lang: c })).join('') + '</div>');
+  }
+} else {
+  for (const screen of ['home', 'story']) for (const theme of ['day', 'night']) {
+    add(`<h2>${screen}, ${theme}, ${w}px (A stripes only, B stripes+emblem+frame+stars, C full poster)</h2><div class="row">` +
+      ['A', 'B', 'C'].map(v => tile(v, { v, screen, theme })).join('') + '</div>');
+  }
+}
+</script></body></html>
