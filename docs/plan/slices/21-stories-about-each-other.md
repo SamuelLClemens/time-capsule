@@ -2,6 +2,8 @@
 
 Issue: [#28](https://github.com/SamuelLClemens/time-capsule/issues/28).
 
+**Build order:** built right after slice 20. The child's-story access test waits for slice 13, and the "person without an account" test waits for slice 22.
+
 Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`, `docs/plan/interviewing.md`, `docs/plan/editing.md`.
 
 - **Goal:** people tell stories about each other and together, a family member can sit with a storyteller

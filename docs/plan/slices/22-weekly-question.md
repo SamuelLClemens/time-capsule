@@ -2,6 +2,8 @@
 
 Issue: [#29](https://github.com/SamuelLClemens/time-capsule/issues/29).
 
+**Build order:** built right after slice 21. Add the access test "a story told by a person without an account" here.
+
 Read also: `docs/plan/product.md`, `docs/plan/interviewing.md`, `docs/plan/data.md`, `docs/plan/security.md`, `docs/plan/legal.md`, `docs/plan/languages.md`.
 
 - **Goal:** people who opt in get one gentle question a week by email, in their language, and answer it in

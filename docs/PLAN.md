@@ -25,8 +25,23 @@ file is `docs/README.md`. When a slice ships, `/handoff` updates its status here
 - [Open decisions](plan/decisions.md)
 - [Ideas](plan/ideas.md)
 
+## Build order (reordered 2026-12-01)
+Slice numbers, issue numbers and file names do not change; only the order of building does, so the lead
+feature (the interviewer that knows your family, `plan/strategy.md`) reaches real users before the rest.
+1. Slices 1 to 10 as numbered (foundation, entries, voice, photos, interview).
+2. Then 20, 21, 22 (circles, stories about each other, weekly question and answer links).
+3. Then 11 to 19 (story writer, collections and trips, family and kid mode, keepsakes, translations,
+   example, offline, sharing), then 23 to 25.
+Parts of 20 to 22 that need a later slice move with it, so nothing is built twice:
+- The child criteria in slices 20 and 21 (a child takes part through the parent's profile; a child's story in
+  the access tests) wait for slice 13, which builds child profiles.
+- The access-test case "a story told by a person without an account" waits for slice 22's answer links.
+- Slice 21 "Read also" `docs/plan/editing.md` applies only to versions; the AI story writer (slice 11) comes later.
+Decision needed before slice 20 starts: none new. Decision 8 (consent wording) must be cleared with the legal
+contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
+
 ## Slices
-Each slice is one Sonnet session: `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
+Each slice is one Sonnet session (build order: see Build order above): `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
 `/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets). Each slice has a
 GitHub issue; its PR says `Closes #<issue>`.
 
