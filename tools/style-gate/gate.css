@@ -1,0 +1,22 @@
+/* Style gate only (private, never shipped). A is stripes only; B adds emblem, frame and stars; C is the full
+   poster with paper grain and a display face. Raw values here are allowed because this folder is not the app. */
+:root { --face-display: var(--font-story); }
+
+/* A: no frame, a plain round button, no stars */
+body[data-v="A"] .page { padding: 0; }
+body[data-v="A"] .frame { border: 0; padding: 0; background: var(--bg); border-radius: 0; }
+body[data-v="A"] .frame__inner { border: 0; }
+body[data-v="A"] .art-ring, body[data-v="A"] .art-star, body[data-v="A"] .art-arc { display: none; }
+body[data-v="A"] .art-sun { r: 60; cy: 100; }
+
+/* C: grain behind the page ground only, never behind body text, and a display face on titles */
+body[data-v="C"] { background-image: radial-gradient(circle at 20% 30%, rgba(0,0,0,.05) 0 1px, transparent 1.5px); background-size: 6px 6px; }
+body[data-v="C"] .frame { background-image: radial-gradient(circle at 70% 60%, rgba(0,0,0,.04) 0 1px, transparent 1.5px); background-size: 5px 5px; }
+body[data-v="C"] .masthead__title, body[data-v="C"] .story__title { font-family: var(--face-display); letter-spacing: .02em; text-transform: none; }
+body[data-v="C"] .frame { border-width: .25rem; }
+
+.story { padding: var(--space-6) var(--space-4); flex: 1; }
+.story__title { margin: 0 0 var(--space-4); font-family: var(--font-story); font-size: var(--text-xl); line-height: var(--leading-heading); }
+.story__photo { block-size: 9rem; border-radius: var(--radius-m); background: var(--surface-2); border: var(--frame) solid var(--hairline); margin-block-end: var(--space-4); }
+.story__body { font-family: var(--font-story); max-inline-size: var(--measure-story); }
+.story__body p { margin: 0 0 var(--space-4); }

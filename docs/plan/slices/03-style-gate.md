@@ -15,3 +15,5 @@ Read also: `docs/plan/design.md`, `docs/plan/accessibility.md`, `docs/plan/langu
   Two or three display faces are measured (width, glyph coverage per script, legibility at 20px), and
   you pick.
 - **Verify:** contact sheet via CDP; measured numbers in `docs/DESIGN.md`. The gallery is private.
+
+**Status:** gallery and measurements built (see `docs/DESIGN.md`); done when the owner picks (O4).

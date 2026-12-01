@@ -1,5 +1,10 @@
 # Handoff — 2026-11-30
 
+## Update (slice 3, style gate)
+- PR #60 (`feat/style-gate`): gallery under `tools/style-gate/`, results in `docs/DESIGN.md`. check.py 7 of 7; sheets viewed at 375 and 1280, day and night; all 11 scripts fit at 375.
+- Open: owner picks intensity A, B or C and a display direction (O4). Shipping needs a self-hosted open font; the five measured faces are system stand-ins.
+- Next in build order: slice 4, then 5 to 10, then 20 to 22.
+
 ## Update (be4now plan session)
 - `feat/apply-be4now-name`: the app name is now be4now in `site/index.html`, `site/js/app.js`, `site/data/i18n/en.json` and `he.json`. check.py 7 of 7; English home verified at a true 375px width (night). Hebrew not re-screenshotted; only the name string changed.
 - Docs keep the working title "Time Capsule" until the trademark result.

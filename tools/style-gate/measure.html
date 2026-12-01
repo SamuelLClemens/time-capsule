@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Display face measure</title>
+<pre id="out">pending</pre>
+<script type="module">
+import { TITLES } from './titles.js';
+/** Candidate display faces: macOS system faces used as stand-ins; fonts to ship are chosen and self-hosted after the owner picks. */
+const FACES = ['Futura', 'Avenir Next', 'Optima', 'Didot', 'Georgia'];
+const FALLBACK = 'monospace';
+const c = document.createElement('canvas').getContext('2d');
+const width = (face, text, px) => { c.font = `${px}px ${face}`; return c.measureText(text).width; };
+/** A glyph counts as covered when the face changes its width against the bare fallback. Approximate, not exact. */
+const covered = (face, ch) => width(`"${face}", ${FALLBACK}`, ch, 40) !== width(FALLBACK, ch, 40);
+const res = {};
+for (const face of FACES) {
+  const installed = document.fonts.check(`20px "${face}"`) && width(`"${face}", ${FALLBACK}`, 'Wmi', 40) !== width(FALLBACK, 'Wmi', 40);
+  const row = { installed, perLang: {} };
+  for (const [code, t] of Object.entries(TITLES)) {
+    const chars = [...new Set([...t.title])].filter(ch => ch.trim());
+    const hit = chars.filter(ch => covered(face, ch)).length;
+    row.perLang[code] = { coverage: +(hit / chars.length).toFixed(2), width20px: Math.round(width(`"${face}", ${FALLBACK}`, t.title, 20)) };
+  }
+  res[face] = row;
+}
+document.getElementById('out').textContent = JSON.stringify(res);
+</script>

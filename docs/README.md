@@ -26,6 +26,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/accessibility.md`: the accessibility commitments, a hard requirement.
 - `plan/languages.md`: the launch languages and the later ones.
 - `plan/design.md`: the retro space-age poster design and its tokens, with measured contrast.
+- `DESIGN.md`: style gate results: the three intensities, measured display faces, and the owner's pick (O4).
 - `plan/security.md`: the security and privacy baseline.
 - `plan/guards.md`: what each guard in `scripts/guards/` checks.
 - `plan/after-launch.md`: work planned after the public launch.
