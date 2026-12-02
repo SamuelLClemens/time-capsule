@@ -33,4 +33,5 @@ lists topics only and gives no legal advice.
 - Places built from many people's stories, each shared only as far as its teller allowed.
 - WhatsApp calls: Meta as a processor, recording the call, and the teller's permission for calls we start.
 
+The owner's answers are in `legal-answers.md`.
 Sending these topics is tracked in issue #5; the data location in issue #3; the name in issue #4.
