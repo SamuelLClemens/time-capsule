@@ -67,9 +67,20 @@ Also free on `.app`: keepsakely.app and storyattic.app.
   - [Capsule Memories](https://apps.apple.com/us/app/-/id6760003207)
   - [Capsll](https://alternativeto.net/software/capsll/about)
 
+## Domain connection (2026-12-02)
+- RDAP (Verisign): `be4now.com` registered 2026-11-30 at Cloudflare, Inc.; expires 2028-11-30; nameservers on
+  Cloudflare. The holder is not shown in RDAP; the owner states it is theirs.
+- Pages project `time-capsule` (production branch `main`, output directory `site`, no build command). The custom
+  domain `www.be4now.com` is active. The apex has a proxied placeholder `A` record, a single redirect rule
+  (wildcard `https://be4now.com/*` to `https://www.be4now.com/${1}`, 301, query kept) and Always Use HTTPS is on.
+- curl checks at 01:4x UTC: `http://be4now.com/a?x=1` 301 to `https://be4now.com/a?x=1`; `http://www.be4now.com/`
+  301 to `https://www.be4now.com/`; `https://be4now.com/` 301 to `https://www.be4now.com/`;
+  `https://www.be4now.com/` 200, title be4now.
+
 ## Next steps
 1. Done: the owner chose be4now (2026-11-30).
 2. Open: the legal contacts clear the trademark for be4now (topic in `plan/legal.md`).
-3. Open: the owner confirms who holds `be4now.com` at the registrar, and its renewal date. Any other be4now domain is
-   registered only after `scripts/domain-check.py be4now --tlds net,app` is re-run.
-4. Open: slice 2 connects the domain to Cloudflare Pages.
+3. Done: `be4now.com` is registered at Cloudflare and serves the site on `www`. Open: the owner confirms the renewal
+   date in the Cloudflare dashboard. Other be4now domains are registered only after
+   `scripts/domain-check.py be4now --tlds net,app` is re-run.
+4. Done: slice 2 connected the domain to Cloudflare Pages.
