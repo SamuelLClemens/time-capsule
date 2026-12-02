@@ -12,5 +12,28 @@
   },
   "language": {
     "label": "Language"
+  },
+  "gallery": {
+    "title": "Component gallery",
+    "textsize": "Text size",
+    "buttons": "Buttons",
+    "quiet": "Quiet button",
+    "danger": "Delete",
+    "disabled": "Not available",
+    "emblem": "Emblem, stripes and stars",
+    "field": "Text boxes",
+    "fieldLabel": "Your name",
+    "fieldHint": "Say it or type it.",
+    "storyLabel": "Your story",
+    "mic": "Speak",
+    "speaker": "Read aloud and cards",
+    "cardTitle": "A first memory",
+    "cardBody": "Tell us about the first place you remember.",
+    "speak": "Read aloud",
+    "record": "Record states",
+    "recIdle": "Ready to record",
+    "recRecording": "Recording",
+    "recPaused": "Paused",
+    "recSaved": "Saved"
   }
 }

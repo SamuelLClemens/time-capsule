@@ -1,6 +1,7 @@
 # Design: style gate results (slice 3)
 
-Status: the gallery and measurements exist; the owner has not yet chosen (open action O4).
+Status: the gallery and measurements exist. Working default until the owner confirms (O4): intensity B with a
+geometric sans. Slice 4 builds on it; changing the pick later changes tokens and components only.
 
 ## How to view the gallery
 - Serve `tools/style-gate/` and open `gallery.html`, or run
@@ -48,3 +49,11 @@ Latin coverage (en, es, de, fr, pt): 100% for all five.
 ## Owner decision (O4)
 Pick one intensity (A, B or C) and one display direction (geometric sans or serif). Slice 4 builds the tokens and
 components from that choice.
+
+## Slice 4 components (built)
+- `site/css/components.css`, `site/js/lib/ui.js`: button (primary, quiet, danger, disabled), card, field with a
+  mic, read-aloud button, record states (shape plus words), emblem, stripe arc, stars, text size control.
+- `site/js/lib/textsize.js`: 100, 150 or 200 percent, kept on the device. Open `/#gallery` on a local address.
+- Guard `contrast`: measures every token pair against the floor, day and night.
+- Measured at 375px: no horizontal overflow and no tap target under 64px at 100, 150 and 200 percent text.
+- Not done: vendored axe-core and `tools/a11y.py` (need Node or a pinned download), VoiceOver pass.

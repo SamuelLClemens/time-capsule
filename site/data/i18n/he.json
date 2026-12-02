@@ -12,5 +12,28 @@
   },
   "language": {
     "label": "שפה"
+  },
+  "gallery": {
+    "title": "גלריית רכיבים",
+    "textsize": "גודל טקסט",
+    "buttons": "כפתורים",
+    "quiet": "כפתור שקט",
+    "danger": "מחיקה",
+    "disabled": "לא זמין",
+    "emblem": "סמל, פסים וכוכבים",
+    "field": "תיבות טקסט",
+    "fieldLabel": "השם שלכם",
+    "fieldHint": "אפשר להקליד או לומר.",
+    "storyLabel": "הסיפור שלכם",
+    "mic": "דיבור",
+    "speaker": "הקראה וכרטיסים",
+    "cardTitle": "זיכרון ראשון",
+    "cardBody": "ספרו לנו על המקום הראשון שאתם זוכרים.",
+    "speak": "הקראה",
+    "record": "מצבי הקלטה",
+    "recIdle": "מוכן להקלטה",
+    "recRecording": "מקליט",
+    "recPaused": "מושהה",
+    "recSaved": "נשמר"
   }
 }

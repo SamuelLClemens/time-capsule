@@ -44,7 +44,7 @@ function star(x, y, s) {
 
 /**
  * The placeholder emblem: a sun disc in a ring, with the four-stripe arc behind it and four stars.
- * Colours come from CSS classes (tokens). Slice 4 replaces it with the finished component.
+ * Colours come from CSS classes (tokens).
  * @returns {SVGElement}
  */
 export function emblem() {
@@ -54,5 +54,110 @@ export function emblem() {
     arc(68, 'rust'), arc(60, 'teal'), arc(52, 'mustard'), arc(44, 'sage'),
     svg('circle', { class: 'art-sun', cx: '100', cy: '118', r: '34' }),
     star(50, 54, 9), star(150, 54, 9), star(52, 158, 8), star(148, 158, 8),
+  ]);
+}
+
+/**
+ * A button with an optional icon and always a text label.
+ * @param {string} label
+ * @param {{ tone?: 'primary'|'quiet'|'danger', icon?: SVGElement, disabled?: boolean }} [options]
+ * @returns {HTMLButtonElement}
+ */
+export function button(label, options = {}) {
+  const tone = options.tone && options.tone !== 'quiet' ? ` btn--${options.tone}` : '';
+  const node = /** @type {HTMLButtonElement} */ (el('button', { class: `btn${tone}`, type: 'button' }));
+  if (options.icon) node.append(options.icon);
+  node.append(label);
+  if (options.disabled) node.disabled = true;
+  return node;
+}
+
+/**
+ * A small icon from a path. Hidden from assistive technology; the button's text names it.
+ * @param {string} d  SVG path data in a 24 by 24 box.
+ * @returns {SVGElement}
+ */
+function icon(d) {
+  return svg('svg', { class: 'btn__icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, [svg('path', { d })]);
+}
+
+const MIC = 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z';
+const SPEAKER = 'M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5Z';
+
+/**
+ * The microphone button that sits beside a text box.
+ * @param {string} label  Visible text, such as "Speak".
+ * @returns {HTMLButtonElement}
+ */
+export function micButton(label) {
+  return button(label, { icon: icon(MIC) });
+}
+
+/**
+ * The read-aloud button that sits beside a text.
+ * @param {string} label  Visible text, such as "Read aloud".
+ * @returns {HTMLButtonElement}
+ */
+export function speakerButton(label) {
+  return button(label, { icon: icon(SPEAKER) });
+}
+
+/**
+ * A card with a title, body text and optional action buttons.
+ * @param {string} title
+ * @param {string} body
+ * @param {HTMLElement[]} [actions]
+ * @returns {HTMLElement}
+ */
+export function card(title, body, actions = []) {
+  const parts = [el('h3', { class: 'card__title' }, [title]), el('p', { class: 'card__body' }, [body])];
+  if (actions.length) parts.push(el('div', { class: 'card__actions' }, actions));
+  return el('article', { class: 'card' }, parts);
+}
+
+/**
+ * A labelled text box with a microphone beside it. The label is tied to the box; the hint is read with it.
+ * @param {{ id: string, label: string, hint?: string, mic: string, multiline?: boolean }} spec
+ * @returns {HTMLElement}
+ */
+export function field(spec) {
+  const attrs = { class: 'field__input', id: spec.id };
+  if (spec.hint) attrs['aria-describedby'] = `${spec.id}-hint`;
+  const input = el(spec.multiline ? 'textarea' : 'input', spec.multiline ? attrs : { ...attrs, type: 'text' });
+  const parts = [el('label', { class: 'field__label', for: spec.id }, [spec.label])];
+  if (spec.hint) parts.push(el('p', { class: 'field__hint', id: `${spec.id}-hint` }, [spec.hint]));
+  parts.push(el('div', { class: 'field__row' }, [input, micButton(spec.mic)]));
+  return el('div', { class: 'field' }, parts);
+}
+
+/**
+ * A record-state indicator: a shape plus words, so the state never relies on colour.
+ * @param {'idle'|'recording'|'paused'|'saved'} state
+ * @param {string} words  The state in words, already translated.
+ * @returns {HTMLElement}
+ */
+export function recState(state, words) {
+  return el('span', { class: 'rec', 'data-state': state, role: 'status' }, [el('span', { class: 'rec__dot', 'aria-hidden': 'true' }), words]);
+}
+
+/**
+ * A row of four-point stars, decoration only.
+ * @param {number} [count]
+ * @returns {HTMLElement}
+ */
+export function stars(count = 4) {
+  const row = el('div', { class: 'stars', 'aria-hidden': 'true' });
+  for (let i = 0; i < count; i += 1) row.append(svg('svg', { viewBox: '0 0 24 24' }, [star(12, 12, 11)]));
+  return row;
+}
+
+/**
+ * The four-stripe arc on its own, decoration only.
+ * @returns {HTMLElement}
+ */
+export function stripeArc() {
+  const arc = (r, tone) => svg('path', { class: `art-arc art-arc--${tone}`, d: `M${100 - r} 100A${r} ${r} 0 0 1 ${100 + r} 100` });
+  return el('div', { class: 'stripe-arc', 'aria-hidden': 'true' }, [
+    svg('svg', { viewBox: '0 0 200 110', focusable: 'false' }, [arc(88, 'rust'), arc(76, 'teal'), arc(64, 'mustard'), arc(52, 'sage')]),
   ]);
 }

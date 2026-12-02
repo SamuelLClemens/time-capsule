@@ -1,0 +1,96 @@
+/* Reusable components of the poster look. Colours, sizes and spacing come from tokens.css; directions are
+   logical so every rule mirrors for Hebrew and Arabic. Every filled button has an ink border, which is what
+   gives its edge the 3:1 contrast against the page. */
+
+/* Buttons: one primary (sun orange), quiet and danger variants */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+  min-inline-size: var(--tap);
+  padding: var(--space-2) min(var(--space-6), 4vw);
+  overflow-wrap: anywhere;
+  border: var(--frame) solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--motion);
+}
+.btn:active { transform: scale(0.97); }
+.btn--primary { background: var(--action-fill); color: var(--action-label); font-size: var(--text-l); }
+.btn--danger { background: var(--danger-fill); color: var(--danger-label); }
+.btn[disabled] { opacity: 1; border-style: dashed; color: var(--ink-soft); cursor: not-allowed; }
+.btn__icon { inline-size: 1.5rem; block-size: 1.5rem; flex: none; fill: currentColor; }
+
+/* Card: a story, a prompt or a setting on a light panel with a hairline frame */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: min(var(--space-6), 4vw);
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  border: var(--frame) solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+}
+.card__title { margin: 0; font-family: var(--font-story); font-size: var(--text-l); line-height: var(--leading-heading); }
+.card__body { margin: 0; color: var(--ink-soft); max-inline-size: var(--measure-story); }
+.card__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Field: a label above a text box, with the microphone beside it */
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field__label { font-weight: var(--weight-bold); }
+.field__hint { margin: 0; color: var(--ink-soft); }
+.field__row { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-3); }
+.field__input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  min-block-size: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: var(--frame) solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+textarea.field__input { min-block-size: calc(var(--tap) * 2); resize: vertical; }
+.field__row > .btn { align-self: flex-start; }
+.field__input:focus-visible { border-color: var(--ink); }
+
+/* Record states: the state is carried by shape and words, never by colour alone */
+.rec { display: inline-flex; align-items: center; gap: var(--space-3); max-inline-size: 100%; overflow-wrap: anywhere; }
+.rec__dot {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+  border: var(--frame) solid var(--ink);
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+}
+.rec[data-state="recording"] .rec__dot { background: var(--danger-fill); border-radius: var(--radius-pill); }
+.rec[data-state="paused"] .rec__dot { background: var(--surface); border-radius: var(--space-1); box-shadow: inset 0 0 0 0.25rem var(--ink); }
+.rec[data-state="saved"] .rec__dot { background: var(--stripe-sage); border-radius: var(--space-1); }
+
+/* Stars and stripes as decoration (hidden from assistive technology) */
+.stars { display: flex; gap: var(--space-3); color: var(--star); }
+.stars svg { inline-size: 1.5rem; block-size: 1.5rem; fill: currentColor; }
+.stripe-arc { inline-size: 12rem; max-inline-size: 100%; }
+.stripe-arc svg { display: block; inline-size: 100%; block-size: auto; }
+
+/* Text size control: three buttons, the chosen one marked by a thick underline as well as bold */
+.textsize { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.textsize__btn[aria-pressed="true"] { box-shadow: inset 0 calc(var(--frame) * -3) 0 var(--ink); background: var(--surface-2); }
+
+/* Gallery (development only): a titled block per component */
+.gallery { grid-area: stage; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-6) min(var(--space-4), 4vw); }
+.gallery__section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-inline-size: 0; max-inline-size: 100%; }
+.gallery__section > .field, .gallery__section > .card { align-self: stretch; }
+.gallery__title { margin: 0; font-size: var(--text-l); }

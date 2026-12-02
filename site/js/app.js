@@ -1,10 +1,14 @@
 /** Router only: picks the screen from the URL hash and loads its module on demand. */
 import { initLanguage } from './lib/i18n.js';
+import { initTextSize } from './lib/textsize.js';
 
 /** @type {Record<string, () => Promise<{ render: (root: HTMLElement) => Promise<void> }>>} */
 const ROUTES = {
   home: () => import('./screens/home.js'),
 };
+
+// The component gallery is for development: it exists only on a local address.
+if (['localhost', '127.0.0.1'].includes(location.hostname)) ROUTES.gallery = () => import('./screens/gallery.js');
 
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 
@@ -24,6 +28,7 @@ async function show() {
  */
 async function main() {
   try {
+    initTextSize();
     await initLanguage();
     await show();
   } catch {
