@@ -123,6 +123,13 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - No AI-attribution lines in commits or PR bodies (the devops-kit hook rejects them).
 - Finished feature branches may be pushed and PRs opened without asking. `git fetch` before any merge claim.
 
+## "Merge and clean" (when the owner says it)
+1. `git fetch`, then confirm the PR is open, green and mergeable (`gh pr view`).
+2. `gh pr merge <n> --squash --delete-branch` with a plain message (no AI-attribution lines).
+3. `git checkout main && git pull --ff-only && git fetch -p`.
+4. Delete local branches whose PR is merged (`git branch -d`); never touch unmerged ones.
+5. Report the merge commit and what was deleted. If checks fail or a merge is blocked, say so and stop.
+
 ## Known gotchas
 - The parent folder is the Nomadic Almanac repo; this folder is excluded there via its `.git/info/exclude`.
   Never run git for this project from the parent.
