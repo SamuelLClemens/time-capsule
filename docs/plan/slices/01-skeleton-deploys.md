@@ -17,3 +17,10 @@ Read also: `docs/plan/design.md`, `docs/plan/languages.md`, `docs/plan/accessibi
   night; Hebrew sets `dir="rtl"` and mirrors the layout; `curl -sI` shows the CSP and security headers;
   the PR preview URL works.
 - **Verify:** check.py; CDP screenshots (375 and 1280, day and night, Hebrew at 375); curl; CI green.
+
+## Live checks (2026-12-03, https://www.be4now.com)
+- Headers: `curl -sI` shows the CSP (`default-src 'self'`, no third parties), HSTS and `x-robots-tag: noindex`.
+- Hebrew (`?lang=he`): `dir="rtl"`, `lang="he"`, the language picker moves to the left side on desktop.
+- At 375px in Hebrew: no horizontal overflow (scroll width 375), emblem 192px, main button 64px high.
+- Icons: apple-touch-icon, 192, maskable 512, favicon and manifest all return 200 with the right type.
+- Not run: day and night views of the live Home at 1280 (seen locally in slice 4), PR preview URL.
