@@ -8,8 +8,8 @@
   },
   "home": {
     "start": "Tell a story",
-    "soon": "This part is not ready yet. Please come back soon.",
-    "signin": "Sign in"
+    "signin": "Sign in",
+    "mine": "My stories"
   },
   "foot": {
     "version": "Version"
@@ -53,5 +53,55 @@
       "failed": "Sign-in did not finish. Please try again.",
       "unavailable": "Sign-in is not switched on yet."
     }
+  },
+  "timeline": {
+    "title": "My stories",
+    "collection": "My story",
+    "write": "Tell a story",
+    "empty": "There are no stories here yet. Press Tell a story to write the first one.",
+    "waiting": "Waiting to be saved online",
+    "notSent": "Not saved online yet. Open it and press Save.",
+    "offline": "We could not reach the server. The stories saved on this device are shown.",
+    "signedOut": "Sign in to see your saved stories on every device.",
+    "more": "Show more stories",
+    "deleted": "The story was deleted.",
+    "undo": "Undo delete",
+    "undoFailed": "We could not bring the story back. Please try again."
+  },
+  "entry": {
+    "newTitle": "Tell a story",
+    "editTitle": "Your story",
+    "back": "Back to my stories",
+    "when": "When did it happen?",
+    "whenHint": "Give as much as you know. A year is enough.",
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "notSure": "Not sure",
+    "story": "Your story",
+    "storyHint": "Type what you remember. Every word is kept on this device as you type.",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved. Every save is kept as a version.",
+    "savedHere": "Saved on this device. It will go online when the connection returns.",
+    "savedSignedOut": "Saved on this device. Sign in to keep it safe online.",
+    "saveError": "The server did not accept this story. Your words are still kept on this device.",
+    "badDate": "Please give the year with four digits, for example 1963.",
+    "empty": "Please write something first.",
+    "kept": "We kept the words you typed last time.",
+    "delete": "Delete this story",
+    "deleteFailed": "We could not delete the story. Please try again.",
+    "missing": "This story could not be found.",
+    "offline": "We could not reach the server. Please try again soon.",
+    "signedOut": "Sign in to open your stories.",
+    "versions": "Earlier versions",
+    "versionsHint": "Every save is kept. Open a version to read it or bring it back. Nothing is lost.",
+    "version": "Version",
+    "current": "now",
+    "restoredFrom": "brought back",
+    "restore": "Bring this version back",
+    "restored": "Brought back as a new version, from version",
+    "restoreFailed": "We could not bring that version back. Please try again.",
+    "saveFirst": "Your latest words could not be saved yet, so nothing was changed."
   }
 }

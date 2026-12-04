@@ -1,0 +1,125 @@
+/**
+ * Today timeline: the person's stories, newest event first, under the default "My story" collection. Stories
+ * still waiting to upload (kept on this device) are listed first and marked. After a delete the screen shows an
+ * Undo button that stays until it is used; there is no time limit and no confirm dialog.
+ */
+import { getMe, listCollections, listEntries, undeleteEntry } from '../lib/api.js';
+import { formatDate } from '../lib/dates.js';
+import { getLanguage, t } from '../lib/i18n.js';
+import { listDrafts, syncDrafts } from '../lib/store.js';
+import { button, el, screen, statusLine } from '../lib/ui.js';
+
+const PAGE = 100;
+
+/** @type {(() => void) | null} */
+let onSynced = null;
+
+/**
+ * The entry the Undo button should bring back, from "#timeline?undo=ID".
+ * @returns {string | null}  The id when it looks like one, else null.
+ */
+function undoId() {
+  const id = new URLSearchParams(location.hash.split('?')[1] || '').get('undo');
+  return id && /^[A-Za-z0-9_-]{16,64}$/.test(id) ? id : null;
+}
+
+/**
+ * One row of the list: the date, the first words, and an optional note.
+ * @param {{ id: string, date: string, text: string, note?: string }} item
+ * @returns {HTMLElement}
+ */
+function row(item) {
+  const parts = [
+    el('span', { class: 'entry-link__date' }, [formatDate(item.date, getLanguage())]),
+    el('span', { class: 'entry-link__text' }, [item.text]),
+  ];
+  if (item.note) parts.push(el('span', { class: 'entry-link__note' }, [item.note]));
+  return el('li', {}, [el('a', { class: 'entry-link', href: `#entry?id=${encodeURIComponent(item.id)}` }, parts)]);
+}
+
+/**
+ * Draw the timeline.
+ * @param {HTMLElement} root  The element that holds the screen.
+ * @returns {Promise<void>}
+ */
+export async function render(root) {
+  const status = statusLine();
+  const list = el('ul', { class: 'entry-list' });
+  const heading = el('h2', { class: 'section-title' }, [t('timeline.collection')]);
+  const undo = undoId();
+  /** @type {HTMLElement[]} */
+  const bar = [];
+  if (undo) {
+    const back = button(t('timeline.undo'));
+    back.addEventListener('click', async () => {
+      back.disabled = true;
+      const res = await undeleteEntry(undo);
+      if (res.ok) {
+        history.replaceState(null, '', '#timeline');
+        await render(root);
+      } else {
+        back.disabled = false;
+        status.textContent = t('timeline.undoFailed');
+      }
+    });
+    bar.push(el('div', { class: 'undo', role: 'status' }, [el('span', {}, [t('timeline.deleted')]), back]));
+  }
+
+  const write = el('a', { class: 'btn btn--primary', href: '#entry' }, [t('timeline.write')]);
+  const back = el('a', { class: 'btn', href: '#home' }, [t('signin.back')]);
+  const more = button(t('timeline.more'));
+  more.hidden = true;
+  screen(root, t('timeline.title'), [...bar, write, heading, list, more, status, back], { wide: true, skip: t('nav.skip') });
+
+  const drafts = listDrafts().filter((d) => d.kind === 'new');
+  const shown = new Set(drafts.map((d) => d.id));
+  for (const d of drafts) {
+    list.append(row({ id: d.id, date: d.date, text: d.text, note: d.error ? t('timeline.notSent') : t('timeline.waiting') }));
+  }
+
+  const me = await getMe();
+  if (me.status === 401) {
+    status.textContent = t('timeline.signedOut');
+    status.append(' ', el('a', { href: '#signin' }, [t('home.signin')]));
+    if (!drafts.length) heading.hidden = true;
+    return;
+  }
+  if (!me.ok) {
+    status.textContent = t('timeline.offline');
+    return;
+  }
+  const profile = me.data.profiles[0]?.id;
+  const [collections, first] = await Promise.all([listCollections(profile), listEntries({ profile, limit: PAGE })]);
+  const mine = collections.ok ? collections.data.collections[0] : undefined;
+  if (mine && !(mine.type === 'life_story' && mine.title === 'My story')) heading.textContent = mine.title;
+  if (!first.ok) {
+    status.textContent = t('timeline.offline');
+    return;
+  }
+  const pending = new Set(listDrafts().filter((d) => d.kind === 'edit').map((d) => d.id));
+  /** @param {{ id: string, occurred_at: string, excerpt: string }[]} entries */
+  const add = (entries) => {
+    for (const e of entries) {
+      if (!shown.has(e.id)) list.append(row({ id: e.id, date: e.occurred_at, text: e.excerpt, note: pending.has(e.id) ? t('timeline.waiting') : undefined }));
+    }
+  };
+  add(first.data.entries);
+  if (!list.children.length) status.textContent = t('timeline.empty');
+  let offset = first.data.entries.length;
+  more.hidden = first.data.entries.length < PAGE;
+  more.addEventListener('click', async () => {
+    const next = await listEntries({ profile, limit: PAGE, offset });
+    if (!next.ok) {
+      status.textContent = t('timeline.offline');
+      return;
+    }
+    add(next.data.entries);
+    offset += next.data.entries.length;
+    more.hidden = next.data.entries.length < PAGE;
+  });
+
+  if (onSynced) window.removeEventListener('tc:synced', onSynced);
+  onSynced = () => { if (location.hash.startsWith('#timeline')) render(root); };
+  window.addEventListener('tc:synced', onSynced);
+  syncDrafts();
+}

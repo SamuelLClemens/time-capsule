@@ -164,3 +164,34 @@ export function stripeArc() {
     svg('svg', { viewBox: '0 0 200 110', focusable: 'false' }, [arc(88, 'rust'), arc(76, 'teal'), arc(64, 'mustard'), arc(52, 'sage')]),
   ]);
 }
+
+/**
+ * The poster page every screen shares: skip link, frame, title, stripe band and the main part.
+ * @param {HTMLElement} root  The element that holds the screen.
+ * @param {string} title  The screen's heading, already translated.
+ * @param {HTMLElement[]} stage  The content of the main part.
+ * @param {{ wide?: boolean, skip: string }} options  `wide` lays the main part out from the top and full width (lists, forms); `skip` is the translated skip-link text.
+ * @returns {void}
+ */
+export function screen(root, title, stage, options) {
+  root.replaceChildren(
+    el('a', { class: 'skip', href: '#main' }, [options.skip]),
+    el('div', { class: 'page' }, [
+      el('div', { class: 'frame' }, [
+        el('div', { class: 'frame__inner' }, [
+          el('header', { class: 'masthead' }, [el('h1', { class: 'masthead__title' }, [title])]),
+          el('div', { class: 'stripes', 'aria-hidden': 'true' }),
+          el('main', { id: 'main', class: options.wide ? 'stage stage--wide' : 'stage' }, stage),
+        ]),
+      ]),
+    ]),
+  );
+}
+
+/**
+ * A polite status line that screen readers announce when its text changes.
+ * @returns {HTMLElement}
+ */
+export function statusLine() {
+  return el('p', { class: 'status', role: 'status' });
+}

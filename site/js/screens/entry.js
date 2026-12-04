@@ -1,0 +1,191 @@
+/**
+ * Entry: write a story, give its date, change it later, delete it (with Undo on the timeline) and bring an
+ * earlier version back. The words are kept on this device on every keystroke (lib/store.js) and uploaded when
+ * the person presses Save, so nothing typed is lost to a reload, an update or a lost connection.
+ * Microphone and read-aloud controls arrive with the voice slice; until then this screen has none.
+ */
+import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
+import { formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
+import { getLanguage, t } from '../lib/i18n.js';
+import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { button, el, screen, statusLine } from '../lib/ui.js';
+
+/**
+ * A select with a first "not sure" choice.
+ * @param {string} id  The element id.
+ * @param {string} label  Visible label.
+ * @param {string[]} options  The choices after "not sure", whose values are 1, 2, 3 and so on.
+ * @param {string} blank  Text of the "not sure" choice.
+ * @returns {{ box: HTMLElement, select: HTMLSelectElement }}
+ */
+function choice(id, label, options, blank) {
+  const select = /** @type {HTMLSelectElement} */ (el('select', { class: 'field__input', id }));
+  select.append(el('option', { value: '' }, [blank]));
+  options.forEach((text, i) => select.append(el('option', { value: String(i + 1) }, [text])));
+  return { box: el('div', { class: 'field' }, [el('label', { class: 'field__label', for: id }, [label]), select]), select };
+}
+
+/**
+ * Draw the entry screen: a new entry, or the one named by "#entry?id=ID".
+ * @param {HTMLElement} root  The element that holds the screen.
+ * @returns {Promise<void>}
+ */
+export async function render(root) {
+  const asked = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
+  const kept = asked ? getDraft(asked) : openNewDraft();
+  const id = kept ? kept.id : (asked && /^[A-Za-z0-9_-]{16,64}$/.test(asked) ? asked : newEntryId());
+  const status = statusLine();
+  const back = el('a', { class: 'btn', href: '#timeline' }, [t('entry.back')]);
+  const lang = getLanguage();
+
+  let onServer = false;
+  let serverText = '';
+  let date = kept ? kept.date : today();
+  let text = kept ? kept.text : '';
+  let notice = kept ? t('entry.kept') : '';
+
+  if (asked && !(kept && kept.kind === 'new')) {
+    const res = await getEntry(id);
+    if (res.ok) {
+      onServer = true;
+      serverText = res.data.text;
+      if (!kept) { date = res.data.occurred_at; text = res.data.text; }
+    } else if (res.status === 401 && !kept) {
+      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut'), ' ', el('a', { href: '#signin' }, [t('home.signin')])]), back], { skip: t('nav.skip') });
+      return;
+    } else if (!kept) {
+      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t(res.status === 404 ? 'entry.missing' : 'entry.offline')]), back], { skip: t('nav.skip') });
+      return;
+    } else onServer = kept.kind === 'edit';
+  }
+
+  const parts = splitDate(date);
+  const year = /** @type {HTMLInputElement} */ (el('input', { class: 'field__input', id: 'year', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off' }));
+  year.value = parts.y;
+  const month = choice('month', t('entry.month'), monthNames(lang), t('entry.notSure'));
+  month.select.value = parts.m;
+  const day = choice('day', t('entry.day'), Array.from({ length: 31 }, (_, i) => String(i + 1)), t('entry.notSure'));
+  day.select.value = parts.d;
+  const area = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input story-input', id: 'story', rows: '10', 'aria-describedby': 'story-hint' }));
+  area.value = text;
+  /** Days can be chosen only once a month is chosen. */
+  const syncDay = () => { day.select.disabled = !month.select.value; if (!month.select.value) day.select.value = ''; };
+  syncDay();
+
+  /** @returns {string | null} The date the boxes give, or null when the year is not usable. */
+  const readDate = () => joinDate({ y: year.value, m: month.select.value, d: day.select.value });
+  /** Keep the words on this device. Called on every change; a date that is not usable yet keeps the last good one. */
+  const keep = () => {
+    syncDay();
+    date = readDate() ?? date;
+    if (!area.value.trim() && !onServer) { removeDraft(id); return; }
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open' });
+  };
+  for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
+
+  const save = button(t('entry.save'), { tone: 'primary' });
+  const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
+
+  /** Show the version list (only for a story that is on the server). */
+  const showVersions = async () => {
+    versions.replaceChildren();
+    if (!onServer) return;
+    const res = await listVersions(id);
+    if (!res.ok) return;
+    versions.append(el('h2', { class: 'section-title', id: 'versions-title' }, [t('entry.versions')]), el('p', { class: 'field__hint' }, [t('entry.versionsHint')]));
+    for (const v of res.data.versions) {
+      const first = v.n === res.data.versions[0].n;
+      const label = `${t('entry.version')} ${v.n}${first ? `, ${t('entry.current')}` : ''}${v.made_by === 'restore' ? `, ${t('entry.restoredFrom')}` : ''}`;
+      const inner = [el('p', { class: 'version__text' }, [v.text])];
+      if (!first) {
+        const bring = button(`${t('entry.restore')} (${t('entry.version')} ${v.n})`);
+        bring.addEventListener('click', () => restore(v.n, bring));
+        inner.push(bring);
+      }
+      versions.append(el('details', { class: 'version' }, [el('summary', {}, [`${label} - ${formatMoment(v.created_at, lang)}`]), ...inner]));
+    }
+  };
+
+  /**
+   * Upload what is typed and say how it went.
+   * @returns {Promise<'saved'|'offline'|'signedout'|'error'|'invalid'>}
+   */
+  const persist = async () => {
+    const when = readDate();
+    if (!when) { status.textContent = t('entry.badDate'); year.focus(); return 'invalid'; }
+    if (!area.value.trim()) { status.textContent = t('entry.empty'); area.focus(); return 'invalid'; }
+    date = when;
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending' });
+    status.textContent = t('entry.saving');
+    const results = await syncDrafts();
+    const result = results[id] ?? (getDraft(id) ? 'offline' : 'saved');
+    if (result === 'saved') {
+      onServer = true;
+      del.hidden = false;
+      serverText = area.value;
+      history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
+    }
+    return result;
+  };
+
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    const result = await persist();
+    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: 'entry.savedSignedOut', error: 'entry.saveError', invalid: '' }[result];
+    if (words) status.textContent = t(words);
+    if (result === 'signedout') status.append(' ', el('a', { href: '#signin' }, [t('home.signin')]));
+    if (result === 'saved') { notice = ''; await showVersions(); }
+    save.disabled = false;
+  });
+
+  /**
+   * Bring an earlier version back as the newest one. Words typed since the last save are saved first.
+   * @param {number} n  The version number.
+   * @param {HTMLButtonElement} control  The button that was pressed.
+   */
+  const restore = async (n, control) => {
+    control.disabled = true;
+    if (area.value !== serverText && (await persist()) !== 'saved') { status.textContent = t('entry.saveFirst'); control.disabled = false; return; }
+    const res = await restoreVersion(id, n);
+    if (res.ok) {
+      area.value = res.data.text;
+      serverText = res.data.text;
+      removeDraft(id);
+      status.textContent = `${t('entry.restored')} ${n}`;
+      await showVersions();
+    } else {
+      status.textContent = t('entry.restoreFailed');
+      control.disabled = false;
+    }
+  };
+
+  /** Delete the story; the timeline then offers Undo. */
+  const remove = async () => {
+    del.disabled = true;
+    const res = await deleteEntry(id);
+    if (res.ok) {
+      removeDraft(id);
+      location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
+    } else {
+      status.textContent = t('entry.deleteFailed');
+      del.disabled = false;
+    }
+  };
+  const del = button(t('entry.delete'), { tone: 'danger' });
+  del.hidden = !onServer;
+  del.addEventListener('click', remove);
+
+  const when = el('fieldset', { class: 'when' }, [
+    el('legend', { class: 'field__label' }, [t('entry.when')]),
+    el('p', { class: 'field__hint' }, [t('entry.whenHint')]),
+    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year]), month.box, day.box]),
+  ]);
+  const story = el('div', { class: 'field' }, [
+    el('label', { class: 'field__label', for: 'story' }, [t('entry.story')]),
+    el('p', { class: 'field__hint', id: 'story-hint' }, [t('entry.storyHint')]),
+    area,
+  ]);
+  if (notice) status.textContent = notice;
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [when, story, save, status, del, versions, back], { wide: true, skip: t('nav.skip') });
+  await showVersions();
+}
