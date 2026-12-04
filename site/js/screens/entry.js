@@ -51,7 +51,7 @@ export async function render(root) {
       serverText = res.data.text;
       if (!kept) { date = res.data.occurred_at; text = res.data.text; }
     } else if (res.status === 401 && !kept) {
-      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut'), ' ', el('a', { href: '#signin' }, [t('home.signin')])]), back], { skip: t('nav.skip') });
+      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')]), back], { skip: t('nav.skip') });
       return;
     } else if (!kept) {
       screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t(res.status === 404 ? 'entry.missing' : 'entry.offline')]), back], { skip: t('nav.skip') });
@@ -84,6 +84,7 @@ export async function render(root) {
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
   const save = button(t('entry.save'), { tone: 'primary' });
+  const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
 
   /** Show the version list (only for a story that is on the server). */
@@ -133,7 +134,7 @@ export async function render(root) {
     const result = await persist();
     const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: 'entry.savedSignedOut', error: 'entry.saveError', invalid: '' }[result];
     if (words) status.textContent = t(words);
-    if (result === 'signedout') status.append(' ', el('a', { href: '#signin' }, [t('home.signin')]));
+    signin.hidden = result !== 'signedout';
     if (result === 'saved') { notice = ''; await showVersions(); }
     save.disabled = false;
   });
@@ -186,6 +187,6 @@ export async function render(root) {
     area,
   ]);
   if (notice) status.textContent = notice;
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [when, story, save, status, del, versions, back], { wide: true, skip: t('nav.skip') });
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [when, story, save, status, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
   await showVersions();
 }

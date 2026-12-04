@@ -1,5 +1,8 @@
 /* Entries and the timeline (slice 7). Colours, sizes and spacing come from tokens.css; directions are logical. */
 
+/* Author rules such as .btn { display: inline-flex } must not beat the hidden attribute */
+[hidden] { display: none !important; }
+
 /* A main part that starts at the top and uses the full width: lists and forms */
 .stage--wide { align-items: stretch; justify-content: flex-start; max-inline-size: 100%; }
 .stage--wide > .btn { align-self: flex-start; }

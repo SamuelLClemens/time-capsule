@@ -80,7 +80,7 @@ export async function render(root) {
   const me = await getMe();
   if (me.status === 401) {
     status.textContent = t('timeline.signedOut');
-    status.append(' ', el('a', { href: '#signin' }, [t('home.signin')]));
+    status.after(el('a', { class: 'btn', href: '#signin' }, [t('home.signin')]));
     if (!drafts.length) heading.hidden = true;
     return;
   }

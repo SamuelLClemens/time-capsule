@@ -2,7 +2,7 @@
  "files": {
   "css/app.css": "8e61f92e42de",
   "css/components.css": "2f415490033f",
-  "css/entries.css": "9457f0c6c15b",
+  "css/entries.css": "089f459c7677",
   "css/tokens.css": "b8e530c80e74",
   "data/i18n/en.json": "87c407804a55",
   "data/i18n/he.json": "9375c01d4666",
@@ -23,12 +23,12 @@
   "js/lib/store.js": "04cad060ba8f",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/ui.js": "a306635762fd",
-  "js/screens/entry.js": "b7d863540c8e",
+  "js/screens/entry.js": "c375f0a8acc9",
   "js/screens/gallery.js": "c66f37e03581",
   "js/screens/home.js": "c7be5bc35350",
   "js/screens/signin.js": "5840e690be43",
-  "js/screens/timeline.js": "9e54a2fceba0",
+  "js/screens/timeline.js": "657843490cb4",
   "manifest.webmanifest": "cf7afee92c15"
  },
- "version": "541cebd16f07"
+ "version": "5a8671dd6852"
 }
