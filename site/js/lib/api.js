@@ -1,0 +1,174 @@
+/**
+ * The one place the screens talk to the server about entries, versions and collections. Every call returns a
+ * result object and never throws, so a lost connection is an ordinary answer (status 0), not a crash.
+ * Writes send JSON; the browser adds the Origin header the server checks.
+ */
+
+/**
+ * @typedef {Object} Entry
+ * @property {string} id
+ * @property {string} profile_id
+ * @property {string} collection_id
+ * @property {string} occurred_at  A date: YYYY, YYYY-MM or YYYY-MM-DD.
+ * @property {string} text
+ * @property {string} language
+ * @property {number} created_at
+ * @property {number} updated_at
+ */
+
+/**
+ * @typedef {Object} EntrySummary
+ * @property {string} id
+ * @property {string} occurred_at
+ * @property {string} excerpt  The first 300 characters of the text.
+ * @property {number} created_at
+ */
+
+/**
+ * @typedef {Object} Version
+ * @property {number} n
+ * @property {string} text
+ * @property {string} made_by  'person' or 'restore'.
+ * @property {number} created_at
+ */
+
+/**
+ * @typedef {Object} Collection
+ * @property {string} id
+ * @property {string} type
+ * @property {string} title
+ */
+
+/**
+ * @typedef {Object} Profile
+ * @property {string} id
+ * @property {string} kind
+ * @property {string} name
+ */
+
+/**
+ * @template T
+ * @typedef {{ ok: true, status: number, data: T } | { ok: false, status: number, data: null }} ApiResult
+ */
+
+/**
+ * Send one request. Status 0 means the server could not be reached.
+ * @template T
+ * @param {string} method  GET, POST, PATCH or DELETE.
+ * @param {string} path  A path under /api/.
+ * @param {unknown} [body]  Sent as JSON when given.
+ * @returns {Promise<ApiResult<T>>}
+ */
+async function call(method, path, body) {
+  try {
+    /** @type {RequestInit} */
+    const init = { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+    if (body !== undefined) {
+      init.body = JSON.stringify(body);
+      init.headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    }
+    const res = await fetch(path, init);
+    if (!res.ok) return { ok: false, status: res.status, data: null };
+    return { ok: true, status: res.status, data: await res.json() };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
+}
+
+/**
+ * @param {string} id  An entry id (URL-safe by construction; encoded anyway).
+ * @returns {string}  The entry's path.
+ */
+function entryPath(id) {
+  return `/api/entries/${encodeURIComponent(id)}`;
+}
+
+/**
+ * Who is signed in and which profiles they may use.
+ * @returns {Promise<ApiResult<{ user: { id: string, email: string, locale: string }, profiles: Profile[] }>>}
+ */
+export function getMe() {
+  return call('GET', '/api/me');
+}
+
+/**
+ * The timeline: entries newest event first, each with an excerpt.
+ * @param {{ profile?: string, limit?: number, offset?: number }} [options]
+ * @returns {Promise<ApiResult<{ entries: EntrySummary[] }>>}
+ */
+export function listEntries(options = {}) {
+  const query = new URLSearchParams();
+  if (options.profile) query.set('profile', options.profile);
+  query.set('limit', String(options.limit ?? 50));
+  query.set('offset', String(options.offset ?? 0));
+  return call('GET', `/api/entries?${query}`);
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function getEntry(id) {
+  return call('GET', entryPath(id));
+}
+
+/**
+ * Create an entry. The id is chosen here, so sending it again after a lost answer changes nothing.
+ * @param {{ id: string, text: string, occurred_at: string, language: string, profile_id?: string }} entry
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function createEntry(entry) {
+  return call('POST', '/api/entries', entry);
+}
+
+/**
+ * @param {string} id
+ * @param {{ text?: string, occurred_at?: string }} changes
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function updateEntry(id, changes) {
+  return call('PATCH', entryPath(id), changes);
+}
+
+/**
+ * Delete (soft): the entry leaves the timeline and can be brought back with undeleteEntry.
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function deleteEntry(id) {
+  return call('DELETE', entryPath(id));
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function undeleteEntry(id) {
+  return call('POST', `${entryPath(id)}/undelete`, {});
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ versions: Version[] }>>}  Newest first.
+ */
+export function listVersions(id) {
+  return call('GET', `${entryPath(id)}/versions`);
+}
+
+/**
+ * Bring an old version back as the newest version; nothing is overwritten.
+ * @param {string} id
+ * @param {number} n  The version number.
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function restoreVersion(id, n) {
+  return call('POST', `${entryPath(id)}/versions`, { n });
+}
+
+/**
+ * @param {string} [profile]  A profile id; the person's own when omitted.
+ * @returns {Promise<ApiResult<{ collections: Collection[] }>>}  The default "My story" first.
+ */
+export function listCollections(profile) {
+  return call('GET', `/api/collections${profile ? `?profile=${encodeURIComponent(profile)}` : ''}`);
+}

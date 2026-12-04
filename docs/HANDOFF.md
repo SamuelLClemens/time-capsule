@@ -1,12 +1,35 @@
 # Handoff - 2026-12-05
 
+## Update (slice 7, entries screens)
+- Branch `feat/slice-7-screens`, PR closes #14. The server part was PR 82; this PR adds the screens on it:
+  `site/js/lib/api.js` (fetch wrapper, never throws, status 0 means offline), `lib/store.js` (drafts in
+  localStorage under `tc.drafts`, schema version `tc.schema` = 1 with a migrations list, upload queue with
+  retry and back-off, an upload never removes words typed after it began), `lib/dates.js`, `screens/entry.js`
+  (write, date as year with optional month and day, edit, delete, version list, restore) and
+  `screens/timeline.js` (the Today timeline under "My story", pending stories marked, Undo bar).
+  Routes `#entry`, `#entry?id=ID`, `#timeline`, `#timeline?undo=ID`; Home links to both. Styles: `css/entries.css`.
+- Delete is a soft delete. After it the timeline shows an Undo button that stays until used (no timer, survives
+  a reload). Restore adds a new version; nothing is overwritten.
+- Measured with headless Chrome over CDP against a local full-stack server (two Chrome profiles, a phone at
+  375 px and a desktop at 1280 px, one invented test user under `test.invalid`): 32 of 32 flows passed; sideways
+  scroll 0 px on every screen checked; smallest tap target 64 px; lowest contrast 7.03:1 for normal text
+  (night, story date), 4.79:1 only for the large bold orange button label (limit 4.5:1). Day, night and Hebrew
+  (right to left) checked. `check.py` 10 of 10. axe-core was not run (not vendored).
+- Left for the voice slice (8): the microphone and read-aloud controls. `ui.js` has only the visual buttons,
+  with no behaviour, so the entry screen has none rather than a dead button. Slice 8 adds both here.
+- Owner step (not applied on 2026-12-05): production D1 migration `0003_entries.sql`. Until it runs, the live
+  entries endpoints cannot work, because their tables do not exist in production. Run once, from the project folder:
+  `wrangler d1 migrations apply be4now --remote`.
+- Not built here: the sign-in provider steps are still the owner's (live sign-in answers "unavailable"), so a
+  signed-out visitor sees the screens but cannot save online; words stay on the device meanwhile.
+- Next in build order: slice 8 (Voice both ways, issue #15).
+
 ## Update (audit, 2026-12-05)
-- `main` holds slices 1 to 6 and the shell part of slice 18 (PRs 69, 77, 78). Live: https://www.be4now.com.
+- `main` holds slices 1 to 7 (server part of 7 in PR 82) and the shell part of slice 18. Live: https://www.be4now.com.
 - Full audit: `docs/audit-2026-12-05.md` (scores, measured findings, the owner list). Fixes merged: PR 79
   (security headers on `/api/` answers, open CORS header removed) and PR 80 (expired sign-in rows cleaned).
 - Open for the owner: the Cloudflare zone settings, the sign-in provider steps and the legal topics, all
   listed in the audit under "Needs the owner".
-- Next in build order: slice 7 (Entries, issue #14).
 - The sections below are from 2026-11-30 and are kept as history.
 
 ## Update (slice 3, style gate)
@@ -59,6 +82,6 @@
 4. Unchanged: data location (#3); the legal topics (#5, now 27 topics); the help list (decision 9).
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md, the slice 7
-> row in docs/PLAN.md and docs/plan/slices/07-entries.md. Run /slice for issue #14 (Entries). Done when: the
-> done-when list in that file passes at 375 and 1440 px and on the live site. Start no other sessions.
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md, the slice 8
+> row in docs/PLAN.md and docs/plan/slices/08-voice-both-ways.md. Run /slice for issue #15 (Voice both ways): add
+> the microphone and read-aloud controls to the entry screen and the timeline. Start no other sessions.

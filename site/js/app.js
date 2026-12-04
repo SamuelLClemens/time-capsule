@@ -2,11 +2,14 @@
 import { initLanguage } from './lib/i18n.js';
 import { initTextSize } from './lib/textsize.js';
 import { initOffline } from './lib/offline.js';
+import { initStore } from './lib/store.js';
 
 /** @type {Record<string, () => Promise<{ render: (root: HTMLElement) => Promise<void> }>>} */
 const ROUTES = {
   home: () => import('./screens/home.js'),
   signin: () => import('./screens/signin.js'),
+  entry: () => import('./screens/entry.js'),
+  timeline: () => import('./screens/timeline.js'),
 };
 
 // The component gallery is for development: it exists only on a local address.
@@ -32,6 +35,7 @@ async function main() {
   try {
     initTextSize();
     await initLanguage();
+    initStore();
     await show();
     initOffline();
   } catch {

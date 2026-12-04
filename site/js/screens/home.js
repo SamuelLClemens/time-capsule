@@ -1,4 +1,4 @@
-/** Home: the app name, the main emblem button and the language picker. Slice 1 is a shell; the button is a placeholder. */
+/** Home: the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { el, emblem } from '../lib/ui.js';
 import { getVersion } from '../lib/offline.js';
@@ -10,12 +10,10 @@ import { getVersion } from '../lib/offline.js';
  * @returns {Promise<void>}
  */
 export async function render(root, options = {}) {
-  const status = el('p', { class: 'status', role: 'status' });
-  const start = el('button', { class: 'emblem', type: 'button' }, [
+  const start = el('a', { class: 'emblem', href: '#entry' }, [
     el('span', { class: 'emblem__art' }, [emblem()]),
     el('span', { class: 'emblem__label' }, [t('home.start')]),
   ]);
-  start.addEventListener('click', () => { status.textContent = t('home.soon'); });
 
   const picker = /** @type {HTMLSelectElement} */ (el('select', { class: 'foot__select', id: 'language' }));
   for (const lang of listLanguages()) {
@@ -41,7 +39,7 @@ export async function render(root, options = {}) {
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, [start, status]),
+          el('main', { id: 'main', class: 'stage' }, [start, el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')])]),
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,

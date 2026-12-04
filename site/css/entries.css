@@ -1,0 +1,72 @@
+/* Entries and the timeline (slice 7). Colours, sizes and spacing come from tokens.css; directions are logical. */
+
+/* Author rules such as .btn { display: inline-flex } must not beat the hidden attribute */
+[hidden] { display: none !important; }
+
+/* A main part that starts at the top and uses the full width: lists and forms */
+.stage--wide { align-items: stretch; justify-content: flex-start; max-inline-size: 100%; }
+.stage--wide > .btn { align-self: flex-start; }
+.stage--wide .status { text-align: start; min-block-size: 0; max-inline-size: var(--measure-story); }
+.stage--wide a:not(.btn):not(.entry-link) { color: var(--accent-text); font-weight: var(--weight-bold); }
+.emblem { text-decoration: none; }
+
+.section-title { margin: 0; font-family: var(--font-display); font-size: var(--text-l); line-height: var(--leading-heading); }
+
+/* The timeline: each story is one large link */
+.entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }
+.entry-list:empty { display: none; }
+.entry-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-block-size: var(--tap);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+  border: var(--frame) solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.entry-link__date { font-weight: var(--weight-bold); color: var(--accent-text); }
+.entry-link__text {
+  font-family: var(--font-story);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.entry-link__note { color: var(--ink-soft); font-size: var(--text-s); }
+
+/* Undo bar after a delete: it stays until it is used */
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--frame) solid var(--ink);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  font-weight: var(--weight-bold);
+}
+
+/* The entry form */
+.when { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.when__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.when__row > .field { flex: 1 1 9rem; }
+/* In a column the row-sized flex basis of .field__input would set the height */
+.field > .field__input { flex: none; }
+.when legend { padding: 0; }
+.story-input { font-family: var(--font-story); max-inline-size: var(--measure-story); min-block-size: 14rem; line-height: var(--leading-body); }
+
+/* Versions: each is a disclosure that holds the old words and the button to bring them back */
+.versions { display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }
+.versions:empty { display: none; }
+.version { border: var(--frame) solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface); }
+.version summary { min-block-size: var(--tap); padding: var(--space-3) var(--space-4); display: flex; align-items: center; font-weight: var(--weight-bold); cursor: pointer; overflow-wrap: anywhere; }
+.version[open] summary { border-block-end: var(--frame) solid var(--hairline); }
+.version > :not(summary) { margin: var(--space-4); }
+.version__text { font-family: var(--font-story); white-space: pre-wrap; overflow-wrap: anywhere; }
