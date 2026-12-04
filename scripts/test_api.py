@@ -3,6 +3,8 @@
 
 - every non-public endpoint answers 401 when signed out (derived from the files in functions/api/);
 - /api/me is 401 signed out and 200 signed in; a non-allowlisted email is refused;
+- slice 7: entries, versions, collections (entry_tests): a second user reaches none of them; soft delete and Undo;
+  versions are kept and restorable; a retry changes nothing; two saves at once get two version numbers;
 - user A gets 404 for user B's profile, for reads and writes, and A's own profile works;
 - writes without the right Origin are refused; logout ends the session;
 - every answer under /api/ carries the security headers (functions/api/_middleware.js) and no open CORS header;
@@ -21,6 +23,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -103,6 +106,106 @@ def endpoints():
     return found
 
 
+def entry_tests(a, b, pa, pb, child):
+    """Slice 7: collections, entries and versions. B (a second user) must reach none of A's rows."""
+    new_id = lambda: secrets.token_urlsafe(16)
+    status, cols = a.call("GET", f"/api/collections?profile={pa}")
+    mine = [c for c in (cols or {}).get("collections", []) if c["type"] == "life_story"]
+    check("A has a default 'My story' collection", status == 200 and len(mine) == 1 and mine[0]["title"] == "My story", status)
+    check("asking again creates no second default", a.call("GET", f"/api/collections?profile={pa}")[1]["collections"] == cols["collections"])
+    default = mine[0]["id"] if mine else ""
+    status, body = b.call("GET", f"/api/collections?profile={pa}")
+    check("B gets 404 for A's collections", status == 404, status)
+    check("that 404 equals the 404 for a missing profile", body == b.call("GET", "/api/collections?profile=nope")[1])
+    _, b_cols = b.call("GET", f"/api/collections?profile={pb}")
+    check("B's default collection is a different one", b_cols["collections"][0]["id"] != default)
+
+    e1 = new_id()
+    status, entry = a.call("POST", "/api/entries", {"id": e1, "profile_id": pa, "occurred_at": "2026-12-01", "text": "First words"})
+    check("A creates an entry in the default collection", status == 201 and entry["collection_id"] == default, status)
+    status, again = a.call("POST", "/api/entries", {"id": e1, "profile_id": pa, "occurred_at": "2026-12-01", "text": "First words"})
+    check("sending the same id again is a harmless retry (200, same entry)", status == 200 and again["id"] == e1, status)
+    check("the retry added no version", len(a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]) == 1)
+    check("B cannot take A's entry id (409)", b.call("POST", "/api/entries", {"id": e1, "profile_id": pb, "occurred_at": "2026-12-01", "text": "mine now"})[0] == 409)
+    check("B cannot create an entry in A's profile", b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pa, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
+    check("B cannot create an entry in A's collection",
+          b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pb, "collection_id": default, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
+    check("A cannot put an entry in a collection of another profile of A's own",
+          a.call("POST", "/api/entries", {"id": new_id(), "profile_id": child, "collection_id": default, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
+    check("a write without the right Origin is refused",
+          a.call("POST", "/api/entries", {"id": new_id(), "profile_id": pa, "occurred_at": "2026-12-01", "text": "x"}, origin=False)[0] == 403)
+
+    for label, body in (("empty text", {"text": "  "}), ("text over the limit", {"text": "x" * 20001}),
+                        ("an impossible date", {"occurred_at": "2026-02-30"}), ("a text date", {"occurred_at": "yesterday"}),
+                        ("a bad id", {"id": "short"})):
+        full = {"id": new_id(), "profile_id": pa, "occurred_at": "2026-12-01", "text": "ok"}
+        full.update(body)
+        check(f"create with {label} is 400", a.call("POST", "/api/entries", full)[0] == 400)
+
+    e2 = new_id()
+    check("a year alone is a valid date", a.call("POST", "/api/entries", {"id": e2, "profile_id": pa, "occurred_at": "1963", "text": "The old house"})[0] == 201)
+    status, listing = a.call("GET", f"/api/entries?profile={pa}")
+    ids = [e["id"] for e in listing["entries"]]
+    check("the timeline lists newest event first", status == 200 and ids == [e1, e2], ids)
+    check("the list carries an excerpt, not the whole text", "excerpt" in listing["entries"][0] and "text" not in listing["entries"][0])
+    check("the list defaults to the user's own profile", a.call("GET", "/api/entries")[1]["entries"] == listing["entries"])
+    status, body = b.call("GET", f"/api/entries?profile={pa}")
+    check("B gets 404 for A's timeline", status == 404 and body == b.call("GET", "/api/entries?profile=nope")[1], status)
+    check("B's own timeline is empty", b.call("GET", f"/api/entries?profile={pb}")[1]["entries"] == [])
+    check("a bad page size is 400", a.call("GET", "/api/entries?limit=101")[0] == 400)
+
+    for method, path, body in (("GET", f"/api/entries/{e1}", None), ("PATCH", f"/api/entries/{e1}", {"text": "Hacked"}),
+                               ("DELETE", f"/api/entries/{e1}", None), ("POST", f"/api/entries/{e1}/undelete", {}),
+                               ("GET", f"/api/entries/{e1}/versions", None), ("POST", f"/api/entries/{e1}/versions", {"n": 1})):
+        status, got = b.call(method, path, body)
+        missing = a.call(method, "/api/entries/missing" + path.split(e1)[1], body)
+        check(f"B gets the same 404 as for a missing entry: {method} {path.split(e1)[1] or '/entry'}", (status, got) == missing, status)
+    status, still = a.call("GET", f"/api/entries/{e1}")
+    check("A's entry is unchanged after B's attempts", status == 200 and still["text"] == "First words")
+
+    status, edited = a.call("PATCH", f"/api/entries/{e1}", {"text": "Second words"})
+    check("A edits the text", status == 200 and edited["text"] == "Second words", status)
+    versions = a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]
+    check("the edit made version 2 and kept version 1", [v["n"] for v in versions] == [2, 1] and versions[1]["text"] == "First words")
+    a.call("PATCH", f"/api/entries/{e1}", {"text": "Second words"})
+    check("saving the same text again makes no version", len(a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]) == 2)
+    status, dated = a.call("PATCH", f"/api/entries/{e1}", {"occurred_at": "2026-11-30"})
+    check("changing only the date works and makes no version",
+          status == 200 and dated["occurred_at"] == "2026-11-30" and len(a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]) == 2)
+    check("an empty edit is 400", a.call("PATCH", f"/api/entries/{e1}", {})[0] == 400)
+
+    status, restored = a.call("POST", f"/api/entries/{e1}/versions", {"n": 1})
+    versions = a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]
+    check("restoring version 1 brings the first words back as version 3",
+          status == 200 and restored["text"] == "First words" and versions[0]["n"] == 3 and versions[0]["made_by"] == "restore" and len(versions) == 3, status)
+    check("restoring a version that does not exist is 404", a.call("POST", f"/api/entries/{e1}/versions", {"n": 99})[0] == 404)
+    check("restoring with a bad number is 400", a.call("POST", f"/api/entries/{e1}/versions", {"n": "x"})[0] == 400)
+
+    results = []
+    threads = [threading.Thread(target=lambda t=t: results.append(a.call("PATCH", f"/api/entries/{e1}", {"text": t})[0])) for t in ("Race one", "Race two")]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    numbers = [v["n"] for v in a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]]
+    check("two saves at the same moment get different version numbers", results == [200, 200] and numbers == [5, 4, 3, 2, 1], f"{results} {numbers}")
+
+    check("B cannot delete A's entry", b.call("DELETE", f"/api/entries/{e2}")[0] == 404)
+    check("A deletes an entry", a.call("DELETE", f"/api/entries/{e2}")[0] == 200)
+    check("a deleted entry is missing for GET, PATCH, versions and restore",
+          [a.call("GET", f"/api/entries/{e2}")[0], a.call("PATCH", f"/api/entries/{e2}", {"text": "z"})[0],
+           a.call("GET", f"/api/entries/{e2}/versions")[0], a.call("POST", f"/api/entries/{e2}/versions", {"n": 1})[0]] == [404] * 4)
+    check("a deleted entry leaves the timeline", [e["id"] for e in a.call("GET", f"/api/entries?profile={pa}")[1]["entries"]] == [e1])
+    check("deleting twice is 404 (the client treats that as done)", a.call("DELETE", f"/api/entries/{e2}")[0] == 404)
+    check("B cannot undo A's delete", b.call("POST", f"/api/entries/{e2}/undelete", {})[0] == 404)
+    status, back = a.call("POST", f"/api/entries/{e2}/undelete", {})
+    check("A undoes the delete; the entry and its versions are back",
+          status == 200 and back["text"] == "The old house" and len(a.call("GET", f"/api/entries/{e2}/versions")[1]["versions"]) == 1, status)
+
+    kid = new_id()
+    check("A writes in the child profile; B cannot read it",
+          a.call("POST", "/api/entries", {"id": kid, "profile_id": child, "occurred_at": "2026-12-02", "text": "A drawing"})[0] == 201
+          and b.call("GET", f"/api/entries/{kid}")[0] == 404 and b.call("GET", f"/api/entries?profile={child}")[0] == 404)
+
+
 def main():
     env = dict(os.environ)
     if not shutil.which("node") and NODE_BIN.exists():
@@ -170,6 +273,8 @@ def main():
         status, child = a.call("POST", "/api/profiles", {"name": "Kid", "birth_year": 2018})
         check("A adds a child profile", status == 201 and child["kind"] == "child", status)
         check("B cannot read A's child profile", b.call("GET", f"/api/profiles/{child['id']}")[0] == 404)
+
+        entry_tests(a, b, pa, pb, child["id"])
 
         check("login without a configured provider redirects to the sign-in screen",
               anon.call("GET", "/api/auth/login")[0] == 302)

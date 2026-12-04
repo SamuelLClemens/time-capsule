@@ -49,6 +49,11 @@ answer_links(token_hash, circle_id, person_id, created_by, expires_at, revoked_a
   without NOT NULL and the API requires it until slice 21, so no table rebuild is needed later.
 - **Versions:** every save adds an `entry_versions` row, and `entries.text` holds the current text. The
   original transcript stays in `turns`. Off the record deletes a turn, its `media` row and its R2 object.
+- **Slice 7 choices:** `entries.occurred_at` is text with as much detail as the person knows (`YYYY`, `YYYY-MM` or
+  `YYYY-MM-DD`; it sorts correctly as text). The client chooses the entry id, so a retry after a lost answer
+  changes nothing. A delete sets `entries.deleted_at` (a soft delete) so Undo has no time limit; the rows stay
+  until the person deletes them for good. Open for the owner: how long deleted entries are kept. Saving the
+  same text again makes no version; a date change alone makes none.
 - **R2 layout:** `p/<profileId>/photos/<uuid>.jpg`, `p/<profileId>/audio/<uuid>.<ext>`,
   `p/<profileId>/keepsakes/<uuid>.pdf`, and `c/<circleId>/people/<personId>/audio/<uuid>.<ext>` for people
   without an account. The bucket is never public.
