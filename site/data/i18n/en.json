@@ -10,6 +10,9 @@
     "start": "Tell a story",
     "soon": "This part is not ready yet. Please come back soon."
   },
+  "foot": {
+    "version": "Version"
+  },
   "language": {
     "label": "Language"
   },

@@ -1,6 +1,7 @@
 /** Home: the app name, the main emblem button and the language picker. Slice 1 is a shell; the button is a placeholder. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { el, emblem } from '../lib/ui.js';
+import { getVersion } from '../lib/offline.js';
 
 /**
  * Draw Home into the page. Called again after a language change, so it keeps the keyboard focus where it was.
@@ -27,6 +28,9 @@ export async function render(root, options = {}) {
     await render(root, { focusLanguage: true });
   });
 
+  const version = el('p', { class: 'foot__version' });
+  getVersion().then((v) => { if (v) version.textContent = `${t('foot.version')} ${v}`; });
+
   root.replaceChildren(
     el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
     el('div', { class: 'page' }, [
@@ -41,6 +45,7 @@ export async function render(root, options = {}) {
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
+            version,
           ]),
         ]),
       ]),

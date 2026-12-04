@@ -1,0 +1,27 @@
+{
+ "files": {
+  "css/app.css": "5af71f9a6e91",
+  "css/components.css": "eb01e6939438",
+  "css/tokens.css": "b8e530c80e74",
+  "data/i18n/en.json": "d0faebab24cf",
+  "data/i18n/he.json": "eeaee9c08f60",
+  "data/languages.json": "cbf40c45f9ac",
+  "fonts/jost-variable.woff2": "22f00b0535a2",
+  "icons/apple-touch-icon.png": "90b0a710e987",
+  "icons/favicon.svg": "de3f1040cff6",
+  "icons/icon-192.png": "cb8a9195e328",
+  "icons/icon-512.png": "13cf72daa66b",
+  "icons/icon-maskable-512.png": "7cf6625b921a",
+  "icons/logo.svg": "de3f1040cff6",
+  "index.html": "6b5cc462bb90",
+  "js/app.js": "7865145b2b2a",
+  "js/lib/i18n.js": "748afb803450",
+  "js/lib/offline.js": "67cafb933960",
+  "js/lib/textsize.js": "cef0a0e97c61",
+  "js/lib/ui.js": "22827f3251ef",
+  "js/screens/gallery.js": "c66f37e03581",
+  "js/screens/home.js": "3587d541b504",
+  "manifest.webmanifest": "cf7afee92c15"
+ },
+ "version": "d9ae37a587ef"
+}
