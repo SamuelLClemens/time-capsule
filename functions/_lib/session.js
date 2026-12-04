@@ -57,7 +57,7 @@ export function setCookie(request, base, value, maxAge) {
 }
 
 /**
- * Start a session for a user.
+ * Start a session for a user, and delete the sessions that have expired.
  * @param {Env} env  The Functions environment.
  * @param {Request} request  The incoming request.
  * @param {string} userId  The signed-in user.
@@ -66,7 +66,10 @@ export function setCookie(request, base, value, maxAge) {
 export async function createSession(env, request, userId) {
   const token = randomToken();
   const now = Math.floor(Date.now() / 1000);
-  await /** @type {D1Database} */ (env.DB)
+  const db = /** @type {D1Database} */ (env.DB);
+  // An expired session can no longer sign anyone in (getUser checks expires_at); remove those rows here.
+  await db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now).run();
+  await db
     .prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
     .bind(await sha256Hex(token), userId, now, now + SESSION_SECONDS)
     .run();
