@@ -47,7 +47,7 @@ export async function canAccess(env, user, kind, id, action) {
 }
 
 /**
- * The profiles this user may read, in creation order.
+ * The profiles this user may read: their own adult profile first (the default for lists), then by creation.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @returns {Promise<Profile[]>}  Their profiles.
@@ -55,7 +55,7 @@ export async function canAccess(env, user, kind, id, action) {
 export async function accessibleProfiles(env, user) {
   if (!env.DB) return [];
   const { results } = await env.DB
-    .prepare('SELECT id, kind, name, birth_year, locale FROM profiles WHERE user_id = ? ORDER BY created_at, id')
+    .prepare("SELECT id, kind, name, birth_year, locale FROM profiles WHERE user_id = ? ORDER BY kind = 'adult' DESC, created_at, id")
     .bind(user.id)
     .all();
   return /** @type {Profile[]} */ (/** @type {unknown} */ (results));
