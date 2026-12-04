@@ -1,4 +1,4 @@
-# Handoff — 2026-11-30
+# Handoff - 2026-11-30
 
 ## Update (slice 3, style gate)
 - PR #60 (`feat/style-gate`): gallery under `tools/style-gate/`, results in `docs/DESIGN.md`. check.py 7 of 7; sheets viewed at 375 and 1280, day and night; all 11 scripts fit at 375.
