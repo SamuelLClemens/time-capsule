@@ -58,7 +58,7 @@ GitHub issue; its PR says `Closes #<issue>`.
 ### Capture
 | # | Slice | Goal | Status | Issue |
 |---|---|---|---|---|
-| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries, with every version kept; see them on a Today timeline. | planned | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
+| 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries, with every version kept; see them on a Today timeline. | built (PRs 82 and the screens PR); open: the owner applies migration 0003 to production | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
 | 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | planned | [#15](https://github.com/SamuelLClemens/time-capsule/issues/15) |
 | 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | planned | [#16](https://github.com/SamuelLClemens/time-capsule/issues/16) |
 | 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview that asks one question at a time, hands-free or typed, follows the person's lead and never presses. | planned | [#17](https://github.com/SamuelLClemens/time-capsule/issues/17) |

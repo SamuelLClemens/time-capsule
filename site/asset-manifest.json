@@ -2,7 +2,7 @@
  "files": {
   "css/app.css": "8e61f92e42de",
   "css/components.css": "2f415490033f",
-  "css/entries.css": "089f459c7677",
+  "css/entries.css": "f943256acdb7",
   "css/tokens.css": "b8e530c80e74",
   "data/i18n/en.json": "87c407804a55",
   "data/i18n/he.json": "9375c01d4666",
@@ -30,5 +30,5 @@
   "js/screens/timeline.js": "657843490cb4",
   "manifest.webmanifest": "cf7afee92c15"
  },
- "version": "5a8671dd6852"
+ "version": "ab3fb6258e9d"
 }
