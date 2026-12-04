@@ -153,6 +153,7 @@ body {
   border-block-start: var(--frame) solid var(--hairline);
 }
 .foot__label { font-weight: var(--weight-bold); }
+.foot__version { flex-basis: 100%; margin: 0; font-size: var(--text-s); color: var(--ink-soft); }
 .foot__select {
   min-block-size: var(--tap);
   padding-inline: var(--space-4);

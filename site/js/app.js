@@ -1,6 +1,7 @@
 /** Router only: picks the screen from the URL hash and loads its module on demand. */
 import { initLanguage } from './lib/i18n.js';
 import { initTextSize } from './lib/textsize.js';
+import { initOffline } from './lib/offline.js';
 
 /** @type {Record<string, () => Promise<{ render: (root: HTMLElement) => Promise<void> }>>} */
 const ROUTES = {
@@ -31,6 +32,7 @@ async function main() {
     initTextSize();
     await initLanguage();
     await show();
+    initOffline();
   } catch {
     root.textContent = 'be4now could not load. Please check the connection and try again.';
   }

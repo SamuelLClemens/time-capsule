@@ -11,3 +11,5 @@ Read also: `docs/plan/architecture.md`, `docs/plan/security.md`.
 - **Done when:** the app installs on a phone home screen; offline, the shell loads and an entry with a
   photo and a clip queues, then syncs on reconnect; a deploy does not delete cached media.
 - **Verify:** CDP offline emulation; manifest guard; cache names listed.
+
+**Status:** shell part built on `feat/offline-shell` (2026-12-04): `site/sw.js`, `scripts/build-manifest.py` (derived version, stamped into the worker), the `manifest` guard, a version line on Home, an update check on return. Measured at 375px with CDP offline emulation: the shell loads offline, 22 files cached, one `be4now-shell-<version>` cache. Open: the capture queue and the `be4now-media` cache arrive with slices 7 to 9; a real phone install test is an owner step.
