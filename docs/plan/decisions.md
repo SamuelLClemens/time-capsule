@@ -2,7 +2,7 @@
 
 | # | Decision | Needed by | Recommended |
 |---|---|---|---|
-| 1 | Data location for the database and media (one region, for example the EU, or automatic) | Slice 5 | Owner decided 2026-12-04: the owner's own Cloudflare account. D1 `be4now` was created with automatic placement (it landed in WEUR). A fixed region is still open for the legal contacts (issue #3) |
+| 1 | Data location for the database and media (one region, for example the EU, or automatic) | Slice 5 | Owner decided 2026-12-04: the owner's own Cloudflare account. D1 `be4now` was created with automatic placement (it landed in WEUR). Region decided 2026-12-04 (relayed from the owner): keep automatic for D1 and R2, and state it with a disclaimer on the privacy page (slices 24 and 25). Issue #3 stays open until the owner says to close it |
 | 2 | Final name and domain | Slice 25 (sooner is better) | Run slice 2 early; it blocks nothing (issue #4) |
 | 3 | Poster intensity and display face | Slice 4 | Decided at the slice 3 gallery |
 | 4 | Sign-in provider | Slice 6 | Source-linked comparison in slice 6 |
