@@ -1,4 +1,13 @@
-# Handoff - 2026-11-30
+# Handoff - 2026-12-05
+
+## Update (audit, 2026-12-05)
+- `main` holds slices 1 to 6 and the shell part of slice 18 (PRs 69, 77, 78). Live: https://www.be4now.com.
+- Full audit: `docs/audit-2026-12-05.md` (scores, measured findings, the owner list). Fixes merged: PR 79
+  (security headers on `/api/` answers, open CORS header removed) and PR 80 (expired sign-in rows cleaned).
+- Open for the owner: the Cloudflare zone settings, the sign-in provider steps and the legal topics, all
+  listed in the audit under "Needs the owner".
+- Next in build order: slice 7 (Entries, issue #14).
+- The sections below are from 2026-11-30 and are kept as history.
 
 ## Update (slice 3, style gate)
 - PR #60 (`feat/style-gate`): gallery under `tools/style-gate/`, results in `docs/DESIGN.md`. check.py 7 of 7; sheets viewed at 375 and 1280, day and night; all 11 scripts fit at 375.
@@ -50,7 +59,6 @@
 4. Unchanged: data location (#3); the legal topics (#5, now 27 topics); the help list (decision 9).
 
 ## Next session prompt
-> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md and the Cloudflare
-> live checks in docs/plan/slices/01-skeleton-deploys.md. Run /slice for issue #42: the slice 1 live checks on Cloudflare Pages.
-> Done when: the slice 1 live checks in that file pass on the deployed site. Out of scope: applying be4now to the app copy
-> (slice 2), the planning session, and any domain registration. Start no other sessions.
+> Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md, the slice 7
+> row in docs/PLAN.md and docs/plan/slices/07-entries.md. Run /slice for issue #14 (Entries). Done when: the
+> done-when list in that file passes at 375 and 1440 px and on the live site. Start no other sessions.

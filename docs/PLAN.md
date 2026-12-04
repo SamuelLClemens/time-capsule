@@ -53,7 +53,7 @@ GitHub issue; its PR says `Closes #<issue>`.
 | 3 | [Style gate](plan/slices/03-style-gate.md) | you choose how strong the poster look is. | done: owner picked B, geometric sans (O4, 2026-12-04); Jost self-hosted | [#10](https://github.com/SamuelLClemens/time-capsule/issues/10) |
 | 4 | [Design system and accessibility base](plan/slices/04-design-system-and-accessibility-base.md) | the chosen look as reusable tokens and components, with accessibility measured. | merged ([#63](https://github.com/SamuelLClemens/time-capsule/pull/63), logo [#64](https://github.com/SamuelLClemens/time-capsule/pull/64)) | [#11](https://github.com/SamuelLClemens/time-capsule/issues/11) |
 | 5 | [Backend foundations](plan/slices/05-backend-foundations.md) | the server side exists and is testable on localhost. | done: D1, R2 bucket be4now-media, health and types guard | [#12](https://github.com/SamuelLClemens/time-capsule/issues/12) |
-| 6 | [Sign-in and profiles](plan/slices/06-sign-in-and-profiles.md) | people sign in without passwords and see only their own data. | planned | [#13](https://github.com/SamuelLClemens/time-capsule/issues/13) |
+| 6 | [Sign-in and profiles](plan/slices/06-sign-in-and-profiles.md) | people sign in without passwords and see only their own data. | built (PR 78); open: the owner's provider steps, live sign-in answers "unavailable" | [#13](https://github.com/SamuelLClemens/time-capsule/issues/13) |
 
 ### Capture
 | # | Slice | Goal | Status | Issue |
@@ -77,7 +77,7 @@ GitHub issue; its PR says `Closes #<issue>`.
 |---|---|---|---|---|
 | 16 | [Translations](plan/slices/16-translations.md) | all 11 launch languages ready for native review. | planned | [#23](https://github.com/SamuelLClemens/time-capsule/issues/23) |
 | 17 | [Example and tutorial](plan/slices/17-example-and-tutorial.md) | a first-time user understands the app without help. | planned | [#24](https://github.com/SamuelLClemens/time-capsule/issues/24) |
-| 18 | [Offline and install](plan/slices/18-offline-and-install.md) | the app installs to a phone's home screen, and entries, clips and photos can be captured without a connection. | planned | [#25](https://github.com/SamuelLClemens/time-capsule/issues/25) |
+| 18 | [Offline and install](plan/slices/18-offline-and-install.md) | the app installs to a phone's home screen, and entries, clips and photos can be captured without a connection. | shell part done (PR 69); the capture queue comes with slices 7 to 9 | [#25](https://github.com/SamuelLClemens/time-capsule/issues/25) |
 | 19 | [Sharing](plan/slices/19-sharing.md) | a person shares a keepsake through a private link that they can revoke. | planned | [#26](https://github.com/SamuelLClemens/time-capsule/issues/26) |
 
 ### Family and friends
