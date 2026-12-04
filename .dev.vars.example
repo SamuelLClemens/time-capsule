@@ -1,0 +1,4 @@
+# Copy to .dev.vars (gitignored) and fill in locally. Never commit real values.
+# Slice 5 needs none. Later slices list their secret names here, without values:
+# SESSION_SECRET=
+# ANTHROPIC_API_KEY=

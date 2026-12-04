@@ -1,0 +1,16 @@
+{
+  "name": "be4now",
+  "version": "1.0.0",
+  "description": "be4now development tooling (not published)",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SamuelLClemens/time-capsule.git"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
+  }
+}

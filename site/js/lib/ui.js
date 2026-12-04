@@ -48,6 +48,7 @@ function star(x, y, s) {
  * @returns {SVGElement}
  */
 export function emblem() {
+  /** @param {number} r @param {string} tone */
   const arc = (r, tone) => svg('path', { class: `art-arc art-arc--${tone}`, d: `M${100 - r} 118A${r} ${r} 0 0 1 ${100 + r} 118` });
   return svg('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true', focusable: 'false' }, [
     svg('circle', { class: 'art-ring', cx: '100', cy: '100', r: '92' }),
@@ -121,6 +122,7 @@ export function card(title, body, actions = []) {
  * @returns {HTMLElement}
  */
 export function field(spec) {
+  /** @type {Record<string, string>} */
   const attrs = { class: 'field__input', id: spec.id };
   if (spec.hint) attrs['aria-describedby'] = `${spec.id}-hint`;
   const input = el(spec.multiline ? 'textarea' : 'input', spec.multiline ? attrs : { ...attrs, type: 'text' });
@@ -156,6 +158,7 @@ export function stars(count = 4) {
  * @returns {HTMLElement}
  */
 export function stripeArc() {
+  /** @param {number} r @param {string} tone */
   const arc = (r, tone) => svg('path', { class: `art-arc art-arc--${tone}`, d: `M${100 - r} 100A${r} ${r} 0 0 1 ${100 + r} 100` });
   return el('div', { class: 'stripe-arc', 'aria-hidden': 'true' }, [
     svg('svg', { viewBox: '0 0 200 110', focusable: 'false' }, [arc(88, 'rust'), arc(76, 'teal'), arc(64, 'mustard'), arc(52, 'sage')]),
