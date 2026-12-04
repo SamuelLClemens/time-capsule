@@ -4,6 +4,11 @@
  * @typedef {Object} Env
  * @property {D1Database} [DB]  The D1 database binding.
  * @property {R2Bucket} [MEDIA]  The private R2 bucket binding.
+ * @property {string} [AUTH_ISSUER]  The sign-in provider's issuer URL (variable).
+ * @property {string} [AUTH_CLIENT_ID]  The provider application's client id (variable).
+ * @property {string} [AUTH_CLIENT_SECRET]  The provider application's client secret (secret).
+ * @property {string} [AUTH_ALLOWLIST]  Permitted emails, comma separated (secret). Empty refuses everyone.
+ * @property {string} [DEV_TEST_SIGNIN]  "1" enables the test sign-in on localhost only; never set in Cloudflare.
  */
 
 /**

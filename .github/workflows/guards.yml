@@ -27,6 +27,10 @@ jobs:
       - run: npm ci
       # Every check runs and reports, even after one fails.
       - run: python3 scripts/check.py
+      # Authorization tests on a local Pages server (user A against user B, signed-out 401, token checks).
+      - name: API authorization tests
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test_api.py
       # GitHub's secret scanning is not offered for private repositories on personal accounts, so gitleaks
       # scans the whole history instead. The binary is pinned by version and SHA-256 (GitHub's asset digest).
       - name: gitleaks (whole history)

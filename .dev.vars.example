@@ -1,4 +1,10 @@
 # Copy to .dev.vars (gitignored) and fill in locally. Never commit real values.
-# Slice 5 needs none. Later slices list their secret names here, without values:
-# SESSION_SECRET=
+# Slice 6 (sign-in); the same names go into Cloudflare Pages for Production and Preview:
+# AUTH_ISSUER=
+# AUTH_CLIENT_ID=
+# AUTH_CLIENT_SECRET=
+# AUTH_ALLOWLIST=
+# Local only, never in Cloudflare: enables POST /api/auth/test-login on localhost.
+# DEV_TEST_SIGNIN=1
+# Later slices list their secret names here, without values:
 # ANTHROPIC_API_KEY=

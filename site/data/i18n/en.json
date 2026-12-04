@@ -8,7 +8,8 @@
   },
   "home": {
     "start": "Tell a story",
-    "soon": "This part is not ready yet. Please come back soon."
+    "soon": "This part is not ready yet. Please come back soon.",
+    "signin": "Sign in"
   },
   "foot": {
     "version": "Version"
@@ -38,5 +39,19 @@
     "recRecording": "Recording",
     "recPaused": "Paused",
     "recSaved": "Saved"
+  },
+  "signin": {
+    "title": "Sign in",
+    "why": "Sign in to keep your stories safe and see them on every device. You will pick an email code or Google on the next page.",
+    "in": "Sign in",
+    "out": "Sign out",
+    "as": "Signed in as",
+    "back": "Back to start",
+    "unreachable": "We could not reach the sign-in service. Please try again soon.",
+    "error": {
+      "not_allowed": "This email is not on the list for the early version yet.",
+      "failed": "Sign-in did not finish. Please try again.",
+      "unavailable": "Sign-in is not switched on yet."
+    }
   }
 }

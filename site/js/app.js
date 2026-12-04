@@ -6,6 +6,7 @@ import { initOffline } from './lib/offline.js';
 /** @type {Record<string, () => Promise<{ render: (root: HTMLElement) => Promise<void> }>>} */
 const ROUTES = {
   home: () => import('./screens/home.js'),
+  signin: () => import('./screens/signin.js'),
 };
 
 // The component gallery is for development: it exists only on a local address.
@@ -18,7 +19,7 @@ const root = /** @type {HTMLElement} */ (document.getElementById('app'));
  * @returns {Promise<void>}
  */
 async function show() {
-  const name = location.hash.slice(1);
+  const name = location.hash.slice(1).split('?')[0];
   const screen = await ROUTES[name in ROUTES ? name : 'home']();
   await screen.render(root);
 }

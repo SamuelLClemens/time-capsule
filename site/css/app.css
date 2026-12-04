@@ -195,3 +195,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Sign-in screen */
+.signin__why, .signin__who { margin: 0; max-inline-size: var(--measure-story); text-align: center; }
+.signin__who { font-size: var(--text-l); overflow-wrap: anywhere; }
+.foot__signin { margin-inline-start: auto; }
