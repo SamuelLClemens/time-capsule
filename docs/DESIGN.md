@@ -1,7 +1,7 @@
 # Design: style gate results (slice 3)
 
-Status: the gallery and measurements exist. Working default until the owner confirms (O4): intensity B with a
-geometric sans. Slice 4 builds on it; changing the pick later changes tokens and components only.
+Status: closed. The owner picked intensity B with a geometric sans (O4, 2026-12-04). The face is Jost, self-hosted
+(see "Owner decision (O4)"). Changing the pick later changes tokens and components only.
 
 ## How to view the gallery
 - Serve `tools/style-gate/` and open `gallery.html`, or run
@@ -47,8 +47,13 @@ Latin coverage (en, es, de, fr, pt): 100% for all five.
 - Legibility at 20px was checked by eye on `titles-375.png`: all 11 scripts read clearly at day and night.
 
 ## Owner decision (O4)
-Pick one intensity (A, B or C) and one display direction (geometric sans or serif). Slice 4 builds the tokens and
-components from that choice.
+Picked 2026-12-04: intensity B (stripes, emblem, frame, stars) and a geometric sans.
+- Face: Jost 3.710, variable weight 100 to 900, SIL Open Font License 1.1 (`site/fonts/jost-OFL.txt`), one file
+  `site/fonts/jost-variable.woff2` (50,396 bytes, SHA-256 22f00b05...065fa7). A Futura-style face, so it keeps the 1970s feel.
+- Coverage measured from the font's cmap: Cyrillic 64 of 64 basic letters, 10 of 10 Latin-extended test letters
+  (Spanish, German, Polish, Hungarian, Portuguese). No Hebrew, Arabic, Devanagari, Chinese or Japanese: those
+  fall back to the system and Noto faces in `--font-ui`. Self-hosted Noto subsets for them are a later step.
+- Applied in `site/css/tokens.css` (`--font-display`, `--font-ui`); stories keep the serif.
 
 ## Slice 4 components (built)
 - `site/css/components.css`, `site/js/lib/ui.js`: button (primary, quiet, danger, disabled), card, field with a

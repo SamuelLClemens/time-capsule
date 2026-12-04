@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Jost";
+  src: url("/fonts/jost-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Every colour, size, space, radius and duration lives here; no other file holds a raw value.
    Day is the default and night follows the device. Contrast ratios and sources: docs/plan/design.md. */
 :root {
@@ -29,8 +37,10 @@
   --stripe-mustard: #AC7C19;
   --stripe-sage: #6C8C5D;
 
-  /* Type: the UI uses the system stack; stories use an old-style serif (display face: slice 3) */
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Hebrew", "Noto Sans Arabic", sans-serif;
+  /* Type: Jost (self-hosted, OFL, Latin and Cyrillic) leads the UI and display; other scripts fall back to
+     the system and Noto faces. Stories use an old-style serif. Owner pick O4: B, geometric sans. */
+  --font-display: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Hebrew", "Noto Sans Arabic", sans-serif;
+  --font-ui: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Hebrew", "Noto Sans Arabic", sans-serif;
   --font-story: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, "Noto Serif", serif;
   --text-s: 1.125rem;
   --text-m: 1.25rem;
