@@ -42,6 +42,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `research/naming.md`: the name shortlist and the domain checks.
 - `research/auth-providers.md`: hosted sign-in providers compared for slice 6, with sources, a recommendation and the owner steps.
 - `research/speech-engines.md`: speech-to-text and read-aloud engines for slice 8, with a listening-test script.
+- `research/email-providers.md`: transactional email providers compared for the weekly question (slice 22), with sources and owner steps.
 - `research/competitors/README.md`: the competitor summary, strengths, threats, what it means for us, the
   method and the unknowns.
 - `research/competitors/memoir.md`: memoir and life-story services.
