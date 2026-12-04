@@ -68,7 +68,7 @@ body {
 .masthead { padding: var(--space-6) min(var(--space-4), 4vw) var(--space-4); overflow-wrap: anywhere; }
 .masthead__title {
   margin: 0;
-  font-family: var(--font-story);
+  font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: var(--leading-heading);
   color: var(--ink);

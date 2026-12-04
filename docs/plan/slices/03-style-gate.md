@@ -16,4 +16,4 @@ Read also: `docs/plan/design.md`, `docs/plan/accessibility.md`, `docs/plan/langu
   you pick.
 - **Verify:** contact sheet via CDP; measured numbers in `docs/DESIGN.md`. The gallery is private.
 
-**Status:** gallery and measurements built (see `docs/DESIGN.md`); done when the owner picks (O4).
+**Status:** done. Owner picked B with a geometric sans on 2026-12-04 (O4); Jost is self-hosted. See `docs/DESIGN.md`.
