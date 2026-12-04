@@ -10,7 +10,7 @@ database_name = "be4now"
 database_id = "5808118b-c4a5-40e0-9957-ac8a2a513d26"
 migrations_dir = "migrations"
 
-# R2 (MEDIA) is added when the owner enables R2 in the Cloudflare dashboard (see docs/HANDOFF.md).
+# R2 (MEDIA) holds photos, voice clips and PDFs. The bucket is private: media is served only through an ownership check.
 # Workers AI (AI) is added with slice 8, the first slice that uses it.
 
 [[r2_buckets]]

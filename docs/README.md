@@ -7,6 +7,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 ## Start here
 - `HANDOFF.md`: where the last session stopped, the open decisions, and the prompt for the next session.
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
+- `audit-2026-12-05.md`: the full audit of 2026-12-05: scores, measured findings, fixes, and what needs the owner.
 
 ## Plan parts
 - `plan/interview.md`: the owner's answers, verbatim, rounds 1 to 7.

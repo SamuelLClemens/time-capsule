@@ -20,8 +20,8 @@ Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI l
 - Cloudflare Pages: `site/` is the only published folder; `functions/` is the API (Pages Functions);
   D1 (database), R2 (photos, voice clips, PDFs), Workers AI. The Claude API is called only from Functions.
 - Scripts are Python 3.9 (the macOS system python3): no 3.10+ syntax. There is no Homebrew on this Mac.
-- Node is not installed until slice 5 (for wrangler and the type checker). Until then `jsc -m` parses JS inside
-  check.py.
+- Node is not on the PATH: a portable copy for wrangler and the type checker lives in
+  `~/Library/Caches/be4now-node/node/bin` (the scripts add it themselves). `jsc -m FILE` parse-checks one JS file.
 
 ## Layout
 ```text
@@ -48,8 +48,8 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
   and the CI job. To change one guard, read only its module in `scripts/guards/`.
 - Static preview (slices 1 to 4): preview_start `time-capsule`, which serves `site/` at http://127.0.0.1:8460.
 - Full-stack preview (slice 5 on): `npx wrangler pages dev site --port 8460`; launch.json is updated then.
-- Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Recipe:
-  `~/.claude/projects/-Users-zim-Claude-Code/memory/headless-chrome-cdp-capture.md`.
+- Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Driver (stdlib, outside
+  the repo, needs the tool sandbox off): `~/Library/Caches/nomadic-audit/cdp.py`.
   The in-app Browser pane is always hidden: use it for numbers (javascript_tool), never for layout.
 
 ## Conventions
@@ -71,7 +71,8 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - A mic on every text box (speech becomes text) and a speaker on every text (read aloud). Captions for every
   spoken question. Silence never ends an answer: dictation is tap to start, tap Done; the hands-free
   interview asks "is there more?" after a long pause and moves on only on the person's word or Done.
-- axe-core (vendored under `tools/`, never shipped): zero serious or critical issues on every screen.
+- axe-core (to be vendored under `tools/`, never shipped; not there yet on 2026-12-05): zero serious or critical
+  issues on every screen.
 
 ## Product rules
 - Capture, then entries, collections and keepsakes. Entries belong to profiles; a parent owns child profiles.
@@ -112,7 +113,8 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 
 ## Git and GitHub
 - `main` is the integration branch; never commit or push to it. Work on `feat/<slice>`; the PR says
-  `Closes #<slice issue>`; the owner squash-merges (the only merge method allowed) and GitHub deletes the branch.
+  `Closes #<slice issue>`; Claude squash-merges its own PR once CI is green and mergeable (owner rule, 2026-12-04;
+  squash is the only method allowed; never bypass a check; a PR with no CI run is not green).
 - GitHub Free has no branch rules for private repositories. The safeguards are `.githooks/pre-push` (refuses
   pushes to `main`) and the `main-via-pr` CI job (fails when a commit reaches `main` without a merged PR), plus
   gitleaks over the full history. Upgrade to Pro when the app earns money or a second person gets write access.
@@ -123,7 +125,7 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - No AI-attribution lines in commits or PR bodies (the devops-kit hook rejects them).
 - Finished feature branches may be pushed and PRs opened without asking. `git fetch` before any merge claim.
 
-## "Merge and clean" (when the owner says it)
+## "Merge and clean" (after every green PR, owner rule 2026-12-04)
 1. `git fetch`, then confirm the PR is open, green and mergeable (`gh pr view`).
 2. `gh pr merge <n> --squash --delete-branch` with a plain message (no AI-attribution lines).
 3. `git checkout main && git pull --ff-only && git fetch -p`.
