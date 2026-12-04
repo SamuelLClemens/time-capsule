@@ -21,7 +21,7 @@ import { json } from './session.js';
  * May this user perform this action on this resource? Later slices add resource kinds here.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
- * @param {'profile'} kind  The resource kind.
+ * @param {'profile' | 'entry' | 'collection'} kind  The resource kind.
  * @param {string} id  The resource id.
  * @param {'read' | 'write'} action  What the caller wants to do.
  * @returns {Promise<boolean>}  True only when allowed; unknown kinds and missing rows are false.
@@ -33,11 +33,21 @@ export async function canAccess(env, user, kind, id, action) {
     const row = await env.DB.prepare('SELECT 1 AS ok FROM profiles WHERE id = ? AND user_id = ?').bind(id, user.id).first();
     return Boolean(row);
   }
+  // An entry or collection belongs to a profile, and the user reaches the profiles they own. A soft-deleted entry
+  // is still reachable here so that Undo works; the callers that must hide it check deleted_at themselves.
+  if (kind === 'entry') {
+    const row = await env.DB.prepare('SELECT 1 AS ok FROM entries e JOIN profiles p ON p.id = e.profile_id WHERE e.id = ? AND p.user_id = ?').bind(id, user.id).first();
+    return Boolean(row);
+  }
+  if (kind === 'collection') {
+    const row = await env.DB.prepare('SELECT 1 AS ok FROM collections c JOIN profiles p ON p.id = c.profile_id WHERE c.id = ? AND p.user_id = ?').bind(id, user.id).first();
+    return Boolean(row);
+  }
   return false;
 }
 
 /**
- * The profiles this user may read, in creation order.
+ * The profiles this user may read: their own adult profile first (the default for lists), then by creation.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @returns {Promise<Profile[]>}  Their profiles.
@@ -45,7 +55,7 @@ export async function canAccess(env, user, kind, id, action) {
 export async function accessibleProfiles(env, user) {
   if (!env.DB) return [];
   const { results } = await env.DB
-    .prepare('SELECT id, kind, name, birth_year, locale FROM profiles WHERE user_id = ? ORDER BY created_at, id')
+    .prepare("SELECT id, kind, name, birth_year, locale FROM profiles WHERE user_id = ? ORDER BY kind = 'adult' DESC, created_at, id")
     .bind(user.id)
     .all();
   return /** @type {Profile[]} */ (/** @type {unknown} */ (results));
