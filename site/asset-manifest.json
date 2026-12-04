@@ -18,10 +18,10 @@
   "js/lib/i18n.js": "748afb803450",
   "js/lib/offline.js": "67cafb933960",
   "js/lib/textsize.js": "cef0a0e97c61",
-  "js/lib/ui.js": "22827f3251ef",
+  "js/lib/ui.js": "784f3e52a6d0",
   "js/screens/gallery.js": "c66f37e03581",
-  "js/screens/home.js": "3587d541b504",
+  "js/screens/home.js": "0194221cefff",
   "manifest.webmanifest": "cf7afee92c15"
  },
- "version": "d9ae37a587ef"
+ "version": "80d97460b6f2"
 }

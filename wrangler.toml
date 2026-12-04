@@ -1,0 +1,14 @@
+# Cloudflare Pages project "time-capsule" (be4now). Secrets are never listed here: they live in Cloudflare
+# secrets and, locally, in .dev.vars (gitignored). Identifiers below are not secrets.
+name = "time-capsule"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "site"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "be4now"
+database_id = "5808118b-c4a5-40e0-9957-ac8a2a513d26"
+migrations_dir = "migrations"
+
+# R2 (MEDIA) is added when the owner enables R2 in the Cloudflare dashboard (see docs/HANDOFF.md).
+# Workers AI (AI) is added with slice 8, the first slice that uses it.

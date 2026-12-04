@@ -17,9 +17,9 @@ export async function render(root, options = {}) {
   ]);
   start.addEventListener('click', () => { status.textContent = t('home.soon'); });
 
-  const picker = el('select', { class: 'foot__select', id: 'language' });
+  const picker = /** @type {HTMLSelectElement} */ (el('select', { class: 'foot__select', id: 'language' }));
   for (const lang of listLanguages()) {
-    const option = el('option', { value: lang.code, lang: lang.code }, [lang.name]);
+    const option = /** @type {HTMLOptionElement} */ (el('option', { value: lang.code, lang: lang.code }, [lang.name]));
     option.selected = lang.code === getLanguage();
     picker.append(option);
   }

@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
+      - run: npm ci
       # Every check runs and reports, even after one fails.
       - run: python3 scripts/check.py
       # GitHub's secret scanning is not offered for private repositories on personal accounts, so gitleaks

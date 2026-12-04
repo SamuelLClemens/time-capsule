@@ -1,13 +1,23 @@
 version: 2
 updates:
   # The workflow pins actions to full commit SHAs; Dependabot updates the SHA and its version comment together.
-  # npm joins in slice 5, when package.json arrives.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
       github-actions:
+        patterns: ["*"]
+    labels: [dependencies]
+    commit-message:
+      prefix: chore
+  # Development tooling only (wrangler, typescript); nothing from npm ships in the published folder.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-dev:
         patterns: ["*"]
     labels: [dependencies]
     commit-message:
