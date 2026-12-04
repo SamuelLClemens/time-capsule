@@ -5,6 +5,7 @@
 - /api/me is 401 signed out and 200 signed in; a non-allowlisted email is refused;
 - user A gets 404 for user B's profile, for reads and writes, and A's own profile works;
 - writes without the right Origin are refused; logout ends the session;
+- every answer under /api/ carries the security headers (functions/api/_middleware.js) and no open CORS header;
 - the OpenID token checks (scripts/test_oidc.mjs: signature, issuer, audience, nonce, expiry, verified email, replay).
 
 The test sign-in is the localhost-only bypass behind DEV_TEST_SIGNIN, passed as a throwaway binding; no secret
@@ -26,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = {"api/health.js", "api/auth/[[path]].js"}
 NODE_BIN = Path.home() / "Library" / "Caches" / "be4now-node" / "node" / "bin"
+API_HEADERS = ("content-security-policy", "x-content-type-options", "referrer-policy", "strict-transport-security",
+               "x-robots-tag", "cross-origin-resource-policy", "cache-control")
 RESULTS = []
 
 
@@ -39,6 +42,19 @@ class Client:
 
     def __init__(self, port):
         self.port, self.cookies = port, {}
+
+    def headers(self, method, path, body=None):
+        """Like call(), but returns (status, {lower-case header name: value}) and keeps no cookies."""
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        sent = {"Origin": f"http://127.0.0.1:{self.port}", "Cookie": "; ".join(f"{k}={v}" for k, v in self.cookies.items())}
+        data = None
+        if body is not None:
+            data, sent["Content-Type"] = json.dumps(body), "application/json"
+        conn.request(method, path, body=data, headers=sent)
+        res = conn.getresponse()
+        res.read()
+        conn.close()
+        return res.status, {k.lower(): v for k, v in res.getheaders()}
 
     def call(self, method, path, body=None, origin=True):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
@@ -77,6 +93,8 @@ def endpoints():
     """(file, url template, methods) for every endpoint file, from the files themselves."""
     found = []
     for f in sorted((ROOT / "functions" / "api").rglob("*.js")):
+        if f.name.startswith("_"):
+            continue  # a middleware, not an endpoint
         rel = f.relative_to(ROOT / "functions").as_posix()
         text = f.read_text()
         methods = [m.upper() for m in re.findall(r"export\s+(?:async\s+)?function\s+onRequest(Get|Post|Put|Patch|Delete)\b", text)]
@@ -158,6 +176,20 @@ def main():
         check("an unknown auth route is 404", anon.call("GET", "/api/auth/nothing")[0] == 404)
         check("the callback without a code does not sign in",
               anon.call("GET", "/api/auth/callback")[0] == 302 and anon.call("GET", "/api/me")[0] == 401)
+
+        for method, path, body, want in (("GET", "/api/health", None, 200), ("GET", "/api/me", None, 200),
+                                         ("GET", "/api/auth/login", None, 302), ("GET", "/api/auth/nothing", None, 404),
+                                         ("POST", "/api/profiles", {"name": "x" * 101}, 400), ("GET", "/api/no-such-endpoint", None, None)):
+            status, got = a.headers(method, path, body)
+            missing = [h for h in API_HEADERS if h not in got]
+            wrong = [] if "'none'" in got.get("content-security-policy", "") and got.get("cache-control") == "no-store" else ["value"]
+            open_cors = ["cors"] if "access-control-allow-origin" in got else []
+            check(f"security headers on {method} {path}", not (missing or wrong or open_cors) and want in (None, status),
+                  f"{status} {missing + wrong + open_cors}")
+        status, got = anon.headers("GET", "/")
+        check("the page keeps its own policy and sends no open CORS header",
+              "script-src 'self'" in got.get("content-security-policy", "") and "access-control-allow-origin" not in got,
+              sorted(got))
 
         check("A signs out", a.call("POST", "/api/auth/logout")[0] == 200)
         check("A is signed out afterwards", a.call("GET", "/api/me")[0] == 401)
