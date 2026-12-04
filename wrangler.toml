@@ -12,3 +12,7 @@ migrations_dir = "migrations"
 
 # R2 (MEDIA) is added when the owner enables R2 in the Cloudflare dashboard (see docs/HANDOFF.md).
 # Workers AI (AI) is added with slice 8, the first slice that uses it.
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "be4now-media"
