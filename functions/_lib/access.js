@@ -1,0 +1,59 @@
+/**
+ * The one access check. Every endpoint that is not public calls `canAccess` (or `accessibleProfiles`) and
+ * answers 404, never 403, when it says no, so a person cannot learn which ids exist (docs/plan/data.md).
+ * `scripts/guards/api_access.py` fails the build if an endpoint skips it.
+ */
+import { json } from './session.js';
+
+/** @typedef {import('./db.js').Env} Env */
+/** @typedef {import('./session.js').User} User */
+
+/**
+ * @typedef {Object} Profile
+ * @property {string} id
+ * @property {string} kind  'adult' or 'child'.
+ * @property {string} name
+ * @property {number | null} birth_year
+ * @property {string} locale
+ */
+
+/**
+ * May this user perform this action on this resource? Later slices add resource kinds here.
+ * @param {Env} env  The Functions environment.
+ * @param {User} user  The signed-in user.
+ * @param {'profile'} kind  The resource kind.
+ * @param {string} id  The resource id.
+ * @param {'read' | 'write'} action  What the caller wants to do.
+ * @returns {Promise<boolean>}  True only when allowed; unknown kinds and missing rows are false.
+ */
+export async function canAccess(env, user, kind, id, action) {
+  if (!env.DB || typeof id !== 'string' || !id || (action !== 'read' && action !== 'write')) return false;
+  if (kind === 'profile') {
+    // A user reaches their own profiles, and the child profiles they own as parent.
+    const row = await env.DB.prepare('SELECT 1 AS ok FROM profiles WHERE id = ? AND user_id = ?').bind(id, user.id).first();
+    return Boolean(row);
+  }
+  return false;
+}
+
+/**
+ * The profiles this user may read, in creation order.
+ * @param {Env} env  The Functions environment.
+ * @param {User} user  The signed-in user.
+ * @returns {Promise<Profile[]>}  Their profiles.
+ */
+export async function accessibleProfiles(env, user) {
+  if (!env.DB) return [];
+  const { results } = await env.DB
+    .prepare('SELECT id, kind, name, birth_year, locale FROM profiles WHERE user_id = ? ORDER BY created_at, id')
+    .bind(user.id)
+    .all();
+  return /** @type {Profile[]} */ (/** @type {unknown} */ (results));
+}
+
+/**
+ * @returns {Response}  The 404 every denied or missing resource gets.
+ */
+export function notFound() {
+  return json({ error: 'not_found' }, 404);
+}

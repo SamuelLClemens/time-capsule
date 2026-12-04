@@ -45,6 +45,7 @@ export async function render(root, options = {}) {
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
+            el('a', { class: 'btn foot__signin', href: '#signin' }, [t('home.signin')]),
             version,
           ]),
         ]),

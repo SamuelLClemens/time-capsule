@@ -19,6 +19,7 @@
   font: inherit;
   font-weight: var(--weight-bold);
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition: transform var(--motion);
 }
