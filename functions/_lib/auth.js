@@ -70,10 +70,15 @@ export async function beginSignIn(env, origin) {
   const nonce = randomToken();
   const verifier = randomToken();
   const browserToken = randomToken();
+  const db = /** @type {D1Database} */ (env.DB);
+  const now = Math.floor(Date.now() / 1000);
+  // Anyone can start a sign-in, and an abandoned attempt is never consumed: sweep the expired ones first, so
+  // the table holds at most the attempts of the last ATTEMPT_SECONDS.
+  await db.prepare('DELETE FROM auth_attempts WHERE expires_at <= ?').bind(now).run();
   // The cookie holds browserToken; the row key is hash(state + browserToken), so a state alone is useless.
-  await /** @type {D1Database} */ (env.DB)
+  await db
     .prepare('INSERT INTO auth_attempts (state_hash, nonce, verifier, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha256Hex(`${state}.${browserToken}`), nonce, verifier, Math.floor(Date.now() / 1000) + ATTEMPT_SECONDS)
+    .bind(await sha256Hex(`${state}.${browserToken}`), nonce, verifier, now + ATTEMPT_SECONDS)
     .run();
   const url = new URL(d.authorization_endpoint);
   url.search = new URLSearchParams({

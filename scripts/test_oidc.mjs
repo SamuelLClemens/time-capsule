@@ -2,6 +2,7 @@
 // fetch replaced, a tiny in-memory stand-in for D1). Run by scripts/test_api.py. No real secret is used.
 import { beginSignIn, completeSignIn, isAllowed } from '../functions/_lib/auth.js';
 import { b64url } from '../functions/_lib/crypto.js';
+import { createSession } from '../functions/_lib/session.js';
 
 const ISSUER = 'https://idp.test.invalid';
 const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
@@ -18,7 +19,10 @@ async function sign(privateKey, claims, header = { alg: 'RS256', kid: 'k1' }) {
 
 const rows = new Map();
 const db = { prepare(sql) { return { bind: (...a) => ({
-  run: async () => { rows.set(a[0], { nonce: a[1], verifier: a[2], expires_at: a[3] }); },
+  run: async () => {
+    if (sql.startsWith('DELETE FROM auth_attempts WHERE expires_at <= ?')) { for (const [k, r] of rows) if (r.expires_at <= a[0]) rows.delete(k); return; }
+    rows.set(a[0], { nonce: a[1], verifier: a[2], expires_at: a[3] });
+  },
   first: async () => { const r = rows.get(a[0]); if (!r || r.expires_at <= a[1]) return null; rows.delete(a[0]); return r; },
 }) }; } };
 const env = { DB: db, AUTH_ISSUER: ISSUER, AUTH_CLIENT_ID: 'client-x', AUTH_CLIENT_SECRET: 'x', AUTH_ALLOWLIST: ' Ann@Test.invalid , b@test.invalid' };
@@ -64,6 +68,24 @@ check('a signature from another key fails', await rejects((await attempt((n) => 
 check('alg none fails', await rejects((await attempt(async (n) => `${enc({ alg: 'none', kid: 'k1' })}.${enc(base(n))}.`)).finish()));
 check('an unknown key id fails', await rejects((await attempt((n) => sign(good.privateKey, base(n), { alg: 'RS256', kid: 'zzz' }))).finish()));
 
+{
+  const nowSec = Math.floor(Date.now() / 1000);
+  rows.set('abandoned', { nonce: 'n', verifier: 'v', expires_at: nowSec - 1 });
+  rows.set('still-open', { nonce: 'n', verifier: 'v', expires_at: nowSec + 300 });
+  await attempt((n) => sign(good.privateKey, base(n)));
+  check('starting a sign-in deletes expired attempts and keeps open ones', !rows.has('abandoned') && rows.has('still-open'));
+  rows.clear();
+}
+{
+  // A second stand-in for D1 holding sessions as { token_hash: expires_at }.
+  const sessions = new Map([['old', 1], ['live', Math.floor(Date.now() / 1000) + 300]]);
+  const sdb = { prepare(sql) { return { bind: (...a) => ({ run: async () => {
+    if (sql.startsWith('DELETE FROM sessions WHERE expires_at <= ?')) { for (const [k, exp] of sessions) if (exp <= a[0]) sessions.delete(k); return; }
+    if (sql.startsWith('INSERT INTO sessions')) sessions.set(a[0], a[3]);
+  } }) }; } };
+  const cookie = await createSession({ DB: sdb }, new Request('https://site.test.invalid/'), 'u1');
+  check('a new session deletes expired sessions and keeps live ones', !sessions.has('old') && sessions.has('live') && sessions.size === 2 && cookie.startsWith('__Host-session='));
+}
 check('the allowlist ignores case and spaces', isAllowed(env, 'ANN@test.invalid') && isAllowed(env, 'b@test.invalid'));
 check('an email off the list is refused', !isAllowed(env, 'c@test.invalid'));
 check('an empty allowlist refuses everyone', !isAllowed({ ...env, AUTH_ALLOWLIST: '' }, 'ann@test.invalid') && !isAllowed({}, 'ann@test.invalid'));
