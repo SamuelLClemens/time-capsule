@@ -1,5 +1,7 @@
 # Cloudflare Pages response headers (docs/plan/security.md). Later slices widen the CSP only as far as a
 # feature needs: media-src for voice clips, connect-src stays 'self' because the API is on the same origin.
+# Pages adds an open CORS header to every file by default; the last line under /* removes it (nothing here is
+# meant for other sites). Answers under /api/ get their headers in functions/api/_middleware.js.
 # noindex stays until the public launch (slice 25); the preview and production URLs are public meanwhile.
 /sw.js
   Cache-Control: no-cache
@@ -12,3 +14,4 @@
   Permissions-Policy: microphone=(self), camera=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()
   Strict-Transport-Security: max-age=31536000
   X-Robots-Tag: noindex
+  ! Access-Control-Allow-Origin

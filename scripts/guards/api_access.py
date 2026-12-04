@@ -12,6 +12,7 @@ from .common import ROOT, rel
 NAME = "api_access"
 FUNCTIONS = ROOT / "functions"
 PUBLIC = {"api/health.js", "api/auth/[[path]].js"}              # no sign-in needed: health data, and the sign-in itself
+MIDDLEWARE = "_middleware.js"                                   # adds response headers only; may not read env or the body
 LIB_PLUMBING = {"_lib/db.js", "_lib/session.js", "_lib/auth.js", "_lib/crypto.js", "_lib/access.js"}  # may run SQL without canAccess
 ACCESS_IMPORT = re.compile(r"from\s+'[^']*_lib/(?:access|profiles)\.js'")
 WRITE_EXPORT = re.compile(r"export\s+(?:async\s+)?function\s+onRequest(?:Post|Put|Patch|Delete)?\b")
@@ -41,7 +42,10 @@ def scan(sources):
             if not arg or arg[0] not in "`'\"" or "${" in arg:
                 errs.append(f"{where}: SQL must be a fixed string with ? placeholders, never built from variables")
         has_sql = ".prepare(" in src or ".batch(" in src
-        if path.startswith("api/"):
+        if path.rsplit("/", 1)[-1] == MIDDLEWARE:
+            if re.search(r"\benv\b|\brequest\b|\bfetch\s*\(", src):
+                errs.append(f"{where}: a middleware only sets response headers; it may not use env, the request or fetch")
+        elif path.startswith("api/"):
             if has_sql or "env.MEDIA" in src or ".exec(" in src:
                 errs.append(f"{where}: endpoints never run SQL or touch storage directly; call a function in _lib/ that asks canAccess")
             if WRITE_EXPORT.search(src) and "checkOrigin(" not in src:
@@ -61,11 +65,14 @@ def selftest():
         "api/leak.js": "export async function onRequestGet({env}) { return env.DB.prepare(`SELECT * FROM x WHERE id=${id}`).all(); }",
         "api/write.js": "import { canAccess } from '../_lib/access.js';\nexport async function onRequestPost() { requireUser(); console.log(1); }",
         "_lib/data.js": "export function f(env){ return env.DB.prepare('SELECT 1').all(); }",
+        "api/x/_middleware.js": "export async function onRequest({ env, next }) { return next(); }",
     }
     ok = {"api/fine.js": "import { getProfile } from '../_lib/profiles.js';\nexport async function onRequestGet(){ requireUser(); }",
-          "_lib/profiles.js": "import { canAccess } from './access.js';\nexport function f(env){ return env.DB.prepare('SELECT 1').all(); }"}
+          "_lib/profiles.js": "import { canAccess } from './access.js';\nexport function f(env){ return env.DB.prepare('SELECT 1').all(); }",
+          "api/_middleware.js": "export async function onRequest({ next }) { const r = await next(); r.headers.set('X-A', 'b'); return r; }"}
     problems = scan(bad)
-    needed = ["SQL must be a fixed string", "endpoints never run SQL", "must call checkOrigin", "console output", "never calls canAccess"]
+    needed = ["SQL must be a fixed string", "endpoints never run SQL", "must call checkOrigin", "console output", "never calls canAccess",
+              "a middleware only sets response headers"]
     missing = [n for n in needed if not any(n in p for p in problems)]
     return missing, scan(ok)
 
