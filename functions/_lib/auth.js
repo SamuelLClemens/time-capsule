@@ -153,6 +153,13 @@ async function verifyIdToken(env, d, token, nonce) {
   if (claims.iss?.replace(/\/+$/, '') !== d.issuer.replace(/\/+$/, '')) throw new Error('bad issuer');
   if (!aud.includes(env.AUTH_CLIENT_ID)) throw new Error('bad audience');
   if (typeof claims.exp !== 'number' || claims.exp * 1000 < Date.now()) throw new Error('expired');
+  // Authorised party: required when the token names several audiences, and must be us whenever it is present.
+  if (claims.azp !== undefined && claims.azp !== env.AUTH_CLIENT_ID) throw new Error('bad authorised party');
+  if (aud.length > 1 && claims.azp === undefined) throw new Error('missing authorised party');
+  // Issued-at and not-before may not lie in the future (60 seconds of clock difference allowed).
+  const skew = Date.now() + 60_000;
+  if (claims.iat !== undefined && (typeof claims.iat !== 'number' || claims.iat * 1000 > skew)) throw new Error('issued in the future');
+  if (claims.nbf !== undefined && (typeof claims.nbf !== 'number' || claims.nbf * 1000 > skew)) throw new Error('not yet valid');
   if (claims.nonce !== nonce) throw new Error('bad nonce');
   if (typeof claims.sub !== 'string' || typeof claims.email !== 'string') throw new Error('missing claims');
   if (claims.email_verified !== true) throw new Error('email not verified');
