@@ -1,5 +1,19 @@
 # Handoff - 2026-12-05
 
+## Update (master session, owner-steps and audit items)
+- Merged: PR 85 (`docs/OWNER-STEPS.md`, the walkthrough for every open owner step), PR 86 (ID token now checks
+  `azp`, `iat`, `nbf`; audit S7; 6 new checks in `scripts/test_oidc.mjs`), PR 87 (the dev gallery is no longer
+  precached; audit C6; release `2c62e77bd5f5`). `check.py` 10 of 10 on each; CI green on each.
+- Live after the deploy: release `2c62e77bd5f5`; `/api/health` answers 200 `{"ok":true,"db":"ok","bucket":"ok"}`;
+  `/` and `/api/health` each carry all 8 headers (HSTS, CSP, COOP, CORP, Permissions-Policy, Referrer-Policy,
+  X-Content-Type-Options, X-Frame-Options); `/api/me` 401 signed out; `noindex` kept on purpose until slice 25.
+  No screen changed, so no new 375 px or desktop run was needed.
+- Not built, and why: slice 8 (Voice) waits for the owner's engine decision after the listening test
+  (`docs/research/speech-engines.md`) and approval of any new data processor; its done criterion needs a real
+  phone. Slices 9 to 25 follow the build order and were not started (weekly usage limit). Audit C4 (screen tests in
+  CI) and C5 (vendor axe-core, a download the owner approves first) stay open.
+- Owner steps: all in `docs/OWNER-STEPS.md`.
+
 ## Update (slice 7, entries screens)
 - Branch `feat/slice-7-screens`, PR closes #14. The server part was PR 82; this PR adds the screens on it:
   `site/js/lib/api.js` (fetch wrapper, never throws, status 0 means offline), `lib/store.js` (drafts in
@@ -83,5 +97,5 @@
 
 ## Next session prompt
 > Open a new session in /Users/zim/Claude Code/time-capsule on Sonnet. Read CLAUDE.md, docs/HANDOFF.md, the slice 8
-> row in docs/PLAN.md and docs/plan/slices/08-voice-both-ways.md. Run /slice for issue #15 (Voice both ways): add
-> the microphone and read-aloud controls to the entry screen and the timeline. Start no other sessions.
+> row in docs/PLAN.md and docs/plan/slices/08-voice-both-ways.md. If the owner has decided the speech engine, run
+> /slice for issue #15 (Voice both ways); otherwise run /slice for slice 9 (Photos, issue #16). Start no other sessions.
