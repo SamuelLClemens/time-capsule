@@ -14,7 +14,7 @@
   "icons/icon-512.png": "13cf72daa66b",
   "icons/icon-maskable-512.png": "7cf6625b921a",
   "icons/logo.svg": "de3f1040cff6",
-  "index.html": "c37813e53727",
+  "index.html": "c50ddc8dd2a7",
   "js/app.js": "ff2f5529d3bb",
   "js/lib/api.js": "afff7f07c6b6",
   "js/lib/dates.js": "fa9e5f133857",
@@ -28,7 +28,8 @@
   "js/screens/home.js": "c7be5bc35350",
   "js/screens/signin.js": "5840e690be43",
   "js/screens/timeline.js": "657843490cb4",
-  "manifest.webmanifest": "cf7afee92c15"
+  "manifest.webmanifest": "cf7afee92c15",
+  "robots.txt": "16ceb5ee3e0d"
  },
- "version": "ab3fb6258e9d"
+ "version": "e9d82ece7da5"
 }
