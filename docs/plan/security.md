@@ -6,6 +6,10 @@
 - A strict CSP in `site/_headers` (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`),
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a Permissions-Policy that allows
   only the microphone, camera and geolocation the app uses, and HSTS.
+  Since 2026-12-05 (scores slice) also `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Resource-Policy: same-origin`, a real `site/robots.txt` (allow all, so crawlers can read the
+  `noindex` header) and a meta description that repeats the manifest's line. Lighthouse SEO stays low on purpose
+  until launch: `noindex` is the owner's choice (slice 25 removes it).
 - Authorization tests (user A against user B, a parent against another parent's children, an answer link
   against another person's data) grow with every slice that adds an endpoint.
 - No personal data in logs. The local test sign-in bypass works only on localhost with a flag in `.dev.vars`.

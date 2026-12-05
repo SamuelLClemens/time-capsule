@@ -3,6 +3,9 @@
 # Pages adds an open CORS header to every file by default; the last line under /* removes it (nothing here is
 # meant for other sites). Answers under /api/ get their headers in functions/api/_middleware.js.
 # noindex stays until the public launch (slice 25); the preview and production URLs are public meanwhile.
+# robots.txt allows crawling on purpose: a crawler must be able to fetch a page to see its noindex header.
+# X-Frame-Options repeats frame-ancestors for older browsers; the two Cross-Origin lines keep other sites from
+# holding a handle on the window or loading these files (scores slice, 2026-12-05).
 /sw.js
   Cache-Control: no-cache
 /asset-manifest.json
@@ -14,4 +17,7 @@
   Permissions-Policy: microphone=(self), camera=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()
   Strict-Transport-Security: max-age=31536000
   X-Robots-Tag: noindex
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
   ! Access-Control-Allow-Origin
