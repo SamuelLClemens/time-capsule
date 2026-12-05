@@ -24,12 +24,11 @@
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/ui.js": "a306635762fd",
   "js/screens/entry.js": "c375f0a8acc9",
-  "js/screens/gallery.js": "c66f37e03581",
   "js/screens/home.js": "c7be5bc35350",
   "js/screens/signin.js": "5840e690be43",
   "js/screens/timeline.js": "657843490cb4",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "e9d82ece7da5"
+ "version": "2c62e77bd5f5"
 }
