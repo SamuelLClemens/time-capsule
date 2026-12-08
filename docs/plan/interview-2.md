@@ -19,3 +19,9 @@ Part 1 (`interview.md`) holds rounds 1 to 7. New rounds are appended at the end 
   - Phone: "whatsapp calls or 1" ("1" is "Both, by country")
   - Native review of the languages: "[No preference]"; the recommended option applies (volunteers, paid review for Hebrew and Arabic)
 - Next session: "Naming, then planning (Recommended)"
+
+## Round of 2026-12-08 (privacy, relayed by the owner's session)
+- L1, where stories live and the model: "use facebook and linkedin in for the model in some aspects of better volunteer as they are social networks but for be4now and the rest of the sites they should not be the example what ever is the safest and securiest and best for the user that is where the stories should be but we should model after signal on best practivce for privacy but what ever is best for the users"
+- L2: "what ever is best for the users and privacy and we can rebuild or move what ever we need to make it secure and provate for users"
+- L3: "Writer decides" (the story stays private until the writer shares it; the person in it can ask to have it removed)
+- L4: "I read and OK them"

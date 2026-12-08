@@ -33,8 +33,8 @@ the answer was "needs counsel first" no entry exists. Issue #5 tracks sending th
 | Ownership | Stories belong to their tellers; we hold a limited licence to store and process them to run the service. The code stays ours, not open source. |
 
 ## Conflicts to resolve
-- `CLAUDE.md` says a story about another person stays private until that person approves. The recorded answer says
-  private always unless the author shares. The owner confirms which applies; until then the approval rule stays.
+- Resolved 2026-12-08 (owner answer L3, "Writer decides"): a story stays private until its writer shares it, and the
+  person in it can ask to have it removed. This replaces the approval-first rule; slice B4-WRITER updates the docs.
 - The "EU only" data position and "EU, UK and US" launch need counsel on AI processing outside the EU and on US
   children's privacy rules.
 
