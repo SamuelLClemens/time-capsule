@@ -55,7 +55,8 @@
       "not_allowed": "This email is not on the list for the early version yet.",
       "failed": "Sign-in did not finish. Please try again.",
       "unavailable": "Sign-in is not switched on yet."
-    }
+    },
+    "data": "Your data"
   },
   "timeline": {
     "title": "My stories",
@@ -69,7 +70,10 @@
     "more": "Show more stories",
     "deleted": "The story was deleted.",
     "undo": "Undo delete",
-    "undoFailed": "We could not bring the story back. Please try again."
+    "undoFailed": "We could not bring the story back. Please try again.",
+    "purge": "Delete for good",
+    "purged": "The story was removed for good.",
+    "purgeFailed": "We could not remove the story. Please try again."
   },
   "entry": {
     "newTitle": "Tell a story",
@@ -106,5 +110,37 @@
     "restored": "Brought back as a new version, from version",
     "restoreFailed": "We could not bring that version back. Please try again.",
     "saveFirst": "Your latest words could not be saved yet, so nothing was changed."
+  },
+  "account": {
+    "title": "Your data",
+    "signedOut": "Sign in to download or delete your data.",
+    "exportTitle": "Download everything",
+    "exportBody": "One file with your account, every story and every saved version, including stories you deleted but could still undo. Only your own data is in it.",
+    "exportButton": "Download my data",
+    "exporting": "Preparing your file...",
+    "exported": "Your file was downloaded.",
+    "exportFailed": "We could not make the file. Please try again.",
+    "offline": "We could not reach the server. Please try again.",
+    "deleteLink": "Delete my account",
+    "back": "Back to sign in"
+  },
+  "delete": {
+    "title": "Delete my account",
+    "intro": "This removes your account and everything you stored, from the live service, at once. It cannot be undone.",
+    "removes": "What is removed:",
+    "r1": "Your account and your sign-in on every device.",
+    "r2": "Your profiles, including children's profiles.",
+    "r3": "Every story, every saved version, and every photo or recording.",
+    "device": "The words saved on this device are removed too.",
+    "remains": "What may remain:",
+    "m1": "Copies that the database provider keeps for recovery are not edited. They expire on their own schedule, set by that provider. We do not promise a length of time here.",
+    "m2": "Your sign-in account with the sign-in provider is not removed by this. You can ask us to remove it.",
+    "first": "Download my data first",
+    "button": "Delete everything for good",
+    "keep": "Keep my account",
+    "working": "Deleting...",
+    "failed": "We could not delete everything. Nothing was lost; please try again.",
+    "done": "Your account and everything you stored were deleted.",
+    "home": "Back to start"
   }
 }

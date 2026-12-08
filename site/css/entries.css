@@ -70,3 +70,7 @@
 .version[open] summary { border-block-end: var(--frame) solid var(--hairline); }
 .version > :not(summary) { margin: var(--space-4); }
 .version__text { font-family: var(--font-story); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Your data and Delete my account */
+.data__text { margin: 0; max-inline-size: var(--measure-story); }
+.data__list { margin: 0; padding-inline-start: var(--space-6); max-inline-size: var(--measure-story); display: flex; flex-direction: column; gap: var(--space-2); }

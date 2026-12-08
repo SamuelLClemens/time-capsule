@@ -10,6 +10,8 @@ const ROUTES = {
   signin: () => import('./screens/signin.js'),
   entry: () => import('./screens/entry.js'),
   timeline: () => import('./screens/timeline.js'),
+  account: () => import('./screens/account.js'),
+  'account-delete': () => import('./screens/account-delete.js'),
 };
 
 // The component gallery is for development: it exists only on a local address.

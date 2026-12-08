@@ -238,6 +238,24 @@ export async function deleteEntry(env, user, id) {
 }
 
 /**
+ * Delete one story for good: the entry and every version are erased now (this is what "off the record" uses for
+ * a finished story; an interview answer and its recording follow with the interview slice). Works on a live or a
+ * soft-deleted entry. Nothing can be undone afterwards.
+ * @param {Env} env  The Functions environment.
+ * @param {User} user  The signed-in user.
+ * @param {string} id  The entry id.
+ * @returns {Promise<boolean>}  True when it existed, was theirs, and is now gone.
+ */
+export async function purgeEntry(env, user, id) {
+  if (!(await canAccess(env, user, 'entry', id, 'write'))) return false;
+  await db(env).batch([
+    db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
+    db(env).prepare('DELETE FROM entries WHERE id = ?').bind(id),
+  ]);
+  return true;
+}
+
+/**
  * Undo a delete.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.

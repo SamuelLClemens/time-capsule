@@ -9,23 +9,30 @@
 - writes without the right Origin are refused; logout ends the session;
 - every answer under /api/ carries the security headers (functions/api/_middleware.js) and no open CORS header;
 - the OpenID token checks (scripts/test_oidc.mjs: signature, issuer, audience, nonce, expiry, verified email, replay);
+- B4-P8 (account_tests): the export zip holds only the caller's data (CRC checked, no marker of another person),
+  "delete for good" of one story, and the account delete (confirm word, Origin, rows really gone, others untouched);
+  scripts/test_account_r2.mjs proves the storage prefixes with a fake bucket;
 - sign-out removes tc.drafts and tc.schema and nothing brings them back (scripts/test_signout.mjs).
 
 The test sign-in is the localhost-only bypass behind DEV_TEST_SIGNIN, passed as a throwaway binding; no secret
 is read or written. Needs Node (scripts/guards/types.py shows where it lives). Python 3.9. Exit 1 on failure.
 """
+import glob
 import http.client
+import io
 import json
 import os
 import re
 import secrets
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,6 +214,142 @@ def entry_tests(a, b, pa, pb, child):
           and b.call("GET", f"/api/entries/{kid}")[0] == 404 and b.call("GET", f"/api/entries?profile={child}")[0] == 404)
 
 
+def read_zip(raw):
+    """Open an export. Returns {name: bytes}; testzip() has checked every CRC. None when it is not a zip."""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw))
+    except (zipfile.BadZipFile, ValueError):
+        return None
+    if z.testzip() is not None:
+        return None
+    return {n: z.read(n) for n in z.namelist()}
+
+
+def export_of(client, body=None):
+    """(status, files, content type, content disposition) for POST /api/account/export."""
+    conn = http.client.HTTPConnection("127.0.0.1", client.port, timeout=30)
+    headers = {"Origin": f"http://127.0.0.1:{client.port}", "Cookie": "; ".join(f"{k}={v}" for k, v in client.cookies.items())}
+    data = None
+    if body is not None:
+        data, headers["Content-Type"] = json.dumps(body), "application/json"
+    conn.request("POST", "/api/account/export", body=data, headers=headers)
+    res = conn.getresponse()
+    raw = res.read()
+    kind, disp = res.getheader("Content-Type"), res.getheader("Content-Disposition")
+    conn.close()
+    return res.status, (read_zip(raw) if res.status == 200 else None), kind, disp
+
+
+def account_json(files):
+    return json.loads((files or {}).get("account.json", b"{}") or b"{}")
+
+
+def db_count(persist, sql, *args):
+    """Run one read-only query on the local scratch database (never a live one)."""
+    for path in glob.glob(os.path.join(persist, "**", "*.sqlite"), recursive=True):
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            return con.execute(sql, args).fetchone()[0]
+        except sqlite3.Error:
+            continue
+        finally:
+            con.close()
+    return None
+
+
+def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
+    """B4-P8: export, delete for good, and delete account. One person must never reach another's data."""
+    new_id = lambda: secrets.token_urlsafe(16)
+    time.sleep(3.5)  # a fresh window for the account limiter (3 s in this test)
+    mark_a, mark_b = "MARK-A-" + secrets.token_hex(6), "MARK-B-" + secrets.token_hex(6)
+    ea, eb, ek = new_id(), new_id(), new_id()
+    a.call("POST", "/api/entries", {"id": ea, "profile_id": pa, "occurred_at": "2001", "text": mark_a + " main"})
+    a.call("PATCH", f"/api/entries/{ea}", {"text": mark_a + " second version"})
+    a.call("POST", "/api/entries", {"id": ek, "profile_id": child, "occurred_at": "2002", "text": mark_a + " child"})
+    a.call("POST", "/api/entries", {"id": eb, "profile_id": pa, "occurred_at": "2003", "text": mark_a + " deleted but undoable"})
+    a.call("DELETE", f"/api/entries/{eb}")
+    b_entry = new_id()
+    b.call("POST", "/api/entries", {"id": b_entry, "profile_id": pb, "occurred_at": "2004", "text": mark_b + " private"})
+    b.call("PATCH", f"/api/profiles/{pb}", {"name": mark_b + "-name"})
+    b_mail = account_json(export_of(b)[1]).get("account", {}).get("email", "")
+
+    status, files, kind, disp = export_of(a)
+    check("A's export is a valid zip download", status == 200 and files is not None and kind == "application/zip" and "attachment" in (disp or ""), f"{status} {kind}")
+    files = files or {}
+    check("the zip holds README.txt, account.json and stories.txt", {"README.txt", "account.json", "stories.txt"} <= set(files), sorted(files))
+    data = account_json(files)
+    ids = {e["id"] for e in data.get("entries", [])}
+    check("A's export holds A's stories, the child's story and the soft-deleted one", {ea, ek, eb} <= ids, ids)
+    check("A's export holds every version of A's story", sorted(v["n"] for v in data.get("entry_versions", []) if v["entry_id"] == ea) == [1, 2])
+    check("the soft-deleted story is marked in the readable file", "[deleted, still stored]" in files.get("stories.txt", b"").decode())
+    blob = b"".join(files.values()).decode("utf-8", "replace")
+    check("A's export holds A's own marker and A's email", mark_a in blob and data.get("account", {}).get("email") == a_mail)
+    check("A's export holds nothing of B (text, name, id, email)", not any(x and x in blob for x in (mark_b, b_entry, pb, b_mail)))
+    check("no session or token data is in the export", "token_hash" not in blob and "state_hash" not in blob)
+    _, b_files, _, _ = export_of(b)
+    b_blob = b"".join((b_files or {}).values()).decode("utf-8", "replace")
+    check("B's export holds B's marker and nothing of A", mark_b in b_blob and not any(x in b_blob for x in (mark_a, ea, pa, a_mail)))
+    time.sleep(3.5)
+    forged = export_of(a, {"profile_id": pb, "user_id": "someone", "prefix": "p/"})
+    check("the export takes no id: a profile id sent in the body changes nothing",
+          forged[0] == 200 and mark_b not in b"".join((forged[1] or {}).values()).decode("utf-8", "replace") and mark_a in b"".join((forged[1] or {}).values()).decode("utf-8", "replace"))
+    anon = Client(port)
+    check("signed out, the export is 401", anon.call("POST", "/api/account/export")[0] == 401)
+    check("an export without the Origin header is 403", a.call("POST", "/api/account/export", origin=False)[0] == 403)
+
+    # Delete one story for good.
+    time.sleep(3.5)
+    status, body = b.call("POST", f"/api/entries/{ea}/purge", {})
+    check("B cannot delete A's story for good (the same 404 as for a missing one)", (status, body) == b.call("POST", "/api/entries/missing/purge", {}) and status == 404, status)
+    check("A's story is still there after B's attempt", a.call("GET", f"/api/entries/{ea}")[0] == 200)
+    check("a purge without the Origin header is 403", a.call("POST", f"/api/entries/{ea}/purge", {}, origin=False)[0] == 403)
+    check("A removes the soft-deleted story for good", a.call("POST", f"/api/entries/{eb}/purge", {})[0] == 200)
+    check("it cannot be undone", a.call("POST", f"/api/entries/{eb}/undelete", {})[0] == 404)
+    check("its rows are gone from the database, versions included",
+          db_count(persist, "SELECT COUNT(*) FROM entries WHERE id = ?", eb) == 0 and db_count(persist, "SELECT COUNT(*) FROM entry_versions WHERE entry_id = ?", eb) == 0)
+    check("A removes a live story for good, and it leaves the timeline", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 200
+          and ek not in [e["id"] for e in a.call("GET", f"/api/entries?profile={child}")[1]["entries"]])
+    check("purging twice is 404", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 404)
+    check("B's story is untouched by A's purges", b.call("GET", f"/api/entries/{b_entry}")[0] == 200)
+
+    # Delete a whole account (a third person, so A and B can be compared before and after).
+    time.sleep(3.5)
+    c = Client(port)
+    check("person C signs in", c.call("POST", "/api/auth/test-login", {"email": c_mail})[0] == 200)
+    _, me_c = c.call("GET", "/api/me")
+    pc = me_c["profiles"][0]["id"]
+    mark_c = "MARK-C-" + secrets.token_hex(6)
+    ec = new_id()
+    c.call("POST", "/api/entries", {"id": ec, "profile_id": pc, "occurred_at": "2005", "text": mark_c})
+    c.call("PATCH", f"/api/entries/{ec}", {"text": mark_c + " v2"})
+    _, kid = c.call("POST", "/api/profiles", {"name": mark_c + "-kid", "birth_year": 2019})
+    c.call("POST", "/api/entries", {"id": new_id(), "profile_id": kid["id"], "occurred_at": "2006", "text": mark_c + " kid"})
+    before = (account_json(export_of(a)[1])["entries"], account_json(export_of(b)[1])["entries"])
+    check("a delete without the confirm word is 400", c.call("POST", "/api/account/delete", {})[0] == 400)
+    check("a delete with the wrong word is 400", c.call("POST", "/api/account/delete", {"confirm": "yes"})[0] == 400)
+    check("a delete without the Origin header is 403", c.call("POST", "/api/account/delete", {"confirm": "delete"}, origin=False)[0] == 403)
+    check("signed out, the delete is 401", anon.call("POST", "/api/account/delete", {"confirm": "delete"})[0] == 401)
+    check("C is still signed in and intact after the refused calls", c.call("GET", f"/api/entries/{ec}")[0] == 200)
+    time.sleep(3.5)
+    status, _ = c.call("POST", "/api/account/delete", {"confirm": "delete"})
+    check("C deletes the account", status == 200, status)
+    check("C is signed out afterwards", c.call("GET", "/api/me")[0] == 401 and not c.cookies)
+    gone = [db_count(persist, "SELECT COUNT(*) FROM entries WHERE text LIKE ?", f"%{mark_c}%"),
+            db_count(persist, "SELECT COUNT(*) FROM entry_versions WHERE text LIKE ?", f"%{mark_c}%"),
+            db_count(persist, "SELECT COUNT(*) FROM profiles WHERE id IN (?, ?) OR name LIKE ?", pc, kid["id"], f"%{mark_c}%"),
+            db_count(persist, "SELECT COUNT(*) FROM collections WHERE profile_id IN (?, ?)", pc, kid["id"]),
+            db_count(persist, "SELECT COUNT(*) FROM users WHERE email = ?", c_mail)]
+    check("every row of C is gone from the database", gone == [0, 0, 0, 0, 0], gone)
+    check("the delete left rows of A and B in the database",
+          db_count(persist, "SELECT COUNT(*) FROM entries WHERE text LIKE ?", f"%{mark_a}%") > 0 and db_count(persist, "SELECT COUNT(*) FROM entries WHERE text LIKE ?", f"%{mark_b}%") > 0)
+    after = (account_json(export_of(a)[1])["entries"], account_json(export_of(b)[1])["entries"])
+    check("A's and B's exports are exactly the same after C's delete", before == after)
+    check("C's old story id is a plain 404 for everyone", a.call("GET", f"/api/entries/{ec}")[0] == 404 and b.call("GET", f"/api/entries/{ec}")[0] == 404)
+    check("C can sign in again and starts with an empty account",
+          c.call("POST", "/api/auth/test-login", {"email": c_mail})[0] == 200 and c.call("GET", "/api/entries")[1]["entries"] == [])
+    time.sleep(3.5)
+
+
 def rate_limit_tests(port):
     """B4-P5: the 11th sign-in call in one window is 429 with Retry-After; the counter resets after the window.
     The test window is 3 seconds (RATE_LIMIT_WINDOW_SECONDS, a throwaway binding); production uses 60."""
@@ -237,12 +380,13 @@ def main():
     port = free_port()
     a_mail, b_mail = f"a-{secrets.token_hex(4)}@test.invalid", f"b-{secrets.token_hex(4)}@test.invalid"
     outsider = f"c-{secrets.token_hex(4)}@test.invalid"
+    c_mail = f"d-{secrets.token_hex(4)}@test.invalid"
     subprocess.run([wrangler, "d1", "migrations", "apply", "be4now", "--local", "--persist-to", persist],
                    cwd=ROOT, env=env, check=True, capture_output=True)
     log = open(os.path.join(persist, "server.log"), "w")
     server = subprocess.Popen(
         [wrangler, "pages", "dev", "site", "--port", str(port), "--ip", "127.0.0.1", "--persist-to", persist,
-         "--binding", "DEV_TEST_SIGNIN=1", "--binding", "RATE_LIMIT_WINDOW_SECONDS=3", "--binding", f"AUTH_ALLOWLIST={a_mail},{b_mail}"],
+         "--binding", "DEV_TEST_SIGNIN=1", "--binding", "RATE_LIMIT_WINDOW_SECONDS=3", "--binding", f"AUTH_ALLOWLIST={a_mail},{b_mail},{c_mail}"],
         cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         for _ in range(120):
@@ -297,6 +441,9 @@ def main():
         check("B cannot read A's child profile", b.call("GET", f"/api/profiles/{child['id']}")[0] == 404)
 
         entry_tests(a, b, pa, pb, child["id"])
+        account_tests(port, persist, a, b, pa, pb, child["id"], a_mail, c_mail)
+        for path in ("/privacy", "/privacy.html", "/privacy/", "/tools/privacy-preview/", "/docs/plan/privacy-draft.md"):
+            check(f"the hidden privacy draft is not reachable: {path} is 404", anon.call("GET", path)[0] == 404, path)
 
         check("login without a configured provider redirects to the sign-in screen",
               anon.call("GET", "/api/auth/login")[0] == 302)
@@ -330,6 +477,9 @@ def main():
         check("the sign-in token checks (scripts/test_oidc.mjs) all pass", oidc.returncode == 0, oidc.stderr[-300:])
         out = subprocess.run(["node", "scripts/test_signout.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(out.stdout.rstrip())
+        r2 = subprocess.run(["node", "scripts/test_account_r2.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(r2.stdout.rstrip())
+        check("export and delete touch only the user's own storage prefixes (scripts/test_account_r2.mjs)", r2.returncode == 0, r2.stderr[-300:])
         check("sign-out leaves no key of the person in storage (scripts/test_signout.mjs)", out.returncode == 0, out.stderr[-300:])
     finally:
         server.terminate()
