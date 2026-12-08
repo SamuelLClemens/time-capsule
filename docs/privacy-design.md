@@ -3,8 +3,8 @@
 Design only: nothing here is built, and no live service, account, database or DNS was touched. The owner's test
 (2026-12-08): what is safest and best for the user, with Signal as the model for privacy practice. Facebook and
 LinkedIn are not a model for be4now. Every legal point is an owner decision, not reviewed by a lawyer; counsel is
-Omer Hanegbi or Omri Siri. Companion files: `privacy-signal.md` (what Signal does, where it does not fit, recovery
-leaders, outside helpers) and `privacy-sources.md` (every link). Facts with fewer than 3 independent sources say
+Omer Hanegbi or Omri Siri. Companion files: [privacy-signal.md](privacy-signal.md) (what Signal does, where it does not fit,
+recovery leaders, outside helpers) and [privacy-sources.md](privacy-sources.md) (every link). Facts with fewer than 3 independent sources say
 ESTIMATED.
 
 ## 1. What be4now holds today, and where

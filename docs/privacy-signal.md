@@ -1,7 +1,7 @@
 # Privacy design, part 2: Signal as the model, and the outside helpers
 
 Part of `privacy-design.md` (B4-PRIVACY, 2026-12-08). Source ids in brackets are listed with links in
-`privacy-sources.md`. AGREED means at least 3 independent sources agree; otherwise ESTIMATED with the reason.
+[privacy-sources.md](privacy-sources.md). AGREED means at least 3 independent sources agree; otherwise ESTIMATED with the reason.
 
 ## 2. What Signal does that applies here
 | Practice | What Signal does | Sources | Status |
