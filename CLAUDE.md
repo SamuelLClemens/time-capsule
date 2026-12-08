@@ -88,7 +88,7 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - A story about another person stays private to its author until that person approves (the parent for a child,
   the circle's keeper for someone who has died); an approval covers one version and can be withdrawn. A
   story told through an answer link stays hidden, from the sender too, until its storyteller approves.
-  Circles share only with members.
+  Circles share only with members. Now "Writer decides" (2026-12-08, `docs/plan/decisions.md`; B4-WRITER).
 - The personal "feels like home" look may change the stripes, emblem symbol and stars only: never layout,
   controls or contrast.
 

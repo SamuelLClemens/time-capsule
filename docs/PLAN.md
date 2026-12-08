@@ -51,6 +51,13 @@ Score 5.8 of 10 (an auditor's claims, not yet confirmed). Report outside the rep
   the dashboard rate-limit rule (AU3).
 - Dependabot PR 89 is left open; the owner decides.
 
+## Privacy slices (B4-PRIVACY, planned 2026-12-08, not started)
+Design: `privacy-design.md`. Order and size there; each waits for the owner's answer it names.
+- B4-REGION: EU D1, R2 and sign-in tenant while empty (question 3). B4-ENCRYPT: our own keys (option B).
+- B4-AI-CONSENT: a yes per use for AI and speech; no browser dictation (question 2).
+- B4-WRITER: "Writer decides" and removal requests (L3), after B4-P8.
+- B4-VAULT: sealed vault (option C), design spike first. B4-HELPERS: analytics off, log check.
+
 ## Slices
 Each slice is one Sonnet session (build order: see Build order above): `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
 `/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets). Each slice has a
