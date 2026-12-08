@@ -3,7 +3,7 @@
  * still waiting to upload (kept on this device) are listed first and marked. After a delete the screen shows an
  * Undo button that stays until it is used; there is no time limit and no confirm dialog.
  */
-import { getMe, listCollections, listEntries, undeleteEntry } from '../lib/api.js';
+import { getMe, listCollections, listEntries, purgeEntry, undeleteEntry } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { listDrafts, syncDrafts } from '../lib/store.js';
@@ -13,6 +13,8 @@ const PAGE = 100;
 
 /** @type {(() => void) | null} */
 let onSynced = null;
+/** A one-time message for the next drawing of the screen (after a story was removed for good). */
+let note = '';
 
 /**
  * The entry the Undo button should bring back, from "#timeline?undo=ID".
@@ -44,6 +46,8 @@ function row(item) {
  */
 export async function render(root) {
   const status = statusLine();
+  status.textContent = note;
+  note = '';
   const list = el('ul', { class: 'entry-list' });
   const heading = el('h2', { class: 'section-title' }, [t('timeline.collection')]);
   const undo = undoId();
@@ -62,7 +66,20 @@ export async function render(root) {
         status.textContent = t('timeline.undoFailed');
       }
     });
-    bar.push(el('div', { class: 'undo', role: 'status' }, [el('span', {}, [t('timeline.deleted')]), back]));
+    const purge = button(t('timeline.purge'), { tone: 'danger' });
+    purge.addEventListener('click', async () => {
+      purge.disabled = true;
+      const res = await purgeEntry(undo);
+      if (res.ok || res.status === 404) {
+        history.replaceState(null, '', '#timeline');
+        note = t('timeline.purged');
+        await render(root);
+      } else {
+        purge.disabled = false;
+        status.textContent = t('timeline.purgeFailed');
+      }
+    });
+    bar.push(el('div', { class: 'undo', role: 'status' }, [el('span', {}, [t('timeline.deleted')]), back, purge]));
   }
 
   const write = el('a', { class: 'btn btn--primary', href: '#entry' }, [t('timeline.write')]);

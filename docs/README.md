@@ -33,6 +33,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `SUBSESSIONS.md`: one sub-session per remaining slice: model, branch, files, dependencies, parallel rules, briefs.
 - `plan/legal-answers.md`: the owner's answers to the legal topics (2026-12-02), product positions only.
 - `plan/security.md`: the security and privacy baseline.
+- `plan/privacy-draft.md`: the hidden DRAFT privacy page (not in `site/`); the owner fills the brackets and signs.
 - `plan/guards.md`: what each guard in `scripts/guards/` checks.
 - `plan/after-launch.md`: work planned after the public launch.
 - `plan/legal.md`: the topics for the legal review, a launch gate. Topics only, no advice.

@@ -44,6 +44,8 @@ contacts before slice 21, as before; with this order that moment comes earlier, 
 Score 5.8 of 10 (an auditor's claims, not yet confirmed). Report outside the repo:
 `/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`; its "Plan to 10" lists 20 slices.
 - Running: P1 migration rule and CI check (merged, PR 90), P5 sign-in rate limit, P6 clear storage on sign-out.
+- P8 (export zip, delete account, delete a story for good, hidden privacy draft `plan/privacy-draft.md`): in the PR that
+  closes it. Off the record for interview answers waits for the interview tables (slice 9 and later).
 - Next after P5 merges: P4, separate preview and production bindings in `wrangler.toml`.
 - Waits for the owner: P2 a look at the live tables (desk item AU2), P3 a second storage account for backups,
   the dashboard rate-limit rule (AU3).

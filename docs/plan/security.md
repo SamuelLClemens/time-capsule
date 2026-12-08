@@ -32,3 +32,18 @@
   It protects only after the owner applies migration 0004 to production.
 - `test-login` (localhost only) is not counted. `RATE_LIMIT_WINDOW_SECONDS` exists for the test (3 s) and is unset in Cloudflare.
 - Not a replacement for the dashboard rule (desk item AU3): that one stops floods before the Function runs.
+
+## Export and delete (B4-P8)
+- `POST /api/account/export` returns one zip (README, `account.json`, `stories.txt`, media) of the caller's data. It
+  takes no id: the profiles come from `accessibleProfiles`, each passes `canAccess`, and every query is also scoped
+  by `profiles.user_id` (one joined query per table, because D1 limits queries per call). Sessions and counters are
+  not included. Media over 40 MiB in total is listed, not copied.
+- `POST /api/account/delete` (body must be `{"confirm":"delete"}`) removes the R2 objects under `p/<profileId>/` of
+  the caller's own profiles, then one D1 batch: versions, entries, collections, profiles, sessions, user. Explicit
+  deletes, not cascade. A failure in R2 leaves the rows, so the call can be repeated. Both limited like the sign-in.
+- `POST /api/entries/:id/purge` erases one story and its versions at once ("delete for good"). Off the record for an
+  interview answer and its recording (plan: `interviewing.md`) needs the interview tables; it will reuse this and
+  the R2 prefix delete.
+- Not erased by these: the sign-in provider's own account, and any recovery copy the database provider keeps. The
+  app tells the person so and promises no period; the privacy draft (`privacy-draft.md`) has the open question.
+- Tests: `scripts/test_api.py` (`account_tests`) and `scripts/test_account_r2.mjs`.

@@ -81,7 +81,7 @@ export async function render(root) {
         status.textContent = t('signin.unreachable');
       }
     });
-    stage.push(el('p', { class: 'signin__who' }, [t('signin.as'), ' ', el('bdi', {}, [user.email])]), out);
+    stage.push(el('p', { class: 'signin__who' }, [t('signin.as'), ' ', el('bdi', {}, [user.email])]), out, el('a', { class: 'btn', href: '#account' }, [t('signin.data')]));
   } else if (user === null) {
     stage.push(
       el('p', { class: 'signin__why' }, [t('signin.why')]),

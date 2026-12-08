@@ -172,3 +172,33 @@ export function restoreVersion(id, n) {
 export function listCollections(profile) {
   return call('GET', `/api/collections${profile ? `?profile=${encodeURIComponent(profile)}` : ''}`);
 }
+
+/**
+ * Delete one story for good, with all its versions. This cannot be undone.
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function purgeEntry(id) {
+  return call('POST', `${entryPath(id)}/purge`, {});
+}
+
+/**
+ * Ask for everything stored for the signed-in person, as one zip file.
+ * @returns {Promise<{ ok: true, blob: Blob } | { ok: false, status: number }>}  The file, or the status (0: offline).
+ */
+export async function exportAccount() {
+  try {
+    const res = await fetch('/api/account/export', { method: 'POST', credentials: 'same-origin' });
+    return res.ok ? { ok: true, blob: await res.blob() } : { ok: false, status: res.status };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+/**
+ * Delete the account and all its data for good. This cannot be undone.
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function deleteAccount() {
+  return call('POST', '/api/account/delete', { confirm: 'delete' });
+}
