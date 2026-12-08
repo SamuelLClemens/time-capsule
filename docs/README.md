@@ -31,6 +31,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/design.md`: the retro space-age poster design and its tokens, with measured contrast.
 - `DESIGN.md`: style gate results: the three intensities, measured display faces, and the owner's pick (O4).
 - `SUBSESSIONS.md`: one sub-session per remaining slice: model, branch, files, dependencies, parallel rules, briefs.
+- `sessions.md`: session idle and absolute limits, rotation, and the 404 rule for ids (B4-P15).
 - `privacy-design.md`: B4-PRIVACY design: what we hold, storage options, "Writer decides", owner questions.
 - `privacy-signal.md`: what Signal does that applies, where it does not fit, recovery, outside helpers.
 - `privacy-sources.md`: every source link for the privacy design, with ids.

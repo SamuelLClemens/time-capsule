@@ -166,12 +166,14 @@ export async function getEntry(env, user, id) {
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {{ id: string, profileId: string, collectionId: string | null, occurredAt: string, text: string, language: string }} input  Validated fields.
- * @returns {Promise<EntryResult>}  The entry (created true when new), not_found, or conflict when the id is someone else's.
+ * @returns {Promise<EntryResult>}  The entry (created true when new), not_found (also when the id is someone else's), or conflict when the id is the caller's own but names another of their profiles.
  */
 export async function createEntry(env, user, input) {
   if (await loadEntry(env, input.id)) {
-    const mine = await canAccess(env, user, 'entry', input.id, 'read');
-    const again = mine ? await loadEntry(env, input.id) : null;
+    // An id that is someone else's answers exactly like a missing profile or entry (404), so nobody can learn that
+    // the id exists. Only the owner can see "conflict": the id is theirs but names another profile of theirs.
+    if (!(await canAccess(env, user, 'entry', input.id, 'read'))) return { ok: false, error: 'not_found' };
+    const again = await loadEntry(env, input.id);
     return again && again.profile_id === input.profileId ? { ok: true, entry: again, created: false } : { ok: false, error: 'conflict' };
   }
   if (!(await canAccess(env, user, 'profile', input.profileId, 'write'))) return { ok: false, error: 'not_found' };

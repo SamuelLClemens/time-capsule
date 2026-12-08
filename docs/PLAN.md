@@ -46,6 +46,7 @@ Score 5.8 of 10 (an auditor's claims, not yet confirmed). Report outside the rep
 - Running: P1 migration rule and CI check (merged, PR 90), P5 sign-in rate limit, P6 clear storage on sign-out.
 - P8 (export zip, delete account, delete a story for good, hidden privacy draft `plan/privacy-draft.md`): in the PR that
   closes it. Off the record for interview answers waits for the interview tables (slice 9 and later).
+- P15 (foreign ids answer 404, sessions rotate, 7-day idle and 30-day absolute limits): PR 102, see `sessions.md`.
 - Next after P5 merges: P4, separate preview and production bindings in `wrangler.toml`.
 - Waits for the owner: P2 a look at the live tables (desk item AU2), P3 a second storage account for backups,
   the dashboard rate-limit rule (AU3).

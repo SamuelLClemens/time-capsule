@@ -10,7 +10,12 @@ import { randomToken, sha256Hex } from './crypto.js';
  * @property {string} locale
  */
 
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
+/** A session ends after this long without a request (idle limit): 7 days. */
+export const IDLE_SECONDS = 60 * 60 * 24 * 7;
+/** A session ends this long after sign-in whatever the activity (absolute limit): 30 days. Rotation does not extend it. */
+export const ABSOLUTE_SECONDS = 60 * 60 * 24 * 30;
+/** The idle clock is moved forward at most this often, so a busy page does not write on every request. */
+const REFRESH_AFTER_SECONDS = 60 * 60;
 
 /**
  * @param {Request} request  The incoming request.
@@ -57,23 +62,48 @@ export function setCookie(request, base, value, maxAge) {
 }
 
 /**
- * Start a session for a user, and delete the sessions that have expired.
+ * Start a session for a user. Any session the request already carries is ended first, so a cookie that existed
+ * before sign-in never survives it (rotation); expired rows are removed here too. The token is always new and
+ * server-made, so a token planted in the browser beforehand cannot become the signed-in session.
  * @param {Env} env  The Functions environment.
  * @param {Request} request  The incoming request.
  * @param {string} userId  The signed-in user.
+ * @param {number} [startedAt]  Keep this sign-in time (only `rotateSession` passes it, so rotation cannot extend the absolute limit).
  * @returns {Promise<string>}  The Set-Cookie header value.
  */
-export async function createSession(env, request, userId) {
+export async function createSession(env, request, userId, startedAt) {
   const token = randomToken();
   const now = Math.floor(Date.now() / 1000);
+  const created = startedAt ?? now;
   const db = /** @type {D1Database} */ (env.DB);
-  // An expired session can no longer sign anyone in (getUser checks expires_at); remove those rows here.
-  await db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now).run();
-  await db
-    .prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha256Hex(token), userId, now, now + SESSION_SECONDS)
-    .run();
-  return setCookie(request, 'session', token, SESSION_SECONDS);
+  const old = readCookie(request, 'session');
+  /** @type {D1PreparedStatement[]} */
+  const steps = [db.prepare('DELETE FROM sessions WHERE expires_at <= ? OR created_at <= ?').bind(now, now - ABSOLUTE_SECONDS)];
+  if (old) steps.push(db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256Hex(old)));
+  steps.push(
+    db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+      .bind(await sha256Hex(token), userId, created, Math.min(now + IDLE_SECONDS, created + ABSOLUTE_SECONDS)),
+  );
+  await db.batch(steps);
+  // The browser may keep the cookie up to the absolute limit; the server alone decides when the session is over.
+  return setCookie(request, 'session', token, ABSOLUTE_SECONDS);
+}
+
+/**
+ * Replace the caller's session with a new token after a change of privilege (a role, a permission or a helper
+ * is granted or withdrawn). The old token stops working at once; the sign-in time is kept, so the 30-day limit
+ * still counts from the real sign-in. Call it in the same request as the change, and send the cookie back.
+ * @param {Env} env  The Functions environment.
+ * @param {Request} request  The incoming request (must carry the session being replaced).
+ * @param {User} user  The signed-in user.
+ * @returns {Promise<string | null>}  The new Set-Cookie value, or null when the request has no live session.
+ */
+export async function rotateSession(env, request, user) {
+  const token = readCookie(request, 'session');
+  if (!token || !env.DB) return null;
+  const row = await env.DB.prepare('SELECT created_at FROM sessions WHERE token_hash = ? AND user_id = ?').bind(await sha256Hex(token), user.id).first();
+  if (!row) return null;
+  return createSession(env, request, user.id, Number(row.created_at));
 }
 
 /**
@@ -98,11 +128,19 @@ export async function endSession(env, request) {
 export async function getUser(env, request) {
   const token = readCookie(request, 'session');
   if (!token || !env.DB) return null;
+  const hash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  // Valid only inside both limits: not idle for IDLE_SECONDS (expires_at) and not older than ABSOLUTE_SECONDS.
   const row = await env.DB
-    .prepare('SELECT u.id AS id, u.email AS email, u.locale AS locale FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?')
-    .bind(await sha256Hex(token), Math.floor(Date.now() / 1000))
+    .prepare('SELECT u.id AS id, u.email AS email, u.locale AS locale, s.created_at AS created_at, s.expires_at AS expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND s.created_at > ?')
+    .bind(hash, now, now - ABSOLUTE_SECONDS)
     .first();
-  return row ? /** @type {User} */ (/** @type {unknown} */ (row)) : null;
+  if (!row) return null;
+  if (Number(row.expires_at) - now < IDLE_SECONDS - REFRESH_AFTER_SECONDS) {
+    // Activity moves the idle limit forward, never past the absolute one.
+    await env.DB.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').bind(Math.min(now + IDLE_SECONDS, Number(row.created_at) + ABSOLUTE_SECONDS), hash).run();
+  }
+  return { id: String(row.id), email: String(row.email), locale: String(row.locale) };
 }
 
 /**
