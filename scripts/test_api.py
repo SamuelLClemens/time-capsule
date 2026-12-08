@@ -12,6 +12,8 @@
 - B4-P8 (account_tests): the export zip holds only the caller's data (CRC checked, no marker of another person),
   "delete for good" of one story, and the account delete (confirm word, Origin, rows really gone, others untouched);
   scripts/test_account_r2.mjs proves the storage prefixes with a fake bucket;
+- B4-P15: foreign, missing and own ids on every endpoint that takes an id; sign-in rotates the session;
+  scripts/test_session.mjs proves the 7-day idle and 30-day absolute limits and rotation;
 - sign-out removes tc.drafts and tc.schema and nothing brings them back (scripts/test_signout.mjs).
 
 The test sign-in is the localhost-only bypass behind DEV_TEST_SIGNIN, passed as a throwaway binding; no secret
@@ -115,6 +117,7 @@ def endpoints():
 
 
 def entry_tests(a, b, pa, pb, child):
+    child_id = child
     """Slice 7: collections, entries and versions. B (a second user) must reach none of A's rows."""
     new_id = lambda: secrets.token_urlsafe(16)
     status, cols = a.call("GET", f"/api/collections?profile={pa}")
@@ -134,7 +137,27 @@ def entry_tests(a, b, pa, pb, child):
     status, again = a.call("POST", "/api/entries", {"id": e1, "profile_id": pa, "occurred_at": "2026-12-01", "text": "First words"})
     check("sending the same id again is a harmless retry (200, same entry)", status == 200 and again["id"] == e1, status)
     check("the retry added no version", len(a.call("GET", f"/api/entries/{e1}/versions")[1]["versions"]) == 1)
-    check("B cannot take A's entry id (409)", b.call("POST", "/api/entries", {"id": e1, "profile_id": pb, "occurred_at": "2026-12-01", "text": "mine now"})[0] == 409)
+    take = b.call("POST", "/api/entries", {"id": e1, "profile_id": pb, "occurred_at": "2026-12-01", "text": "mine now"})
+    check("B cannot take A's entry id: the answer is 404 (F12)", take[0] == 404, take[0])
+    miss = b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pa, "occurred_at": "2026-12-01", "text": "x"})
+    check("that 404 equals the 404 for writing into a profile that is not B's", take == miss, (take, miss))
+    check("B's attempt changed nothing of A's entry", a.call("GET", f"/api/entries/{e1}")[1]["text"] == "First words")
+    # Foreign, missing and own ids on every endpoint that takes an id (F12, P15). Foreign must equal missing.
+    ghost = new_id()
+    for method, path, body in (("GET", "/api/entries/{}", None), ("PATCH", "/api/entries/{}", {"text": "z"}), ("DELETE", "/api/entries/{}", None),
+                               ("GET", "/api/profiles/{}", None), ("PATCH", "/api/profiles/{}", {"name": "z"})):
+        foreign_id = e1 if "entries" in path else pa
+        foreign = b.call(method, path.format(foreign_id), body)
+        missing = b.call(method, path.format(ghost), body)
+        check(f"{method} {path}: B's foreign id answers exactly like a missing id (404)", foreign == missing and foreign[0] == 404, (foreign, missing))
+    own_id = a.call("GET", f"/api/entries/{e1}")
+    check("GET /api/entries/{id}: A's own id answers 200", own_id[0] == 200 and own_id[1]["id"] == e1, own_id[0])
+    check("PATCH /api/profiles/{id}: A's own id answers 200", a.call("PATCH", f"/api/profiles/{pa}", {"name": "Ann"})[0] == 200)
+    check("GET /api/entries/{id}: after B's attempts A's entry is still there", a.call("GET", f"/api/entries/{e1}")[0] == 200)
+    check("a write using a collection id of another person answers 404",
+          b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pb, "collection_id": default, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
+    own_other = a.call("POST", "/api/entries", {"id": e1, "profile_id": child_id, "occurred_at": "2026-12-01", "text": "x"})
+    check("an own id used for another own profile is the one 409 left (owner only)", own_other[0] == 409, own_other[0])
     check("B cannot create an entry in A's profile", b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pa, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
     check("B cannot create an entry in A's collection",
           b.call("POST", "/api/entries", {"id": new_id(), "profile_id": pb, "collection_id": default, "occurred_at": "2026-12-01", "text": "x"})[0] == 404)
@@ -350,6 +373,27 @@ def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
     time.sleep(3.5)
 
 
+def session_tests(port, mail):
+    """B4-P15: sign-in ends the session the browser already had; the old token is dead and a planted one is replaced."""
+    c = Client(port)
+    check("a session signs in", c.call("POST", "/api/auth/test-login", {"email": mail})[0] == 200)
+    first = dict(c.cookies)
+    check("the first session works", c.call("GET", "/api/me")[0] == 200)
+    check("signing in again works", c.call("POST", "/api/auth/test-login", {"email": mail})[0] == 200)
+    second = dict(c.cookies)
+    check("sign-in issued a new token", first and second and first != second)
+    old = Client(port)
+    old.cookies = first
+    check("the old session is dead after the new sign-in (rotation)", old.call("GET", "/api/me")[0] == 401)
+    check("the new session works", c.call("GET", "/api/me")[0] == 200)
+    planted = Client(port)
+    planted.cookies = {"session": "planted-by-an-attacker"}
+    planted.call("POST", "/api/auth/test-login", {"email": mail})
+    check("a token planted before sign-in is not the signed-in session", planted.cookies.get("session") != "planted-by-an-attacker" and planted.call("GET", "/api/me")[0] == 200)
+    status, headers = c.headers("POST", "/api/auth/test-login", {"email": mail})
+    check("sign-in sets a session cookie with HttpOnly, SameSite and Max-Age 2592000", status == 200 and "httponly" in headers.get("set-cookie", "").lower() and "Max-Age=2592000" in headers.get("set-cookie", ""), headers.get("set-cookie"))
+
+
 def rate_limit_tests(port):
     """B4-P5: the 11th sign-in call in one window is 429 with Retry-After; the counter resets after the window.
     The test window is 3 seconds (RATE_LIMIT_WINDOW_SECONDS, a throwaway binding); production uses 60."""
@@ -467,6 +511,7 @@ def main():
 
         rate_limit_tests(port)
 
+        session_tests(port, a_mail)
         check("A signs out", a.call("POST", "/api/auth/logout")[0] == 200)
         check("A is signed out afterwards", a.call("GET", "/api/me")[0] == 401)
         stale = Client(port)
@@ -475,6 +520,12 @@ def main():
         oidc = subprocess.run(["node", "scripts/test_oidc.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(oidc.stdout.rstrip())
         check("the sign-in token checks (scripts/test_oidc.mjs) all pass", oidc.returncode == 0, oidc.stderr[-300:])
+        sess = subprocess.run(["node", "--no-warnings", "scripts/test_session.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(sess.stdout.rstrip())
+        check("session lifetime and rotation (scripts/test_session.mjs) all pass", sess.returncode == 0, sess.stderr[-300:])
+        ids = subprocess.run(["node", "--no-warnings", "scripts/test_ids.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(ids.stdout.rstrip())
+        check("foreign, missing and own ids on every id endpoint (scripts/test_ids.mjs) all pass", ids.returncode == 0, ids.stderr[-300:])
         out = subprocess.run(["node", "scripts/test_signout.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(out.stdout.rstrip())
         r2 = subprocess.run(["node", "scripts/test_account_r2.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)

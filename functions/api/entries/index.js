@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
 
 /**
  * @param {{ request: Request, env: import('../../_lib/db.js').Env }} context  The Pages Functions context.
- * @returns {Promise<Response>}  The entry (201 new, 200 when the same id was already saved), 400, 401, 403, 404, or 409 for someone else's id.
+ * @returns {Promise<Response>}  The entry (201 new, 200 when the same id was already saved), 400, 401, 403, 404 (also for an id that is someone else's, exactly like a missing one), or 409 only when the id is the caller's own but names another of their profiles.
  */
 export async function onRequestPost({ request, env }) {
   const user = await requireUser(env, request);
