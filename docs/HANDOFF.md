@@ -1,3 +1,21 @@
+# Handoff: 2026-12-08 (B4-P15)
+
+## Shipped
+- B4-P15 | `claude/b4-p15-sessions-017daa` | PR 102: foreign ids answer 404 (POST /api/entries was 409), sign-in rotates the
+  session, `rotateSession` for privilege changes, idle 7 days and absolute 30 days in code. `docs/sessions.md`.
+
+## Verified
+- `python3 scripts/check.py` 10 of 10; `scripts/test_session.mjs` (26 checks) and `scripts/test_ids.mjs` (18 checks) pass locally.
+- NOT verified locally: `scripts/test_api.py` and the sign-in screen at 375 px and desktop: wrangler hangs silently on
+  this machine today (even `d1 migrations apply --local`). CI runs `test_api.py`.
+
+## Open
+- No endpoint changes privilege yet: B4-WRITER, B4-VAULT and B4-HELPERS must call `rotateSession`.
+- Residual: POST with a free client id succeeds, a taken one gives 404 (probe of a random id; see `docs/sessions.md`).
+- No owner step. No migration.
+
+---
+
 # Handoff: 2026-12-08
 
 ## Shipped
