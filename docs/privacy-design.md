@@ -30,6 +30,11 @@ are almost certainly no real users yet (UNKNOWN: the live tables were not read, 
 | Visitor analytics | Cloudflare Web Analytics may be injected at the edge; the owner decided to switch it off (`OWNER-STEPS.md` Part 1) | UNKNOWN: whether it is off was not verified | Cloudflare |
 | Backups | Planned: D1 Time Travel, and a second copy encrypted with `age` before upload (`docs/backup-plan.md`) | Second copy region UNKNOWN (legal point L1) | Only the holder of the private key |
 
+Delete limit (owner, 2026-12-08, "Keep 30 days"): a deleted story leaves the live site at once and every other
+copy within 30 days, as a fixed limit for safety copies and for every outside helper that keeps copies. A helper
+that cannot promise it is replaced or not used. D1 Time Travel and Anthropic inputs both sit at 30 days, with no
+margin (`backup-plan.md` 4b, `privacy-signal.md`).
+
 Cloudflare encrypts D1 and R2 at rest with keys Cloudflare holds. That protects a stolen disk, not a request made
 to Cloudflare or to the owner. Our pages load no third-party script, font or tracker (`site/_headers` CSP `'self'`).
 
