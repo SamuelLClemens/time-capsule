@@ -88,7 +88,7 @@ the app at once. Our safety copies keep it for up to 28 more days, and a databas
 company for up to 30 more days, and then it is gone for good."
 
 ## 5. Monthly price
-Size model (ESTIMATED): files M, database D = 1% of M (text only), stored copy = M + 30 x D. Today M is about 0, so
+Size model (ESTIMATED): files M, database D = 1% of M (text only), stored copy = M + 28 x D. Today M is about 0, so
 today costs $0 on every option; the larger columns stand for 10 GB and 100 GB of stored files.
 | Option | Today | 10 GB files (13 GB stored) | 100 GB files (130 GB stored) |
 |---|---|---|---|
@@ -125,7 +125,7 @@ today costs $0 on every option; the larger columns stand for 10 GB and 100 GB of
 |---|---|---|---|
 | 1 | backblaze.com, Sign Up | Email, plan | Owner's email; free pay-as-you-go; 2FA on, codes in password manager |
 | 2 | B2 Buckets, Create | Name, Files, Encryption, Object Lock | `be4now-backup`, Private, Server-side on, Object Lock on |
-| 3 | B2 Lifecycle | Rule | Keep only the last version, hide then delete after 30 days |
+| 3 | B2 Lifecycle | Rule | Hide after 28 days, delete 1 day later; Object Lock retention 28 days |
 | 4 | B2 App Keys, Add | Name, Bucket, Access | `backup-write`, `be4now-backup`, write only (no delete); then `restore-read`, read only |
 | 5 | Terminal, `age-keygen` | Key pair | Public key to the session; private key to the password manager only, never chat |
 | 6 | Cloudflare, API token | Scope | Read of D1 `be4now`; read-only R2 token for `be4now-media`; plus the chat words "yes, run the daily export of be4now" |
