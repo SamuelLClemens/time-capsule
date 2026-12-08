@@ -4,6 +4,7 @@
  * other endpoint requires. The email allowlist is enforced here, after the provider has verified the email.
  */
 import { beginSignIn, completeSignIn, isAllowed, providerConfigured, upsertUser } from '../../_lib/auth.js';
+import { rateLimit } from '../../_lib/ratelimit.js';
 import { checkOrigin, createSession, endSession, json, readCookie, setCookie } from '../../_lib/session.js';
 
 /** @typedef {import('../../_lib/db.js').Env} Env */
@@ -107,6 +108,10 @@ async function logout(request, env) {
 export async function onRequest({ request, env, params }) {
   const route = [params.path].flat().join('/');
   const method = request.method;
+  if (['login', 'callback', 'logout'].includes(route)) {
+    const limited = await rateLimit(env, request, 'auth');
+    if (limited) return limited;
+  }
   if (route === 'login' && method === 'GET') return login(request, env);
   if (route === 'callback' && method === 'GET') return callback(request, env);
   if (route === 'logout' && method === 'POST') return logout(request, env);

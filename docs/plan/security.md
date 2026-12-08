@@ -21,3 +21,14 @@
 - Off the record and delete remove the D1 row and the R2 object at once. How long backups keep them is part
   of the deletion duties on the legal list.
 - The AI's questions to confirm compare a story only with stories that `canAccess` lets the person read.
+
+## Sign-in rate limit (B4-P5)
+- `functions/_lib/ratelimit.js` counts calls to `/api/auth/login`, `callback` and `logout` per client in the D1 table
+  `rate_limits` (migration 0004; no new binding). Limit: 10 calls per 60 seconds; the 11th answers 429 with `Retry-After`.
+- Privacy: the key is the SHA-256 of the route group and the `CF-Connecting-IP` value. The address is never stored or
+  logged; rows older than two windows are deleted when a new window opens. The hash is unsalted (the secret may be read
+  only in `_lib/auth.js`), so treat a row as short-lived, not anonymous.
+- Fails open: with no database or no table the limiter lets the call through, so a missing migration locks nobody out.
+  It protects only after the owner applies migration 0004 to production.
+- `test-login` (localhost only) is not counted. `RATE_LIMIT_WINDOW_SECONDS` exists for the test (3 s) and is unset in Cloudflare.
+- Not a replacement for the dashboard rule (desk item AU3): that one stops floods before the Function runs.

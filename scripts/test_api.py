@@ -206,6 +206,27 @@ def entry_tests(a, b, pa, pb, child):
           and b.call("GET", f"/api/entries/{kid}")[0] == 404 and b.call("GET", f"/api/entries?profile={child}")[0] == 404)
 
 
+def rate_limit_tests(port):
+    """B4-P5: the 11th sign-in call in one window is 429 with Retry-After; the counter resets after the window.
+    The test window is 3 seconds (RATE_LIMIT_WINDOW_SECONDS, a throwaway binding); production uses 60."""
+    def hit(ip):
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        conn.request("GET", "/api/auth/login", headers={"CF-Connecting-IP": ip})
+        res = conn.getresponse()
+        res.read()
+        conn.close()
+        return res.status, res.getheader("Retry-After")
+
+    ip, other = "203.0.113.7", "203.0.113.8"
+    first = [hit(ip)[0] for _ in range(10)]
+    check("sign-in calls 1 to 10 in one window are not limited", 429 not in first, first)
+    status, retry = hit(ip)
+    check("the 11th sign-in call is 429 with a Retry-After header", status == 429 and retry and retry.isdigit() and int(retry) >= 1, f"{status} {retry}")
+    check("another client is not limited", hit(other)[0] != 429)
+    time.sleep(4)
+    check("the counter resets after the window", hit(ip)[0] != 429)
+
+
 def main():
     env = dict(os.environ)
     if not shutil.which("node") and NODE_BIN.exists():
@@ -220,7 +241,7 @@ def main():
     log = open(os.path.join(persist, "server.log"), "w")
     server = subprocess.Popen(
         [wrangler, "pages", "dev", "site", "--port", str(port), "--ip", "127.0.0.1", "--persist-to", persist,
-         "--binding", f"DEV_TEST_SIGNIN=1", "--binding", f"AUTH_ALLOWLIST={a_mail},{b_mail}"],
+         "--binding", "DEV_TEST_SIGNIN=1", "--binding", "RATE_LIMIT_WINDOW_SECONDS=3", "--binding", f"AUTH_ALLOWLIST={a_mail},{b_mail}"],
         cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         for _ in range(120):
@@ -295,6 +316,8 @@ def main():
         check("the page keeps its own policy and sends no open CORS header",
               "script-src 'self'" in got.get("content-security-policy", "") and "access-control-allow-origin" not in got,
               sorted(got))
+
+        rate_limit_tests(port)
 
         check("A signs out", a.call("POST", "/api/auth/logout")[0] == 200)
         check("A is signed out afterwards", a.call("GET", "/api/me")[0] == 401)
