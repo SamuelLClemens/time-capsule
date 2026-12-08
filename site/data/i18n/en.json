@@ -47,6 +47,9 @@
     "out": "Sign out",
     "as": "Signed in as",
     "back": "Back to start",
+    "unsent": "Some of your words are only on this device and have not reached your account yet. Signing out removes them from this device for good.",
+    "stay": "Stay signed in",
+    "discard": "Sign out and remove these words",
     "unreachable": "We could not reach the sign-in service. Please try again soon.",
     "error": {
       "not_allowed": "This email is not on the list for the early version yet.",

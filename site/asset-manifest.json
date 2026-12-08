@@ -4,8 +4,8 @@
   "css/components.css": "2f415490033f",
   "css/entries.css": "f943256acdb7",
   "css/tokens.css": "b8e530c80e74",
-  "data/i18n/en.json": "87c407804a55",
-  "data/i18n/he.json": "9375c01d4666",
+  "data/i18n/en.json": "f667dbbff474",
+  "data/i18n/he.json": "a23f325e4b31",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "icons/apple-touch-icon.png": "90b0a710e987",
@@ -20,15 +20,15 @@
   "js/lib/dates.js": "fa9e5f133857",
   "js/lib/i18n.js": "748afb803450",
   "js/lib/offline.js": "67cafb933960",
-  "js/lib/store.js": "04cad060ba8f",
+  "js/lib/store.js": "d9767ab8af57",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/ui.js": "a306635762fd",
   "js/screens/entry.js": "c375f0a8acc9",
   "js/screens/home.js": "c7be5bc35350",
-  "js/screens/signin.js": "5840e690be43",
+  "js/screens/signin.js": "150c535988a1",
   "js/screens/timeline.js": "657843490cb4",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "2c62e77bd5f5"
+ "version": "a9b7f8c291f2"
 }

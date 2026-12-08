@@ -5,6 +5,7 @@
  */
 import { t } from '../lib/i18n.js';
 import { el } from '../lib/ui.js';
+import { clearPersonalData, syncDrafts, unsentDrafts } from '../lib/store.js';
 
 const ERRORS = ['not_allowed', 'failed', 'unavailable'];
 
@@ -39,12 +40,42 @@ export async function render(root) {
   const stage = [];
   if (user) {
     const out = el('button', { class: 'btn btn--primary', type: 'button' }, [t('signin.out')]);
+    /**
+     * End the session, then remove this person's words and markers from the device. Nothing is removed unless the
+     * server confirmed the sign-out.
+     * @returns {Promise<void>}
+     */
+    const finish = async () => {
+      const res = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!res.ok) throw new Error('logout');
+      await clearPersonalData();
+      history.replaceState(null, '', '#signin');
+      await render(root);
+    };
     out.addEventListener('click', async () => {
       out.setAttribute('disabled', '');
       try {
-        await fetch('/api/auth/logout', { method: 'POST' });
-        history.replaceState(null, '', '#signin');
-        await render(root);
+        await syncDrafts(); // send what can be sent while still signed in
+        if (unsentDrafts().length === 0) {
+          await finish();
+          return;
+        }
+        // Words that never reached the account: say so first; nothing is deleted until the person answers.
+        const stay = el('button', { class: 'btn btn--primary', type: 'button' }, [t('signin.stay')]);
+        const discard = el('button', { class: 'btn', type: 'button' }, [t('signin.discard')]);
+        stay.addEventListener('click', () => { void render(root); });
+        discard.addEventListener('click', async () => {
+          discard.setAttribute('disabled', '');
+          try {
+            await finish();
+          } catch {
+            discard.removeAttribute('disabled');
+            status.textContent = t('signin.unreachable');
+          }
+        });
+        status.textContent = t('signin.unsent');
+        out.replaceWith(stay, discard);
+        stay.focus();
       } catch {
         out.removeAttribute('disabled');
         status.textContent = t('signin.unreachable');
