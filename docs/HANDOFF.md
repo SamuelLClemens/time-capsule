@@ -1,6 +1,10 @@
 # Handoff: 2026-12-08
 
 ## Shipped
+- B4-CONSENT-TEXTS (PR 100, merge db78784) and B4-TERMS (this PR): hidden drafts `plan/consent-drafts.md`,
+  `plan/privacy-draft.md`, `plan/terms-draft.md`, shown by `tools/privacy-preview/?doc=privacy|terms|consent`. Owner file:
+  `reports/week-2026-12-08/legal-interview/b4-texts-plain.md`; desk entry written. Public server answers 404 on every draft.
+  Gap found: a soft-deleted story is never erased by itself, so the 30-day promise needs a purge job (not written as a promise).
 - B4-PRIVACY (design only) | `feat/b4-privacy-design` | PR 98: `docs/privacy-design.md`, `docs/privacy-signal.md`,
   `docs/privacy-sources.md`; owner answers L1 to L4 in `docs/plan/decisions.md` and `docs/plan/interview-2.md`;
   privacy build slices listed in `docs/PLAN.md`; conflict in `docs/plan/legal-answers.md` marked resolved by L3.

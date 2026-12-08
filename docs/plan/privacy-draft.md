@@ -1,19 +1,20 @@
 # Privacy page: DRAFT, hidden, not for publication
 
-Status: DRAFT. The page is not linked and not part of `site/`, so it is not reachable in production. It describes
-only what the code does on the day it was written (2026-12-08, `main` plus B4-P8). Square brackets mark facts the
-owner must fill in or confirm; nothing here is legal advice, and the owner signs the final wording.
-To read it as a screen: `python3 -m http.server 8470` in the project folder, then open
-`http://127.0.0.1:8470/tools/privacy-preview/` (the preview tool is not in `site/` either).
+Status: DRAFT (B4-TERMS, 2026-12-08). Not linked and not part of `site/`, so not reachable in production (the public
+server answers 404). It says only what the code on `main` does today. `[PRODUCT]` is the product name: the later rename is
+one search and replace. Square brackets mark facts the owner must fill in. Legal item, owner decision, not
+reviewed by a lawyer. Drafts, not legal advice. Counsel: Omer Hanegbi or Omri Siri. The owner reads and OKs it.
+To read it as a screen: serve the project folder with `python3 -m http.server 8470`, then open
+`http://127.0.0.1:8470/tools/privacy-preview/?doc=privacy` (`?doc=terms` and `?doc=consent` show the others).
 When the owner signs, a later slice moves the text into `site/` with translations and a footer link.
 
-## Privacy at be4now
+## Privacy at [PRODUCT]
 
-be4now keeps the stories you write. This page says what is stored, where, who else touches it, and how you
+[PRODUCT] keeps the stories you write. Today you are the only person who can open a story through the app. This page says what is stored, where, who else touches it, and how you
 can take it out or have it deleted.
 
 ### Who is responsible
-[OWNER: name and contact address of the person or company that runs be4now.]
+[OWNER: name and contact address of the person or company that runs [PRODUCT].]
 
 ### What we store about you
 - Your account: the email address you signed in with, the name the sign-in provider sent (it becomes the name of
@@ -44,7 +45,7 @@ can take it out or have it deleted.
   the page. We do not read or store them. [OWNER: confirm against Cloudflare's own terms.]
 - The sign-in provider (Auth0). You sign in on its page, with an email code or with Google if offered. We receive
   your verified email address, your name and an identifier. We never see a password.
-- No analytics, no advertising and no outside scripts, fonts or images are loaded on our pages.
+- Our own pages add no analytics or advertising and load no outside scripts, fonts or images.
 - No AI service is called today. This page will name each one before it is used.
 
 ### Your choices
@@ -52,12 +53,20 @@ can take it out or have it deleted.
 - Delete one story for good: the story and its versions are erased at once.
 - Delete your account: your account, profiles, stories, versions, files and sign-ins are erased from the live
   service at once, and this device is cleared.
-- What may remain after a delete: the database provider keeps recovery history for a limited time, and a backup
-  copy may be added later. We do not edit those copies; they expire on their own schedule. [OWNER: the length of
-  time, once decided and checked. The plan's position is "within 30 days". Do not state it until it is true.]
-- Your account at the sign-in provider is a separate record. Deleting your be4now account does not remove it.
+- A story you delete (not yet "for good") stays stored, and you can bring it back, until you delete it for good.
+  Nothing erases it by itself today.
+- What may remain after a delete: the database provider keeps recovery history for a limited time. We do not edit
+  those copies; they expire on their own schedule. [OWNER: owner decision, 2026-12-08: at most 30 days. Do not
+  publish "30 days" until the backup plan is in force and checked (see the list at the end of this page).]
+- Your account at the sign-in provider is a separate record. Deleting your [PRODUCT] account does not remove it.
   [OWNER: how it is removed on request.]
 - To ask a question or use a right not covered above: [OWNER: contact address].
+
+### Who can read your stories
+- Through the app, only you, and the parent who owns a child's profile. Another person's story answers as if it did
+  not exist. There is no sharing, no circle and no public page yet.
+- Stories are stored as plain text in our database. They are not locked so that only you hold the key. The person
+  who runs [PRODUCT] and Cloudflare, who host it, are able to read what is stored. [OWNER: say so, or change the design (privacy design, section 3).]
 
 ### Security in plain words
 - Everything travels over HTTPS. Every request is checked against the signed-in person, and someone else's story
@@ -65,3 +74,16 @@ can take it out or have it deleted.
 
 ### Changes
 [OWNER: how people are told of a change.]
+
+## Not written as promises: what the code cannot back yet (for the owner; delete this part before publishing)
+- "Everything is erased from every copy within 30 days." No code or setting enforces it. Database recovery history is
+  7 or 30 days by plan, and the second copy of the backup plan does not exist yet (`backup-plan.md`).
+- "Your data stays in the EU." The region of the database, the file bucket and the sign-in tenant is not set or
+  verified (`privacy-design.md`, section 1).
+- "No analytics." Cloudflare Web Analytics may be injected at the edge; the owner decided to switch it off, and that
+  was not verified. The sentence about no analytics covers only our own pages and scripts.
+- How long Cloudflare keeps request logs, and whether persistent logs are on, is not known.
+- Deleting your account does not remove your record at the sign-in provider; no removal step exists.
+- Who runs [PRODUCT], the contact address and how people are told of a change: facts only the owner has.
+- Photos, voice, location, AI helpers, email and sharing are not built. Each needs its own sentence before it is
+  switched on.

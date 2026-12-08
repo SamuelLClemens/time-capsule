@@ -22,7 +22,7 @@ without tagging anyone.
 
 **Change your mind.** You can untag the person, stop sharing, or delete the story at any time, from the story's page.
 
-Not backed yet: the tag, the "ask to remove" button and who may ask (slice 21, B4-WRITER). What "removed" means
+Proposed, not from an owner answer: the "If you say no" line of text 1 (a private note, no tag). Not backed yet: the tag, the "ask to remove" button and who may ask (slice 21, B4-WRITER). What "removed" means
 (hidden or deleted) is an open owner decision (privacy design, question 4).
 
 ## Text 2: Answering through a link, without an account (shown to the person who opened the link)
@@ -32,7 +32,7 @@ Not backed yet: the tag, the "ask to remove" button and who may ask (slice 21, B
 - Your answers are saved as a story that is yours.
 - Nobody sees the story, [NAME] included, until you read it and say yes.
 - Your recording and words are kept on [PRODUCT]'s servers. [OWNER: region, once confirmed.]
-- When a smart helper is used, we ask you first each time.
+- [OWNER: smart helpers and speech to text are your open question 2 (privacy design). Say nothing until you choose.]
 
 **If you say no.** Nothing is recorded. Close the page. [NAME] is not told what you answered, only that the link
 was not used. [OWNER: confirm that the sender is told nothing else.]
