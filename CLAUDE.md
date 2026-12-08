@@ -132,6 +132,13 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 4. Delete local branches whose PR is merged (`git branch -d`); never touch unmerged ones.
 5. Report the merge commit and what was deleted. If checks fail or a merge is blocked, say so and stop.
 
+## Live database rule (owner rule, 2026-12-08)
+- Nobody (Claude or a person) runs a database or migration command against the live database (for example
+  `wrangler d1 ... --remote`, `d1 execute`, `d1 migrations apply --remote`) without the owner's written yes in
+  chat in that same session. A yes for one migration is not a yes for the next. Local and CI databases only.
+- `python3 scripts/test_migrations.py` (a CI step) applies every migration to a scratch database. Details and the
+  migration list: `docs/plan/architecture.md`.
+
 ## Known gotchas
 - The parent folder is the Nomadic Almanac repo; this folder is excluded there via its `.git/info/exclude`.
   Never run git for this project from the parent.
