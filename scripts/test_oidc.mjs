@@ -3,6 +3,7 @@
 import { beginSignIn, completeSignIn, isAllowed } from '../functions/_lib/auth.js';
 import { b64url } from '../functions/_lib/crypto.js';
 import { createSession } from '../functions/_lib/session.js';
+import { makeDb } from './fake_d1.mjs';
 
 const ISSUER = 'https://idp.test.invalid';
 const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
@@ -83,14 +84,16 @@ check('an unknown key id fails', await rejects((await attempt((n) => sign(good.p
   rows.clear();
 }
 {
-  // A second stand-in for D1 holding sessions as { token_hash: expires_at }.
-  const sessions = new Map([['old', 1], ['live', Math.floor(Date.now() / 1000) + 300]]);
-  const sdb = { prepare(sql) { return { bind: (...a) => ({ run: async () => {
-    if (sql.startsWith('DELETE FROM sessions WHERE expires_at <= ?')) { for (const [k, exp] of sessions) if (exp <= a[0]) sessions.delete(k); return; }
-    if (sql.startsWith('INSERT INTO sessions')) sessions.set(a[0], a[3]);
-  } }) }; } };
-  const cookie = await createSession({ DB: sdb }, new Request('https://site.test.invalid/'), 'u1');
-  check('a new session deletes expired sessions and keeps live ones', !sessions.has('old') && sessions.has('live') && sessions.size === 2 && cookie.startsWith('__Host-session='));
+  // A real SQLite database (scripts/fake_d1.mjs) with every migration applied.
+  const { sqlite, env: dbEnv } = makeDb();
+  const nowSec = Math.floor(Date.now() / 1000);
+  sqlite.exec("INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('u1','a@test.invalid','test','a','en',0)");
+  const add = sqlite.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)');
+  add.run('old', 'u1', 0, 1);
+  add.run('live', 'u1', nowSec, nowSec + 300);
+  const cookie = await createSession(dbEnv, new Request('https://site.test.invalid/'), 'u1');
+  const hashes = sqlite.prepare('SELECT token_hash FROM sessions').all().map((r) => r.token_hash);
+  check('a new session deletes expired sessions and keeps live ones', !hashes.includes('old') && hashes.includes('live') && hashes.length === 2 && cookie.startsWith('__Host-session='));
 }
 check('the allowlist ignores case and spaces', isAllowed(env, 'ANN@test.invalid') && isAllowed(env, 'b@test.invalid'));
 check('an email off the list is refused', !isAllowed(env, 'c@test.invalid'));
