@@ -23,6 +23,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/editing.md`: how stories are written and changed: the rules, the ways to edit, who may edit, and
   versions.
 - `plan/architecture.md`: each architecture decision with its reason.
+- `backup-plan.md`: the second copy of the database and files (options, price, restore test, owner steps) and the weekly-email note.
 - `plan/data.md`: the database tables, the media layout and the access rules.
 - `plan/keepsakes.md`: the keepsake formats.
 - `plan/accessibility.md`: the accessibility commitments, a hard requirement.
