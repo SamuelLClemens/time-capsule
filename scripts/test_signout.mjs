@@ -1,0 +1,51 @@
+// Unit test of the sign-out clean-up in site/js/lib/store.js (slice B4-P6): after sign-out no key of the signed-out
+// person may stay in browser storage, reading the store afterwards must not bring a key back, and unsent words are
+// reported so the sign-out screen can warn first. Fake localStorage and fetch; no network, no secret.
+// Run by scripts/test_api.py.
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+  setItem: (k, v) => { mem.set(k, String(v)); },
+  removeItem: (k) => { mem.delete(k); },
+};
+let online = false;
+globalThis.fetch = async () => (online
+  ? new Response(JSON.stringify({}), { status: 201, headers: { 'Content-Type': 'application/json' } })
+  : Promise.reject(new TypeError('offline')));
+globalThis.window = new EventTarget();
+globalThis.document = new EventTarget();
+
+const store = await import('../site/js/lib/store.js');
+let failed = 0;
+const check = (name, ok) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}`); };
+
+localStorage.setItem('tc.lang', 'he'); // a device preference: must survive sign-out
+localStorage.setItem('be4now.textsize', '150');
+
+store.initStore();
+check('reading an empty store creates no keys', !mem.has('tc.drafts') && !mem.has('tc.schema'));
+
+store.saveDraft({ id: 'abc', kind: 'new', text: 'A private memory', date: '2026-12-01', language: 'en', state: 'pending' });
+check('a draft writes tc.drafts and tc.schema', mem.has('tc.drafts') && mem.has('tc.schema'));
+check('unsentDrafts reports the unsent words', store.unsentDrafts().length === 1);
+
+await store.syncDrafts(); // offline: the draft stays
+check('an offline upload keeps the words (they would be lost by sign-out)', store.unsentDrafts().length === 1);
+
+await store.clearPersonalData();
+check('tc.drafts is gone after sign-out', !mem.has('tc.drafts'));
+check('tc.schema is gone after sign-out', !mem.has('tc.schema'));
+check('no tc.* key of the person remains', ![...mem.keys()].some((k) => k.startsWith('tc.') && k !== 'tc.lang'));
+check('the draft is gone from memory too', store.unsentDrafts().length === 0 && store.getDraft('abc') === undefined);
+check('reading the store again does not bring the keys back', (store.listDrafts(), !mem.has('tc.drafts') && !mem.has('tc.schema')));
+check('device preferences stay', mem.get('tc.lang') === 'he' && mem.get('be4now.textsize') === '150');
+
+// A draft that uploads fine is removed from the store; sign-out then leaves no key at all.
+online = true;
+store.saveDraft({ id: 'def', kind: 'new', text: 'Another', date: '2026-12-02', language: 'en', state: 'pending' });
+await store.syncDrafts();
+check('an uploaded draft leaves nothing unsent', store.unsentDrafts().length === 0);
+await store.clearPersonalData();
+check('keys are absent after sign-out with nothing unsent', !mem.has('tc.drafts') && !mem.has('tc.schema'));
+
+process.exit(failed ? 1 : 0);

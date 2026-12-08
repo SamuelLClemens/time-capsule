@@ -8,7 +8,8 @@
 - user A gets 404 for user B's profile, for reads and writes, and A's own profile works;
 - writes without the right Origin are refused; logout ends the session;
 - every answer under /api/ carries the security headers (functions/api/_middleware.js) and no open CORS header;
-- the OpenID token checks (scripts/test_oidc.mjs: signature, issuer, audience, nonce, expiry, verified email, replay).
+- the OpenID token checks (scripts/test_oidc.mjs: signature, issuer, audience, nonce, expiry, verified email, replay);
+- sign-out removes tc.drafts and tc.schema and nothing brings them back (scripts/test_signout.mjs).
 
 The test sign-in is the localhost-only bypass behind DEV_TEST_SIGNIN, passed as a throwaway binding; no secret
 is read or written. Needs Node (scripts/guards/types.py shows where it lives). Python 3.9. Exit 1 on failure.
@@ -327,6 +328,9 @@ def main():
         oidc = subprocess.run(["node", "scripts/test_oidc.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(oidc.stdout.rstrip())
         check("the sign-in token checks (scripts/test_oidc.mjs) all pass", oidc.returncode == 0, oidc.stderr[-300:])
+        out = subprocess.run(["node", "scripts/test_signout.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(out.stdout.rstrip())
+        check("sign-out leaves no key of the person in storage (scripts/test_signout.mjs)", out.returncode == 0, out.stderr[-300:])
     finally:
         server.terminate()
         try:

@@ -2,6 +2,7 @@
  * The local store. What a person types is saved here first, on this device, and uploaded after; an upload that
  * fails is retried, so words are never lost to a lost connection, a reload or an update.
  *
+ * Storage is written only when there is something to keep; sign-out removes it (clearPersonalData).
  * Storage holds one JSON document under "tc.drafts" and its schema version under "tc.schema". A new version of
  * the shape adds a function to MIGRATIONS (additive: never drop what a person typed). Storage can throw
  * (private mode, a full disk); then drafts live in memory for this visit and `isDurable()` says so.
@@ -50,10 +51,12 @@ function load() {
   /** @type {any} */
   let doc = null;
   let version = 0;
+  let stored = false;
   try {
     version = Number(localStorage.getItem(SCHEMA_KEY)) || 0;
     const raw = localStorage.getItem(KEY);
     doc = raw ? JSON.parse(raw) : null;
+    stored = raw !== null;
   } catch {
     durable = false;
   }
@@ -62,7 +65,7 @@ function load() {
   /** @type {{ drafts: Record<string, Draft> }} */
   const loaded = doc && doc.drafts ? doc : { drafts: {} };
   memory = loaded;
-  persist();
+  if (stored) persist(); // write back a migration, but never create the keys just by reading (sign-out removes them)
   return loaded;
 }
 
@@ -200,6 +203,34 @@ function scheduleRetry(needed) {
   }
   retryTimer = setTimeout(() => { syncDrafts(); }, retryDelay);
   retryDelay = Math.min(retryDelay * 2, 300000);
+}
+
+/**
+ * @returns {Draft[]}  Drafts that still hold typed words and have not reached the server (open, pending or refused).
+ */
+export function unsentDrafts() {
+  return listDrafts().filter((d) => d.text.trim() !== '');
+}
+
+/**
+ * Remove everything of the signed-in person from this device: the drafts, the schema marker and anything waiting
+ * in memory. Call it after sign-out has succeeded, and only after the person has been told about unsent words.
+ * Device preferences (language, text size) belong to the device, not the person, and stay.
+ * @returns {Promise<void>}
+ */
+export async function clearPersonalData() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  retryDelay = 15000;
+  await (queue ?? Promise.resolve()); // an upload in flight finishes first, so it cannot write a draft back
+  memory = { drafts: {} };
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(SCHEMA_KEY);
+  } catch {
+    /* storage blocked: nothing was written there, memory is already empty */
+  }
+  memory = null; // the next read starts clean (and rewrites the schema marker only when something is saved)
 }
 
 /**
