@@ -38,6 +38,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/security.md`: the security and privacy baseline.
 - `plan/privacy-draft.md`: the hidden DRAFT privacy page (not in `site/`); the owner fills the brackets and signs.
 - `plan/consent-drafts.md`: the three hidden DRAFT consent texts (story about a person, answer link, sit together); the owner reads and OKs them.
+- `plan/terms-draft.md`: the hidden DRAFT terms page (not in `site/`), same rules as the privacy draft.
 - `plan/guards.md`: what each guard in `scripts/guards/` checks.
 - `plan/after-launch.md`: work planned after the public launch.
 - `plan/legal.md`: the topics for the legal review, a launch gate. Topics only, no advice.

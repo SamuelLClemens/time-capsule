@@ -57,7 +57,8 @@ Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for 
 - B4-AI-CONSENT: a yes per use for AI and speech (Q2). B4-HELPERS: analytics off, log check.
 - B4-WRITER: "Writer decides" and removal requests (L3).
 - B4-CONSENT-TEXTS: DONE (draft, hidden): `plan/consent-drafts.md`, the three texts in plain words, per L3; waits for the owner to read and OK them.
-- B4-TERMS: privacy page and terms in plain words; the owner OKs them. Not reviewed by a lawyer.
+- B4-TERMS: DONE (drafts, hidden): `plan/privacy-draft.md` and `plan/terms-draft.md` with a [PRODUCT] placeholder and a list of
+  sentences the code cannot back; waits for the owner to read and OK them. Not reviewed by a lawyer.
 - B4-NAME: the name be4now will change; shortlist, checks, the owner chooses. Nothing renamed yet.
 
 ## Slices
