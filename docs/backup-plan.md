@@ -46,8 +46,9 @@ tech-insider.org 2026 comparison). Amazon S3 was not assessed: its pricing page 
 - Encrypted before leaving the runner with `age` (distro package) to a public key stored in the repository. The
   private key lives only in the owner's password manager and in the restore environment (below). Backblaze and the
   backup job can write but never read plaintext.
-- Keep: 30 daily database copies, then deleted (lifecycle rule). Files mirror keeps a deleted file 30 days, then
-  removes it. Never longer than 30 days, to match the deletion promise (L-topic for counsel: whether that wording fits).
+- Keep: 28 daily database copies, then deleted (B2 lifecycle: hide at 28 days, delete 1 day later; Object Lock
+  retention 28 days). The files mirror follows deletions at once and keeps a deleted file 28 days. The 2-day margin
+  covers the nightly timing. Owner decision 2026-12-08: "Keep 30 days"; not reviewed by a lawyer (counsel: L1 to L4).
 - Access: the backup job holds a write-only B2 key (no delete). A separate read key sits only in the `restore`
   environment, which needs the owner's approval click. Object Lock set to the keep time guards against a stolen
   write key deleting history.
@@ -60,8 +61,34 @@ tech-insider.org 2026 comparison). Amazon S3 was not assessed: its pricing page 
   database needs its own owner yes (live database rule).
 - Disaster order: bad change, use Time Travel first (minutes); lost account, use the B2 copy.
 
+## 4b. The 30-day deletion promise: what the plan delivers
+Rule: a person's deleted data is gone from every safety copy within 30 days of the deletion.
+| Place that can hold deleted data | Longest it keeps it | Meets 30 days? |
+|---|---|---|
+| D1 live and R2 live | 0 (deleted at once) | Yes |
+| D1 Time Travel (Cloudflare) | 30 days on Workers Paid, 7 on Free; cannot be shortened by us | Yes, with 0 days of margin on Paid; the timer is Cloudflare's, not ours |
+| B2 database copies | 28 days after the copy (a copy made just before the deletion is the oldest holder) | Yes, 2 days margin |
+| B2 files mirror | 28 days after deletion | Yes, 2 days margin |
+| GitHub runner, logs, artifacts | Runner is wiped after each run; no artifacts uploaded; logs hold pass or fail and sizes only | Yes |
+| Restore-drill scratch copies | Deleted at the end of the run | Yes |
+| R2 itself | Has no versions or recycle bin (ESTIMATED: from R2 docs reading; confirm in the dashboard that no bucket lock or lifecycle hold exists on `be4now-media`) | Yes |
+If the account is on Workers Free, Time Travel keeps 7 days, which also meets it. If Cloudflare ever lengthens the
+Time Travel window beyond 30 days, this part would fail: the weekly check below catches it only if it is run.
+Proof, with no content read:
+- Weekly, automatic (`retention-check` workflow): list every version in `be4now-backup`, including hidden ones;
+  fail the run if any is older than 29 days. Logs the oldest age in days only.
+- Quarterly, with the owner's yes for that one read-only command: `wrangler d1 time-travel info be4now --timestamp`
+  for a time 31 days ago must be refused; record the answer in `docs/HANDOFF.md`.
+- Quarterly in the restore drill: confirm the newest copy lacks a test record deleted 30 or more days earlier
+  (a marked test entry made and deleted on a scratch database, not on live data).
+- After a real restore into the live database, re-apply every deletion made since the restore point, or the
+  promise breaks. This needs a deletion record (id and date only, no content, kept 30 days); B4-P8 must write it.
+Plain line for the privacy page (wording for counsel to review): "When you delete something, it disappears from
+the app at once. Our safety copies keep it for up to 28 more days, and a database history kept by our hosting
+company for up to 30 more days, and then it is gone for good."
+
 ## 5. Monthly price
-Size model (ESTIMATED): files M, database D = 1% of M (text only), stored copy = M + 30 x D. Today M is about 0, so
+Size model (ESTIMATED): files M, database D = 1% of M (text only), stored copy = M + 28 x D. Today M is about 0, so
 today costs $0 on every option; the larger columns stand for 10 GB and 100 GB of stored files.
 | Option | Today | 10 GB files (13 GB stored) | 100 GB files (130 GB stored) |
 |---|---|---|---|
@@ -98,7 +125,7 @@ today costs $0 on every option; the larger columns stand for 10 GB and 100 GB of
 |---|---|---|---|
 | 1 | backblaze.com, Sign Up | Email, plan | Owner's email; free pay-as-you-go; 2FA on, codes in password manager |
 | 2 | B2 Buckets, Create | Name, Files, Encryption, Object Lock | `be4now-backup`, Private, Server-side on, Object Lock on |
-| 3 | B2 Lifecycle | Rule | Keep only the last version, hide then delete after 30 days |
+| 3 | B2 Lifecycle | Rule | Hide after 28 days, delete 1 day later; Object Lock retention 28 days |
 | 4 | B2 App Keys, Add | Name, Bucket, Access | `backup-write`, `be4now-backup`, write only (no delete); then `restore-read`, read only |
 | 5 | Terminal, `age-keygen` | Key pair | Public key to the session; private key to the password manager only, never chat |
 | 6 | Cloudflare, API token | Scope | Read of D1 `be4now`; read-only R2 token for `be4now-media`; plus the chat words "yes, run the daily export of be4now" |
