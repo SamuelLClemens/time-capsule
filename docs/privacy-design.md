@@ -19,7 +19,7 @@ are almost certainly no real users yet (UNKNOWN: the live tables were not read, 
 | Profiles: name, birth year, child or adult (`0001_init.sql`) | D1 | as D1 | The app, the owner, Cloudflare |
 | Stories: text, date, optional place and coordinates (`0003_entries.sql`, `entries`) | D1 | as D1 | The app, the owner, Cloudflare. Plain text in the database |
 | Every version of a story (`entry_versions`) | D1 | as D1 | Same as stories |
-| Deleted stories | D1 | as D1 | Still readable: delete is soft today (`functions/_lib/entries.js:236`). Hard delete is slice B4-P8 |
+| Deleted stories | D1 | as D1 | A soft-deleted story stays readable until purged. B4-P8 (PR 96) added delete for good (`purgeEntry`) and account delete; backup copies follow `backup-plan.md` |
 | Drafts not yet sent | The person's browser (`localStorage`, `site/js/lib/store.js:57-79`) | The device | Anyone using that browser; cleared at sign-out (`store.js:221`, PR 93) |
 | Sign-in rate counts (hash of address and route, `0004_rate_limits.sql`) | D1 | as D1 | Short-lived; the address itself is never stored (`docs/plan/security.md`) |
 | Photos, voice clips, PDFs | Planned: R2 bucket `be4now-media` (slices 8, 9, 14) | UNKNOWN. `wrangler.toml` has no `jurisdiction` line, so it is not an EU-pinned bucket unless the dashboard says so (not seen) | Planned: the app, the owner, Cloudflare. No upload code exists yet |
@@ -37,7 +37,7 @@ to Cloudflare or to the owner. Our pages load no third-party script, font or tra
 "Key" below means the secret that unlocks a person's stories.
 
 **A. Today's setup, hardened.** Stories stay readable on the server. Add: EU-pinned D1 and R2 (both can be pinned
-only when created), hard delete, short log keeping, smart tools and speech only per use.
+only when created), short log keeping, smart tools and speech only per use.
 - Gains: nothing is ever lost to a forgotten key; family sharing, legacy access, the lead feature and keepsake
   printing all work. Loses: Cloudflare, the owner and anyone who can force either of them can read every story.
 - Rebuild: a new EU database and bucket while they are empty. Size: 1 slice.
