@@ -56,7 +56,7 @@ Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for 
 - B4-REGION: EU D1, R2, sign-in tenant while empty (Q3). B4-ENCRYPT: own keys (B). B4-VAULT: sealed vault (C).
 - B4-AI-CONSENT: a yes per use for AI and speech (Q2). B4-HELPERS: analytics off, log check.
 - B4-WRITER: "Writer decides" and removal requests (L3).
-- B4-CONSENT-TEXTS: the consent texts of slices 20 to 22 in plain words, per L3; the owner reads and OKs them.
+- B4-CONSENT-TEXTS: DONE (draft, hidden): `plan/consent-drafts.md`, the three texts in plain words, per L3; waits for the owner to read and OK them.
 - B4-TERMS: privacy page and terms in plain words; the owner OKs them. Not reviewed by a lawyer.
 - B4-NAME: the name be4now will change; shortlist, checks, the owner chooses. Nothing renamed yet.
 
