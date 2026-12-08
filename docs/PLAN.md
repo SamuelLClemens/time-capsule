@@ -40,6 +40,15 @@ Parts of 20 to 22 that need a later slice move with it, so nothing is built twic
 Decision needed before slice 20 starts: none new. Decision 8 (consent wording) must be cleared with the legal
 contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
 
+## Audit of 2026-12-08
+Score 5.8 of 10 (an auditor's claims, not yet confirmed). Report outside the repo:
+`/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`; its "Plan to 10" lists 20 slices.
+- Running: P1 migration rule and CI check (merged, PR 90), P5 sign-in rate limit, P6 clear storage on sign-out.
+- Next after P5 merges: P4, separate preview and production bindings in `wrangler.toml`.
+- Waits for the owner: P2 a look at the live tables (desk item AU2), P3 a second storage account for backups,
+  the dashboard rate-limit rule (AU3).
+- Dependabot PR 89 is left open; the owner decides.
+
 ## Slices
 Each slice is one Sonnet session (build order: see Build order above): `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
 `/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets). Each slice has a
