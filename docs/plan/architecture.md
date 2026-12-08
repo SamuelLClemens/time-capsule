@@ -26,3 +26,28 @@
 | The weekly question goes by email first, from a provider chosen in slice 22, with no tracking pixels | Email reaches people who never open the app, the model Storyworth and Remento are built on. |
 | Interview turns are hands-free: pause detection runs on the device, answers go to the server as clips rather than a live stream, and after a long pause the AI asks whether there is more; silence never ends an answer | The owner's choice on 2026-10-11, over tap to answer and a live conversation: no tap per answer, nobody is cut off while thinking, and it works in every modern browser. |
 | Answer links let a person without an account answer an interview: a hashed capability token for one person, expiring and revocable; its endpoints call `requireAnswerLink()` | The owner's choice on 2026-10-11, to reach people who will not sign up without opening any other data to them. |
+
+## Migration safety rule (owner rule, 2026-12-08)
+Nobody, neither Claude nor a person, runs a database or migration command against the live database without
+the owner's written yes in chat, given in that session for that one change. This covers `wrangler d1 migrations
+apply be4now --remote`, `wrangler d1 execute ... --remote`, any dashboard console statement, and any script that
+reaches the live D1 binding. One yes does not carry over to the next migration or the next session. Work and tests
+use local databases only (`--local`, or the scratch database below).
+
+Checks that need no live access: `python3 scripts/test_migrations.py` (CI step "Migrations apply cleanly") applies
+`migrations/*.sql` in order to an in-memory SQLite database (D1 is SQLite), fails on any error, on a gap in the
+numbering, on a wrong `app_meta.schema` marker, or on a foreign key problem. `scripts/test_api.py` also applies
+them locally with wrangler before the authorization tests.
+
+There is no down migration, no staging database and no written backup or restore plan yet (audit 2026-12-08, F2
+and F4; backup is slice B4-P3). Each migration only adds tables and sets `app_meta.schema`; none deletes data.
+
+| File | What it does | Live state |
+|---|---|---|
+| `0001_init.sql` | Creates `app_meta` (key and value) and sets `schema` = 1. | Applied per slice 5 notes ("remote migration 0001 applied"); not re-checked, so unknown, owner check AU2. |
+| `0002_sessions.sql` | Creates `users`, `sessions` (hash of the cookie token only), `profiles` and `auth_attempts`; sets `schema` = 2. | Unknown, owner check AU2. |
+| `0003_entries.sql` | Creates `collections`, `entries` and `entry_versions` with indexes; sets `schema` = 3. | Unknown, owner check AU2. `docs/HANDOFF.md` says it was not applied on 2026-12-05. |
+
+The repository cannot tell which migrations the live database holds. Do not query it to find out: the owner
+checks in the dashboard (AU2).
+

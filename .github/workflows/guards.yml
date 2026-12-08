@@ -31,6 +31,10 @@ jobs:
       - name: API authorization tests
         if: ${{ !cancelled() }}
         run: python3 scripts/test_api.py
+      # Applies migrations/*.sql in order to a throwaway in-memory SQLite database (D1 is SQLite). No live database.
+      - name: Migrations apply cleanly
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/test_migrations.py
       # GitHub's secret scanning is not offered for private repositories on personal accounts, so gitleaks
       # scans the whole history instead. The binary is pinned by version and SHA-256 (GitHub's asset digest).
       - name: gitleaks (whole history)
