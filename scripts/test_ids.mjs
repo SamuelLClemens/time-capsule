@@ -56,7 +56,14 @@ for (const [name, handler, method, body, foreign] of cases) {
   const f = await call('b', handler, method, '/api/x', body, { id: foreign });
   const m = await call('b', handler, method, '/api/x', body, { id: ghost });
   check(`${name}: a foreign id answers exactly like a missing id (404)`, f.status === 404 && same(f, m));
+  // Measured values, printed so a review can read them: status and body length for the taken and the free id.
+  console.log(`      ${name}: taken id ${f.status}/${JSON.stringify(f.body).length} bytes, free id ${m.status}/${JSON.stringify(m.body).length} bytes`);
 }
+// Creating with a free client id succeeds (201) and with a taken one answers 404: creation cannot hide that, and
+// the ids are random 128-bit values chosen by the browser, so a probe learns nothing it can search with.
+// Recorded here so a change in this known difference is noticed (docs/sessions.md).
+const freeCreate = await call('b', entriesIndex.onRequestPost, 'POST', '/api/entries', { id: 'free-create-0123456789', profile_id: 'pb', occurred_at: '2026-12-01', text: 'x' });
+check('POST /api/entries: known difference, a free id creates (201) while a taken id answers 404', freeCreate.status === 201 && take.status === 404);
 check('after all of that A\'s entry and profile are untouched',
   sqlite.prepare('SELECT text, deleted_at FROM entries WHERE id = ?').get(e1).deleted_at === null && sqlite.prepare("SELECT name FROM profiles WHERE id = 'pa'").get().name === '');
 const own = await call('a', entriesId.onRequestGet, 'GET', '/api/x', null, { id: e1 });
