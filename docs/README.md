@@ -9,6 +9,8 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
 - `OWNER-STEPS.md`: the walkthrough for every open owner step (analytics off, cache, database migration, sign-in, idle worktrees).
 - `audit-2026-12-05.md`: the full audit of 2026-12-05: scores, measured findings, fixes, and what needs the owner.
+- `AUDIT-2026-12-09.md`: Score 1 (6.15 of 10), the 29-slice plan, the empty Build log and Score 2.
+- `audit-2026-12-09-detail.md`: part 2: evidence for re-scored categories, and each slice's goal, files and dependencies.
 
 ## Plan parts
 - `plan/interview.md`: the owner's answers, verbatim, rounds 1 to 7.
