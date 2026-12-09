@@ -41,16 +41,16 @@ Decision needed before slice 20 starts: none new. Decision 8 (consent wording) m
 contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
 
 ## Audit of 2026-12-08
-Score 5.8 of 10 (an auditor's claims, not yet confirmed). Report outside the repo:
-`/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`; its "Plan to 10" lists 20 slices.
-- Running: P1 migration rule and CI check (merged, PR 90), P5 sign-in rate limit, P6 clear storage on sign-out.
-- P8 (export zip, delete account, delete a story for good, hidden privacy draft `plan/privacy-draft.md`): in the PR that
-  closes it. Off the record for interview answers waits for the interview tables (slice 9 and later).
-- P15 (foreign ids answer 404, sessions rotate, 7-day idle and 30-day absolute limits): PR 102, see `sessions.md`.
-- Next after P5 merges: P4, separate preview and production bindings in `wrangler.toml`.
-- Waits for the owner: P2 a look at the live tables (desk item AU2), P3 a second storage account for backups,
-  the dashboard rate-limit rule (AU3).
-- Dependabot PR 89 is left open; the owner decides.
+Score 5.8 of 10; report outside the repo: `/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`. Merged since: P1
+(PR 90), P5 (92), P6 (93), P9 (94), P8 (96), backup plan (95, 97), P15 (102, `sessions.md`). The rest of its list is in the 2026-12-09 audit below.
+
+## Audit of 2026-12-09 (B4-AUD-A)
+Score 1 is 6.15 of 10; 29 slices, in `AUDIT-2026-12-09.md` (goals and files in `audit-2026-12-09-detail.md`). Start now,
+no owner step: B4-HEALTH, B4-DEVGUARD, B4-SCREENS, B4-LIVECHECK, B4-HSTS, B4-PERF, B4-BACKUP-BUILD, B4-NAME. Stacked after:
+B4-IDS, B4-PURGE, B4-WRITER (same files). Not yet in the list above and now recorded here:
+- Recorded, not built: B4-PURGE (erase soft-deleted stories after 30 days, keep only id and date, `backup-plan.md` 4b);
+  B4-IDS (a POST with a free client id succeeds, a taken one answers 404); B4-AUTH0-DELETE (remove the sign-in record on
+  account delete); B4-PREVIEW-DB, B4-MONITOR, B4-BACKUP-BUILD (owner accounts). No endpoint calls `rotateSession` yet.
 
 ## Privacy slices (B4-PRIVACY, planned 2026-12-08, not started)
 Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for the answer it names.

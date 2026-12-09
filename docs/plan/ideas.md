@@ -11,3 +11,11 @@ Open ideas on 2026-10-10:
 - [#36](https://github.com/SamuelLClemens/time-capsule/issues/36) Printed books
 - [#37](https://github.com/SamuelLClemens/time-capsule/issues/37) Paid plans
 - [#38](https://github.com/SamuelLClemens/time-capsule/issues/38) Audiobook keepsake, phone app for trips, more languages, AI photo descriptions
+
+Recorded 2026-12-09 (audit harvest, owner words of 2026-12-08):
+- Role addresses on the site's domain (`info@`, `security@`, others the owner names) all forwarding to the owner; a real
+  `security.txt` ships only after forwarding is proven (slice B4-SECTXT).
+- Weekly-question email through Cloudflare needs the Workers Paid plan (3,000 emails a month included); the owner checks the plan before slice 22.
+- Off the record for interview answers waits for the interview tables (slice 9 and later); it will reuse "Delete for good".
+- The name be4now will change (L6): slice B4-NAME; the share-card and address work waits for it.
+
