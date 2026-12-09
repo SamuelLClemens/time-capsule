@@ -28,6 +28,22 @@ export async function checkDatabase(env) {
 }
 
 /**
+ * The number of the newest applied migration, so a deploy against a database that is behind is visible.
+ * @param {import('../_lib/db.js').Env} env  The Functions environment.
+ * @returns {Promise<string>}  Four digits such as "0004", or "unknown" when the table cannot be read.
+ */
+export async function schemaVersion(env) {
+  if (!env.DB) return 'unknown';
+  try {
+    const row = await env.DB.prepare('SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1').first();
+    const m = row && /^(\d{4})_/.exec(String(row.name));
+    return m ? m[1] : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
  * Check that the private bucket answers a listing of at most one object.
  * @param {Env} env  The Functions environment.
  * @returns {Promise<'ok' | 'not bound' | 'error'>}  A short status; error details are never returned.

@@ -415,6 +415,26 @@ def rate_limit_tests(port):
     check("the counter resets after the window", hit(ip)[0] != 429)
 
 
+def health_limit_tests(port):
+    """B4-HEALTH: the health JSON holds the schema number; the 11th call in one window is 429."""
+    def hit(ip):
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        conn.request("GET", "/api/health", headers={"CF-Connecting-IP": ip})
+        res = conn.getresponse()
+        body = res.read()
+        conn.close()
+        return res.status, body
+
+    ip = "203.0.113.21"
+    status, body = hit(ip)
+    schema = json.loads(body).get("schema") if status == 200 else None
+    check("health JSON holds the schema number", isinstance(schema, str) and schema.isdigit() and len(schema) == 4, f"{status} {schema}")
+    first = [status] + [hit(ip)[0] for _ in range(9)]
+    check("health calls 1 to 10 in one window are not limited", 429 not in first, first)
+    check("the 11th health call is 429", hit(ip)[0] == 429)
+    check("another client is not limited on health", hit("203.0.113.22")[0] == 200)
+
+
 def main():
     env = dict(os.environ)
     if not shutil.which("node") and NODE_BIN.exists():
@@ -510,6 +530,7 @@ def main():
               sorted(got))
 
         rate_limit_tests(port)
+        health_limit_tests(port)
 
         session_tests(port, a_mail)
         check("A signs out", a.call("POST", "/api/auth/logout")[0] == 200)
