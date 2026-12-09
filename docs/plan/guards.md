@@ -13,6 +13,10 @@ a docstring that says why it exists. It prints `ok` or `FAIL` per guard and exit
 - **manifest:** `site/asset-manifest.json` matches the file hashes (from slice 18).
 - **docs:** every Markdown file under `docs/` is at most 12,000 bytes (about 3,000 tokens); `CLAUDE.md` is at
   most 150 lines; `docs/README.md` lists every file under `docs/` and names no missing file.
+- **devflag:** `DEV_TEST_SIGNIN` (the test-only sign-in switch) fails the run when it appears, even in a comment,
+  in a `wrangler*` config, `site/_headers`, `_redirects`, `_routes.json`, `package.json` or any file in
+  `.github/workflows/`. Docs, `.dev.vars.example`, `functions/` and tests are not watched.
+  `python3 scripts/test_devflag.py` plants the flag in each watched place in a scratch copy and expects a failure.
 - **Later:** a contrast guard in slice 4 (ported from Mekong's `scripts/check-contrast.py`); a static
   security scan of `functions/` from slice 6 (tool chosen then).
 - **types (slice 5):** `tsc --noEmit` for each config. It fails when a config exists but `tsc` is missing, so
