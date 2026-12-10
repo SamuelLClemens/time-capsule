@@ -73,3 +73,4 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `research/competitors/travel.md`: travel trackers with books.
 - `research/competitors/platforms.md`: free features built into Google and Apple products.
 - `research/competitors/sources.md`: every source, with the date it was read.
+- `scripts/live_check.py`: read-only live check (status, 9 headers from `site/_headers`, 404s, redirects, console errors with other hosts blocked); expected last line `LIVE-CHECK host=www.be4now.com checks=24/24 headers=9/9 console_errors=0 result=PASS`; `--json` for comparing runs.
