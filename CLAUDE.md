@@ -46,11 +46,11 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - `python3 scripts/check.py`: parse (with a parser self-test), size, secrets, rtl, i18n, manifest, docs, and
   types from slice 5. It is also the git pre-commit hook (`git config core.hooksPath .githooks`, once per clone)
   and the CI job. To change one guard, read only its module in `scripts/guards/`.
-- Static preview (slices 1 to 4): preview_start `time-capsule`, which serves `site/` at http://127.0.0.1:8460.
-- Full-stack preview (slice 5 on): `npx wrangler pages dev site --port 8460`; launch.json is updated then.
+- Preview: slices 1 to 4 preview_start `time-capsule` (port 8460); from slice 5 `npx wrangler pages dev site --port 8460`.
+- Live check (read-only, not CI, sandbox off): `python3 scripts/live_check.py www.be4now.com [--json]`; exit 1 on failure.
 - Layout and screenshots: headless Chrome over CDP at 375px and 1280px, day and night. Driver (stdlib, outside
-  the repo, needs the tool sandbox off): `~/Library/Caches/nomadic-audit/cdp.py`.
-  The in-app Browser pane is always hidden: use it for numbers (javascript_tool), never for layout.
+  the repo, needs the tool sandbox off): `~/Library/Caches/nomadic-audit/cdp.py`. The in-app Browser pane is
+  always hidden: use it for numbers (javascript_tool), never for layout.
 
 ## Conventions
 - One module per screen. No source file over 1,500 lines (JS and CSS); `app.js` 300 lines max.
