@@ -25,12 +25,12 @@
   "js/lib/ui.js": "a306635762fd",
   "js/screens/account-delete.js": "532b5f71318f",
   "js/screens/account.js": "8d6909f55ba1",
-  "js/screens/entry.js": "c375f0a8acc9",
+  "js/screens/entry.js": "ee34e37bcc6e",
   "js/screens/home.js": "7f14c8252abf",
   "js/screens/signin.js": "ffed631f6823",
   "js/screens/timeline.js": "60a5cb883906",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "a2e29e7e3eae"
+ "version": "a8225b066745"
 }

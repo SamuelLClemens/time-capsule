@@ -187,6 +187,8 @@ export async function render(root) {
     area,
   ]);
   if (notice) status.textContent = notice;
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [when, story, save, status, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
+  // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
+  if (!asked) area.focus();
   await showVersions();
 }
