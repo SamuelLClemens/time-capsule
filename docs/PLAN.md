@@ -40,9 +40,9 @@ Parts of 20 to 22 that need a later slice move with it, so nothing is built twic
 Decision needed before slice 20 starts: none new. Decision 8 (consent wording) must be cleared with the legal
 contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
 
-## Audit of 2026-12-08
-Score 5.8 of 10; report: `/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`. Merged since: P1 (PR 90), P5 (92),
-P6 (93), P9 (94), P8 (96), backup plan (95, 97), P15 (102). The rest is in the 2026-12-09 audit below.
+## Score of 2026-12-14
+16 criteria, `SCORE-2026-12-14.md` (old ten 6.3, new six 4.5); it holds the plan to 9 and the harvest items. Earlier: the
+2026-12-08 audit (5.8, PRs 90 to 102 merged) is folded into the 2026-12-09 audit below.
 
 ## Audit of 2026-12-09 (B4-AUD-A)
 Score 1 is 6.15 of 10; 29 slices, in `AUDIT-2026-12-09.md` (goals and files in `audit-2026-12-09-detail.md`). Start now,
@@ -52,7 +52,7 @@ B4-IDS, B4-PURGE, B4-WRITER (same files). Not yet in the list above and now reco
   B4-IDS (free client id POST succeeds, taken one 404); B4-AUTH0-DELETE (remove the sign-in record on
   account delete); B4-PREVIEW-DB, B4-MONITOR, B4-BACKUP-BUILD (owner accounts). No endpoint calls `rotateSession` yet.
 
-- B4-UPD1 (shipped from backup, 2026-12-14): update and data safety, owner words in `update-delivery.md`.
+- B4-UPD1 shipped 2026-12-14 (PR 110), `update-delivery.md`.
 
 ## Privacy slices (B4-PRIVACY, planned 2026-12-08, not started)
 Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for the answer it names.

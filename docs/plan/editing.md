@@ -26,9 +26,9 @@ ties approvals to versions.
   the storyteller approves the new version.
 - A person who answered through a link, while that link works.
 
-## Approvals cover one version (slice 21)
-- When an approved story about someone changes, the circle keeps seeing the approved version until that
-  person approves the new one.
+## Shares cover one version (slice 21; Writer decides, L3)
+- When a shared story changes, the circle keeps seeing the shared version until the writer shares the new one.
+  A person the story is about can ask for removal; how a request is handled is open (`decisions.md`, counsel).
 
 ## Cost
 - Changes on request and the questions to confirm use the monthly AI allowance

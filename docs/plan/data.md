@@ -58,8 +58,8 @@ answer_links(token_hash, circle_id, person_id, created_by, expires_at, revoked_a
   `p/<profileId>/keepsakes/<uuid>.pdf`, and `c/<circleId>/people/<personId>/audio/<uuid>.<ext>` for people
   without an account. The bucket is never public.
 - **Access:** one function, `canAccess` (slice 6), decides every read and write. A profile reaches its own
-  rows, and a parent reaches the child's. A circle member reaches the latest version of a shared entry that
-  every person it is about, other than its authors, has approved. A person without an account reaches only
+  rows, and a parent reaches the child's. A circle member reaches the latest version of an entry its writer has
+  shared (Writer decides, L3); a person it is about can ask for its removal. A person without an account reaches only
   their own interviews and stories, through their answer link, and the helper of a sit-together interview
-  reaches the stories from it. The sender of an answer link sees nothing before the storyteller approves.
+  reaches the stories from it. The sender of an answer link sees nothing before the storyteller approves (answer links keep approval).
   Everyone else gets 404.
