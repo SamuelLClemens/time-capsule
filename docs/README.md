@@ -7,6 +7,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 ## Start here
 - `HANDOFF.md`: where the last session stopped, the open decisions, and the prompt for the next session.
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
+- `update-delivery.md`: how an update reaches a phone, what keeps saved data safe, which test proves what, start addresses ever shipped.
 - `OWNER-STEPS.md`: the walkthrough for every open owner step (analytics off, cache, database migration, sign-in, idle worktrees).
 - `audit-2026-12-05.md`: the full audit of 2026-12-05: scores, measured findings, fixes, and what needs the owner.
 - `AUDIT-2026-12-09.md`: Score 1 (6.15 of 10), the 29-slice plan, the empty Build log and Score 2.

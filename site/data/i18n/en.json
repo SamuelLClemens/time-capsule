@@ -12,7 +12,8 @@
     "mine": "My stories"
   },
   "foot": {
-    "version": "Version"
+    "version": "Version",
+    "update": "Update ready. Tap to use the new version."
   },
   "language": {
     "label": "Language"

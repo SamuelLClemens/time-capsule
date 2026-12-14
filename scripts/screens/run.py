@@ -6,8 +6,7 @@ For each screen, in signed-out and signed-in states, at 375 and 1280 px, day and
   - sideways scroll (document wider than the window): must be 0 px;
   - tap targets under 64 px (buttons, links outside running text, fields, summaries): must be 0;
   - console errors and uncaught exceptions: must be 0.
-Then the update test: text typed into a story survives a new service worker version (no reload, same text,
-draft kept) and is still there after a reload.
+The update test lives in scripts/screens/update_test.py (B4-UPD1).
 
 The server is this file: it serves site/ and answers /api/ with invented data (no real API, no database, no
 network beyond 127.0.0.1). Python 3.9, standard library only. Exit 1 on any failure.
@@ -195,36 +194,6 @@ def self_test(cdp, base):
     check("self-test: planted 40 px button is seen as a small tap target", any("planted" in x for x in m["small"]), json.dumps(m)[:160])
 
 
-def update_test(cdp, base):
-    """Typed text survives a new service worker version: no reload, same text, draft kept, and back after a reload."""
-    STATE["signed_in"] = True
-    set_env(cdp, 375, "light", False)
-    cdp.call("Page.navigate", url=f"{base}/?lang=en#entry")
-    wait_ready(cdp, base)
-    cdp.value("new Promise(async r => { await navigator.serviceWorker.ready; r(true); })", wait=True)
-    cdp.sleep(500)
-    typed = "Typed before the update."
-    cdp.value("window.__marker = 'alive'; const a = document.getElementById('story'); a.focus(); a.value = %s; a.dispatchEvent(new Event('input', {bubbles: true})); true" % json.dumps(typed))
-    cdp.sleep(1500)  # the draft is written after a short pause
-    before = cdp.value("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL")
-    STATE["sw_rev"] += 1
-    cdp.value("navigator.serviceWorker.getRegistration().then(r => r.update()).then(() => true)", wait=True)
-    cdp.sleep(2500)
-    state = cdp.value("""(async () => { const r = await navigator.serviceWorker.getRegistration();
-      const keys = await caches.keys(); return { active: !!r.active, waiting: !!r.waiting, installing: !!r.installing, caches: keys.length,
-      marker: window.__marker, text: document.getElementById('story') ? document.getElementById('story').value : null,
-      focus: document.activeElement && document.activeElement.id, draft: (localStorage.getItem('tc.drafts') || '').includes('Typed before') }; })()""", wait=True)
-    check("update: worker updated while the page stayed open", bool(before) and state["active"], json.dumps(state))
-    check("update: page not reloaded", state["marker"] == "alive", json.dumps(state))
-    check("update: typed text still in the field", state["text"] == typed, json.dumps(state))
-    check("update: draft kept on the device", state["draft"], json.dumps(state))
-    check("update: only one shell cache left", state["caches"] == 1, json.dumps(state))
-    cdp.call("Page.reload", ignoreCache=True)
-    wait_ready(cdp, base)
-    again = cdp.value("(document.getElementById('story') || {}).value")
-    check("update: text restored after a reload", again == typed, repr(again))
-
-
 def main():
     """Run everything; return the exit code."""
     list_only = "--list" in sys.argv
@@ -239,8 +208,6 @@ def main():
         if not list_only:
             self_test(cdp, base)
         run_screens(cdp, base, list_only)
-        if not list_only:
-            update_test(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

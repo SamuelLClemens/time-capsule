@@ -1,7 +1,7 @@
 /** Home: the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { el, emblem } from '../lib/ui.js';
-import { getVersion } from '../lib/offline.js';
+import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
 /**
  * Draw Home into the page. Called again after a language change, so it keeps the keyboard focus where it was.
@@ -29,6 +29,11 @@ export async function render(root, options = {}) {
   const version = el('p', { class: 'foot__version' });
   getVersion().then((v) => { if (v) version.textContent = `${t('foot.version')} ${v}`; });
 
+  const update = el('button', { class: 'btn foot__update', type: 'button', id: 'update-ready' }, [t('foot.update')]);
+  update.hidden = !updateReady();
+  update.addEventListener('click', applyUpdate);
+  window.addEventListener('tc:update-ready', () => { update.hidden = false; }, { once: true });
+
   root.replaceChildren(
     el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
     el('div', { class: 'page' }, [
@@ -45,6 +50,7 @@ export async function render(root, options = {}) {
             picker,
             el('a', { class: 'btn foot__signin', href: '#signin' }, [t('home.signin')]),
             version,
+            update,
           ]),
         ]),
       ]),

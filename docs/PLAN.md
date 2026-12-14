@@ -41,16 +41,18 @@ Decision needed before slice 20 starts: none new. Decision 8 (consent wording) m
 contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
 
 ## Audit of 2026-12-08
-Score 5.8 of 10; report outside the repo: `/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`. Merged since: P1
-(PR 90), P5 (92), P6 (93), P9 (94), P8 (96), backup plan (95, 97), P15 (102, `sessions.md`). The rest of its list is in the 2026-12-09 audit below.
+Score 5.8 of 10; report: `/Users/zim/Claude Code/reports/audit-2026-12-08/be4now.md`. Merged since: P1 (PR 90), P5 (92),
+P6 (93), P9 (94), P8 (96), backup plan (95, 97), P15 (102). The rest is in the 2026-12-09 audit below.
 
 ## Audit of 2026-12-09 (B4-AUD-A)
 Score 1 is 6.15 of 10; 29 slices, in `AUDIT-2026-12-09.md` (goals and files in `audit-2026-12-09-detail.md`). Start now,
 no owner step: B4-HEALTH, B4-DEVGUARD, B4-SCREENS, B4-LIVECHECK, B4-HSTS, B4-PERF, B4-BACKUP-BUILD, B4-NAME. Stacked after:
 B4-IDS, B4-PURGE, B4-WRITER (same files). Not yet in the list above and now recorded here:
-- Recorded, not built: B4-PURGE (erase soft-deleted stories after 30 days, keep only id and date, `backup-plan.md` 4b);
-  B4-IDS (a POST with a free client id succeeds, a taken one answers 404); B4-AUTH0-DELETE (remove the sign-in record on
+- Recorded, not built: B4-PURGE (erase soft-deleted stories after 30 days, `backup-plan.md` 4b);
+  B4-IDS (free client id POST succeeds, taken one 404); B4-AUTH0-DELETE (remove the sign-in record on
   account delete); B4-PREVIEW-DB, B4-MONITOR, B4-BACKUP-BUILD (owner accounts). No endpoint calls `rotateSession` yet.
+
+- B4-UPD1 (shipped from backup, 2026-12-14): update and data safety, owner words in `update-delivery.md`.
 
 ## Privacy slices (B4-PRIVACY, planned 2026-12-08, not started)
 Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for the answer it names.
