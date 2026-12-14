@@ -1,6 +1,6 @@
 {
  "files": {
-  "css/app.css": "c38969d07073",
+  "css/app.css": "9ceed356f554",
   "css/components.css": "2f415490033f",
   "css/entries.css": "bf1f69f37a1c",
   "css/tokens.css": "b8e530c80e74",
@@ -32,5 +32,5 @@
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "b2560762a6d9"
+ "version": "52a96f3847ec"
 }
