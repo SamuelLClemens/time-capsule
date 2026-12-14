@@ -136,6 +136,8 @@ body {
   font-weight: var(--weight-bold);
 }
 
+.empty-art { inline-size: 8rem; block-size: 8rem; margin-inline: auto; }
+.empty-art svg { display: block; inline-size: 100%; block-size: 100%; }
 .status {
   min-block-size: calc(var(--leading-body) * 2em);
   margin: 0;

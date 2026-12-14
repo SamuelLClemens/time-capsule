@@ -30,7 +30,7 @@ SCREENS = ["home", "signin", "entry", "entry?id=ENTRY1", "timeline", "timeline?u
 USER = {"user": {"id": "u1", "email": "test@example.invalid", "locale": "en"}, "profiles": [{"id": "p1", "kind": "self", "name": "Test"}]}
 ENTRY = {"id": "ENTRY1", "profile_id": "p1", "collection_id": "c1", "occurred_at": "1990-05", "text": "A made-up story about a trip.",
          "language": "en", "created_at": 1, "updated_at": 2}
-STATE = {"signed_in": False, "sw_rev": 0}
+STATE = {"signed_in": False, "sw_rev": 0, "empty": False}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -82,6 +82,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not STATE["signed_in"]:
             return self.send(401, {"error": "signed out"})
         if path == "/api/entries":
+            if STATE["empty"]:
+                return self.send(200, {"entries": []})
             return self.send(200, {"entries": [{"id": "ENTRY1", "occurred_at": "1990-05", "excerpt": ENTRY["text"], "created_at": 1}]})
         if path == "/api/collections":
             return self.send(200, {"collections": [{"id": "c1", "type": "life_story", "title": "My story"}]})
@@ -181,6 +183,27 @@ def run_screens(cdp, base, list_only):
             check(f"{tag}: console errors 0", not errs, str(errs[0])[:160] if errs else "")
 
 
+def empty_state(cdp, base):
+    """A signed-in person with no stories sees a picture and the next step, with no sideways scroll or small target."""
+    STATE["signed_in"], STATE["empty"] = True, True
+    try:
+        for scheme in ("light", "dark"):
+            set_env(cdp, 375, scheme, False)
+            cdp.call("Page.navigate", url="about:blank")
+            cdp.sleep(100)
+            cdp.call("Page.navigate", url=f"{base}/?lang=en#timeline")
+            wait_ready(cdp, base)
+            cdp.sleep(500)
+            m = cdp.value(MEASURE)
+            tag = f"empty timeline 375px {scheme}"
+            check(f"{tag}: picture shown", cdp.value("!!document.querySelector('.empty-art svg')") is True)
+            check(f"{tag}: next step text shown", "Tell a story" in cdp.value("document.querySelector('.status').textContent"))
+            check(f"{tag}: sideways scroll 0 px", m["sideways"] == 0, f"{m['sideways']} px")
+            check(f"{tag}: tap targets under 64 px = 0", not m["small"], "; ".join(m["small"][:6]))
+    finally:
+        STATE["empty"] = False
+
+
 def self_test(cdp, base):
     """The measurement must catch a planted defect: a 40 px button and a 2000 px wide block."""
     STATE["signed_in"] = False
@@ -208,6 +231,8 @@ def main():
         if not list_only:
             self_test(cdp, base)
         run_screens(cdp, base, list_only)
+        if not list_only:
+            empty_state(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()
