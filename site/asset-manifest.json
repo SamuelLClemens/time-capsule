@@ -1,11 +1,11 @@
 {
  "files": {
-  "css/app.css": "4f02653d5daa",
+  "css/app.css": "c38969d07073",
   "css/components.css": "2f415490033f",
   "css/entries.css": "bf1f69f37a1c",
   "css/tokens.css": "b8e530c80e74",
-  "data/i18n/en.json": "3222a38cfb91",
-  "data/i18n/he.json": "5cf089aa120f",
+  "data/i18n/en.json": "f6a6047113a8",
+  "data/i18n/he.json": "d28bcfd195e9",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "icons/apple-touch-icon.png": "90b0a710e987",
@@ -28,9 +28,9 @@
   "js/screens/entry.js": "c375f0a8acc9",
   "js/screens/home.js": "7f14c8252abf",
   "js/screens/signin.js": "ffed631f6823",
-  "js/screens/timeline.js": "26dacdb02626",
+  "js/screens/timeline.js": "029996df434a",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "57753dcd86ca"
+ "version": "b2560762a6d9"
 }
