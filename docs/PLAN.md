@@ -41,7 +41,7 @@ Decision needed before slice 20 starts: none new. Decision 8 (consent wording) m
 contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
 
 ## Score of 2026-12-14
-16 criteria, `SCORE-2026-12-14.md` (old ten 6.3, new six 4.5); it holds the plan to 9 and the harvest items. Earlier: the
+16 criteria, `SCORE-2026-12-14.md` (old ten 6.3, new six 4.9, all 16 about 5.9); the Fable plan to 9 is `plan/plan-to-9-2026-12-14.md` (build order 1 AXE, 2 STORY1, 3 NEXT). Earlier: the
 2026-12-08 audit (5.8, PRs 90 to 102 merged) is folded into the 2026-12-09 audit below.
 
 ## Audit of 2026-12-09 (B4-AUD-A)
