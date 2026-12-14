@@ -60,6 +60,7 @@
     "data": "Your data"
   },
   "timeline": {
+    "loading": "Loading your stories...",
     "title": "My stories",
     "collection": "My story",
     "write": "Tell a story",

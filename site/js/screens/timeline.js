@@ -94,6 +94,7 @@ export async function render(root) {
     list.append(row({ id: d.id, date: d.date, text: d.text, note: d.error ? t('timeline.notSent') : t('timeline.waiting') }));
   }
 
+  status.textContent = t('timeline.loading');
   const me = await getMe();
   if (me.status === 401) {
     status.textContent = t('timeline.signedOut');
@@ -121,6 +122,7 @@ export async function render(root) {
     }
   };
   add(first.data.entries);
+  status.textContent = '';
   if (!list.children.length) status.textContent = t('timeline.empty');
   let offset = first.data.entries.length;
   more.hidden = first.data.entries.length < PAGE;
