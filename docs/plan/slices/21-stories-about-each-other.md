@@ -16,17 +16,17 @@ Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`,
   questions and sit together), `scripts/test_api.py`.
 - **Decision first:** the consent wording, with the organization's legal contacts (`docs/plan/decisions.md`).
 - **Done when:**
-  - an entry tags the people it is about, and an entry about someone else stays private to its author until
-    that person approves it; the parent approves for a child, and the circle's keeper for someone who has
-    died;
-  - an approval covers one version: after an approved story changes, the circle sees the approved version
-    until the person approves the new one;
-  - withdrawing approval makes the story private again at once;
+  - an entry tags the people it is about, and stays private to its writer until the writer shares it (Writer
+    decides, L3); the tagged person, the parent for a child or the circle's keeper for someone who has died,
+    can ask to have it removed;
+  - a share covers one version: after a shared story changes, the circle sees the shared version until the
+    writer shares the new one;
+  - a removal request reaches the writer and the app handles it as the owner decides after counsel's answer;
   - two authors write one story, and each part shows its author;
   - a circle member sends a question with a photo, and it appears in the storyteller's next interview;
   - in a sit-together interview, the AI speaks to the storyteller by name, a typed hint from the helper
     steers the next question, and at the end the storyteller decides on the spot who may see the story,
-    recorded as an approval given in person;
-  - the access tests cover every approval state, a child's story, a story about someone outside the circle,
+    recorded as a share given in person;
+  - the access tests cover every share and removal state, a child's story, a story about someone outside the circle,
     and a story told by a person without an account.
 - **Verify:** `test_api.py` output; CDP screenshots; axe; VoiceOver on the approval screen.

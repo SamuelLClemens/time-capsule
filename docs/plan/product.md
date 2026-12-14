@@ -18,11 +18,10 @@
   members; a keepsake leaves a circle only through a revocable private link.
 - **People:** anyone a story is about, whether or not they use the app, including someone who has died.
   People have relationships (parent, partner, sibling, friend), which are the data behind the family tree.
-- **Stories about someone:** an entry tags the people it is about. An entry about someone else stays
-  private to its author until that person approves it: the parent decides for a child, the circle's keeper
-  for someone who has died, and a living person who does not use the app approves through a private link.
-  Approval can be withdrawn at any time, and the story becomes private again. An approval covers one
-  version, so a changed story waits for a new yes.
+- **Stories about someone:** an entry tags the people it is about. Writer decides (L3): the story stays
+  private until its writer shares it, and a person in it can ask to have it removed (a parent asks for a child,
+  the circle's keeper for someone who has died). Stories told through an answer link keep the storyteller's
+  approval. A share covers one version, so a changed story is shared again by its writer.
 - **Co-authored stories:** an entry can have several authors, and each author's part is attributed.
 - **Family questions:** circle members send a question, with a photo if they like, to a storyteller; it
   appears in the storyteller's next interview.
@@ -37,6 +36,6 @@
     export and delete.
   - Help and tutorial.
   - Circle: members, people and their relationships, invitations.
-  - Approvals: stories about you, and new versions of them, that wait for your yes.
+  - Removal requests: stories about you that you ask to have removed, and the answers; answer-link stories wait for the storyteller's yes.
   - Answer page: a person without an account answers an interview through a private link.
 - **Keepsake formats are data:** each is a JSON definition (inputs, page templates, writing style, length).
