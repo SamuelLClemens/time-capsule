@@ -68,6 +68,10 @@ jobs:
           persist-credentials: false
       - name: Screens at 375 and 1280 px, day and night, English and Hebrew
         run: python3 -I scripts/screens/run.py
+      # B4-AXE: axe-core (vendored, pinned, test only) on the same screens: zero violations.
+      - name: Accessibility with axe-core
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/axe_test.py
       # B4-UPD1: release A open with unsent words, release B published, return check; no reload, nothing lost, 375 px.
       - name: Update delivery test and past start addresses
         if: ${{ !cancelled() }}

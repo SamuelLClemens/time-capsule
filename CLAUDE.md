@@ -71,8 +71,8 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
 - A mic on every text box (speech becomes text) and a speaker on every text (read aloud). Captions for every
   spoken question. Silence never ends an answer: dictation is tap to start, tap Done; the hands-free
   interview asks "is there more?" after a long pause and moves on only on the person's word or Done.
-- axe-core (to be vendored under `tools/`, never shipped; not there yet on 2026-12-05): zero serious or critical
-  issues on every screen.
+- axe-core 4.14.1 is vendored in `tools/axe-core/` (pinned by SHA-256, never shipped); `python3 -I scripts/screens/axe_test.py`
+  runs it on every screen (CI job `screens`): zero violations.
 
 ## Product rules
 - Capture, then entries, collections and keepsakes. Entries belong to profiles; a parent owns child profiles.
