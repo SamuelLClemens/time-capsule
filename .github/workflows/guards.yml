@@ -39,6 +39,10 @@ jobs:
       - name: Migrations apply cleanly
         if: ${{ !cancelled() }}
         run: python3 -I scripts/test_migrations.py
+      # The destructive-migration guard: a clean file passes, each destructive statement fails, a marked one passes.
+      - name: migrations-safe guard test
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/test_migrations_safe.py
       # GitHub's secret scanning is not offered for private repositories on personal accounts, so gitleaks
       # scans the whole history instead. The binary is pinned by version and SHA-256 (GitHub's asset digest).
       - name: gitleaks (whole history)
@@ -64,6 +68,10 @@ jobs:
           persist-credentials: false
       - name: Screens at 375 and 1280 px, day and night, English and Hebrew
         run: python3 -I scripts/screens/run.py
+      # B4-UPD1: release A open with unsent words, release B published, return check; no reload, nothing lost, 375 px.
+      - name: Update delivery test and past start addresses
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/update_test.py
 
   main-via-pr:
     # GitHub Free has no branch rules for private repositories. This job fails when a commit reaches main

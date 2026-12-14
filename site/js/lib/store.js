@@ -26,6 +26,8 @@ import { createEntry, updateEntry } from './api.js';
 
 const KEY = 'tc.drafts';
 const SCHEMA_KEY = 'tc.schema';
+/** Device-level marker (not personal data, survives sign-out): the browser was already asked to keep our storage. */
+const PERSIST_KEY = 'tc.persistAsked';
 
 /** One function per schema version; each takes the stored document of the version before and returns the next. */
 const MIGRATIONS = [
@@ -83,6 +85,23 @@ function persist() {
 }
 
 /**
+ * Ask the browser once, when the first thing is saved on this device, not to evict our storage under pressure.
+ * Quiet by design: an unsupported browser, a refusal or an error changes nothing and shows nothing.
+ * @returns {void}
+ */
+export function requestPersistence() {
+  try {
+    if (localStorage.getItem(PERSIST_KEY)) return;
+    localStorage.setItem(PERSIST_KEY, '1');
+    const storage = navigator.storage;
+    if (!storage || typeof storage.persist !== 'function') return;
+    Promise.resolve(storage.persist()).catch(() => {});
+  } catch {
+    /* storage blocked or an old browser: drafts still work, they are just not marked persistent */
+  }
+}
+
+/**
  * @returns {boolean}  False when this device refused to keep drafts, so they last only until the page closes.
  */
 export function isDurable() {
@@ -124,6 +143,7 @@ export function saveDraft(draft) {
   const stored = { ...draft, rev: (old?.rev ?? 0) + 1, savedAt: Date.now() };
   doc.drafts[draft.id] = stored;
   persist();
+  requestPersistence();
   return stored;
 }
 

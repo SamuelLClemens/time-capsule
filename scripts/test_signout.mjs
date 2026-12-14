@@ -35,7 +35,7 @@ check('an offline upload keeps the words (they would be lost by sign-out)', stor
 await store.clearPersonalData();
 check('tc.drafts is gone after sign-out', !mem.has('tc.drafts'));
 check('tc.schema is gone after sign-out', !mem.has('tc.schema'));
-check('no tc.* key of the person remains', ![...mem.keys()].some((k) => k.startsWith('tc.') && k !== 'tc.lang'));
+check('no tc.* key of the person remains', ![...mem.keys()].some((k) => k.startsWith('tc.') && k !== 'tc.lang' && k !== 'tc.persistAsked'));
 check('the draft is gone from memory too', store.unsentDrafts().length === 0 && store.getDraft('abc') === undefined);
 check('reading the store again does not bring the keys back', (store.listDrafts(), !mem.has('tc.drafts') && !mem.has('tc.schema')));
 check('device preferences stay', mem.get('tc.lang') === 'he' && mem.get('be4now.textsize') === '150');

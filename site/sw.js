@@ -1,6 +1,6 @@
 /* Service worker: the offline app shell (slice 18). Media and queued captures arrive with their slices.
    VERSION is stamped by scripts/build-manifest.py; a changed file changes it, so the worker updates. */
-const VERSION = "8dece70458d2";
+const VERSION = "57753dcd86ca";
 const SHELL_PREFIX = 'be4now-shell-';
 const SHELL = SHELL_PREFIX + VERSION;
 // Media (voice clips, photos) will live in a cache named 'be4now-media'. A deploy never deletes it:
@@ -13,13 +13,20 @@ const SHELL = SHELL_PREFIX + VERSION;
 async function precache() {
   const res = await fetch('/asset-manifest.json', { cache: 'no-store' });
   const { files } = await res.json();
-  const urls = ['/', ...Object.keys(files).filter((f) => f !== 'index.html').map((f) => '/' + f)];
+  // asset-manifest.json is cached too, so the version line names the files this page is running, not the newest.
+  const urls = ['/', '/asset-manifest.json', ...Object.keys(files).filter((f) => f !== 'index.html').map((f) => '/' + f)];
   const cache = await caches.open(SHELL);
   await Promise.all(urls.map((u) => cache.add(new Request(u, { cache: 'reload' }))));
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+  // No skipWaiting here: a new worker waits until the person taps "Update" (message below) or closes the app, so
+  // it never takes over a page that is open, and the page never mixes files of two releases.
+  event.waitUntil(precache());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'skip-waiting') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
