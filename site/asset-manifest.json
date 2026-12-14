@@ -1,6 +1,6 @@
 {
  "files": {
-  "css/app.css": "9ceed356f554",
+  "css/app.css": "c997a0c7027f",
   "css/components.css": "2f415490033f",
   "css/entries.css": "bf1f69f37a1c",
   "css/tokens.css": "b8e530c80e74",
@@ -28,9 +28,9 @@
   "js/screens/entry.js": "c375f0a8acc9",
   "js/screens/home.js": "7f14c8252abf",
   "js/screens/signin.js": "ffed631f6823",
-  "js/screens/timeline.js": "029996df434a",
+  "js/screens/timeline.js": "60a5cb883906",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "52a96f3847ec"
+ "version": "a2e29e7e3eae"
 }

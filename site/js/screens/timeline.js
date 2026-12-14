@@ -7,7 +7,7 @@ import { getMe, listCollections, listEntries, purgeEntry, undeleteEntry } from '
 import { formatDate } from '../lib/dates.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { listDrafts, syncDrafts } from '../lib/store.js';
-import { button, el, screen, statusLine } from '../lib/ui.js';
+import { button, el, emblem, screen, statusLine } from '../lib/ui.js';
 
 const PAGE = 100;
 
@@ -123,7 +123,10 @@ export async function render(root) {
   };
   add(first.data.entries);
   status.textContent = '';
-  if (!list.children.length) status.textContent = t('timeline.empty');
+  if (!list.children.length) {
+    status.textContent = t('timeline.empty');
+    status.before(el('div', { class: 'empty-art' }, [emblem()])); // a picture and the next step, not only a line of text
+  }
   let offset = first.data.entries.length;
   more.hidden = first.data.entries.length < PAGE;
   more.addEventListener('click', async () => {
