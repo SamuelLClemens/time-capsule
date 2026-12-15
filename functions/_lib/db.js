@@ -7,6 +7,8 @@
  * @property {string} [AUTH_ISSUER]  The sign-in provider's issuer URL (variable).
  * @property {string} [AUTH_CLIENT_ID]  The provider application's client id (variable).
  * @property {string} [AUTH_CLIENT_SECRET]  The provider application's client secret (secret).
+ * @property {string} [AUTH_MGMT_CLIENT_ID]  Client id of the provider's Management API application, used only to delete a user (variable).
+ * @property {string} [AUTH_MGMT_CLIENT_SECRET]  Its client secret (secret). Unset until the owner creates it.
  * @property {string} [AUTH_ALLOWLIST]  Permitted emails, comma separated (secret). Empty refuses everyone.
  * @property {string} [RATE_LIMIT_WINDOW_SECONDS]  Window length for the sign-in limiter; tests only, unset in Cloudflare.
  * @property {string} [DEV_TEST_SIGNIN]  "1" enables the test sign-in on localhost only; never set in Cloudflare.

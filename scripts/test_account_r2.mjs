@@ -63,4 +63,54 @@ const sqls = batches[0] || [];
 check('the database delete is one batch of 6 statements, every one bound to the user id only', sqls.length === 6 && sqls.every((s) => s.args.length === 1 && s.args[0] === 'u1'));
 check('the order is versions, entries, collections, profiles, sessions, user', ['entry_versions', 'entries', 'collections', 'profiles', 'sessions', 'users'].every((t, i) => sqls[i] && sqls[i].sql.startsWith(`DELETE FROM ${t} `)));
 
+// B4-AUTH0-DELETE: the sign-in record is removed at the provider, with a mocked provider (no network).
+const calls = [];
+let providerUp = true;
+let deleteStatus = 204;
+globalThis.fetch = async (url, init = {}) => {
+  calls.push({ url: String(url), method: init.method, auth: init.headers && init.headers.Authorization, body: init.body });
+  if (String(url).endsWith('/oauth/token')) return providerUp ? new Response(JSON.stringify({ access_token: 'mgmt-token' }), { status: 200 }) : new Response('{}', { status: 500 });
+  return new Response(null, { status: deleteStatus });
+};
+const oidcDb = (sub) => ({
+  ...db,
+  prepare(sql) {
+    const stmt = db.prepare(sql);
+    if (sql.includes('FROM users')) stmt.first = async () => ({ provider: 'oidc', provider_sub: sub });
+    return stmt;
+  },
+  async batch(list) { batches.push(list.map((s) => ({ sql: s.sql, args: s.args }))); return []; },
+});
+const mgmt = { AUTH_ISSUER: 'https://tenant.eu.auth0.test/', AUTH_MGMT_CLIENT_ID: 'mgmt-id', AUTH_MGMT_CLIENT_SECRET: 'mgmt-secret' };
+
+batches.length = 0;
+let result = await deleteAccount({ DB: oidcDb('auth0|abc 1') }, user, candidates);
+check('without the Management API configured the delete still works and says so', result === 'not_configured' && calls.length === 0 && batches.length === 1);
+
+batches.length = 0;
+result = await deleteAccount({ DB: oidcDb('auth0|abc 1'), ...mgmt }, user, candidates);
+const del = calls.find((c) => c.method === 'DELETE');
+check('the provider record is deleted by its own id, URL-encoded, with the management token', result === 'removed' && del && del.url === 'https://tenant.eu.auth0.test/api/v2/users/auth0%7Cabc%201' && del.auth === 'Bearer mgmt-token');
+check('the token request uses the management application, not the sign-in one', JSON.parse(calls[0].body).client_id === 'mgmt-id' && JSON.parse(calls[0].body).audience === 'https://tenant.eu.auth0.test/api/v2/');
+check('the database rows are deleted after the provider record', batches.length === 1);
+
+deleteStatus = 404;
+batches.length = 0;
+result = await deleteAccount({ DB: oidcDb('auth0|gone'), ...mgmt }, user, candidates);
+check('a record the provider no longer has counts as removed', result === 'removed' && batches.length === 1);
+
+deleteStatus = 500;
+batches.length = 0;
+let threw = false;
+try { await deleteAccount({ DB: oidcDb('auth0|abc'), ...mgmt }, user, candidates); } catch { threw = true; }
+check('a provider failure stops the delete before any database row goes, so it can be repeated', threw && batches.length === 0);
+
+deleteStatus = 204; providerUp = false; batches.length = 0; threw = false;
+try { await deleteAccount({ DB: oidcDb('auth0|abc'), ...mgmt }, user, candidates); } catch { threw = true; }
+check('a failed management token also stops the delete with the rows in place', threw && batches.length === 0);
+
+providerUp = true; calls.length = 0; batches.length = 0;
+result = await deleteAccount({ DB: db, ...mgmt }, user, candidates);
+check('a test-login account has no provider record: nothing is called', result === 'not_applicable' && calls.length === 0 && batches.length === 1);
+
 process.exit(failed ? 1 : 0);

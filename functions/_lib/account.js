@@ -5,6 +5,7 @@
  * row of another person can never be reached, however an id is chosen. Not in LIB_PLUMBING on purpose.
  */
 import { canAccess } from './access.js';
+import { providerRemovalConfigured, removeProviderUser } from './provider.js';
 import { makeZip } from './zip.js';
 
 /** @typedef {import('./db.js').Env} Env */
@@ -154,11 +155,24 @@ async function deleteMedia(env, profiles) {
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {Profile[]} candidates  The caller's profiles from `accessibleProfiles`.
- * @returns {Promise<void>}
+ * @returns {Promise<'removed' | 'not_configured' | 'not_applicable'>}  What happened at the sign-in provider. The
+ *   provider record goes after the media and before the database rows: a failure there throws with the user row
+ *   still in place, so the same call can be repeated; a user the provider no longer has counts as removed.
  */
 export async function deleteAccount(env, user, candidates) {
   const profiles = await ownedProfiles(env, user, candidates);
   await deleteMedia(env, profiles);
+  const account = await db(env).prepare('SELECT provider, provider_sub FROM users WHERE id = ?').bind(user.id).first();
+  /** @type {'removed' | 'not_configured' | 'not_applicable'} */
+  let provider = 'not_applicable';
+  if (account && account.provider === 'oidc' && account.provider_sub) {
+    if (providerRemovalConfigured(env)) {
+      await removeProviderUser(env, String(account.provider_sub));
+      provider = 'removed';
+    } else {
+      provider = 'not_configured';
+    }
+  }
   // SQL stays a fixed string (the api_access guard); the user's profiles are always `profiles WHERE user_id = ?`.
   await db(env).batch([
     db(env).prepare('DELETE FROM entry_versions WHERE entry_id IN (SELECT e.id FROM entries e WHERE e.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1) OR e.collection_id IN (SELECT c.id FROM collections c WHERE c.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)))').bind(user.id),
@@ -168,4 +182,5 @@ export async function deleteAccount(env, user, candidates) {
     db(env).prepare('DELETE FROM sessions WHERE user_id = ?1').bind(user.id),
     db(env).prepare('DELETE FROM users WHERE id = ?1').bind(user.id),
   ]);
+  return provider;
 }
