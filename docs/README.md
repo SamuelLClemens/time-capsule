@@ -13,6 +13,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `AUDIT-2026-12-09.md`: Score 1 (6.15 of 10), the 29-slice plan, the empty Build log and Score 2.
 - `plan/plan-to-9-2026-12-14.md`: the Fable plan to 9 on all 16 criteria, build order and owner list.
 - `SCORE-2026-12-14.md`: the 16-criteria score, the plan to 9 and the harvest items of 2026-12-14.
+- `MEASURE-2026-12-15.md`: first-run taps, dead code, duplicates and the live network log against the privacy draft.
 - `design-review-2026-12-14.md`: the ten-point design review at 375 px and what it fixed.
 - `audit-2026-12-09-detail.md`: part 2: evidence for re-scored categories, and each slice's goal, files and dependencies.
 

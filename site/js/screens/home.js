@@ -1,6 +1,8 @@
 /** Home: the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { el, emblem } from '../lib/ui.js';
+import { todaysQuestion } from '../lib/ask.js';
+import { unsentDrafts } from '../lib/store.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
 /**
@@ -14,6 +16,16 @@ export async function render(root, options = {}) {
     el('span', { class: 'emblem__art' }, [emblem()]),
     el('span', { class: 'emblem__label' }, [t('home.start')]),
   ]);
+
+  // The question of the day, and the way back to words typed but not yet saved online.
+  const q = todaysQuestion();
+  const card = el('section', { class: 'ask', 'aria-labelledby': 'ask-title' }, [
+    el('h2', { class: 'ask__title', id: 'ask-title' }, [t('ask.title')]),
+    el('p', { class: 'ask__text' }, [t(`ask.q${q}`)]),
+    el('a', { class: 'btn', href: `#entry?ask=${q}` }, [t('ask.answer')]),
+  ]);
+  const unsent = unsentDrafts()[0];
+  const keep = unsent ? el('a', { class: 'btn', href: `#entry?id=${encodeURIComponent(unsent.id)}` }, [t('home.continue')]) : null;
 
   const picker = /** @type {HTMLSelectElement} */ (el('select', { class: 'foot__select', id: 'language' }));
   for (const lang of listLanguages()) {
@@ -44,7 +56,7 @@ export async function render(root, options = {}) {
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, [start, el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')])]),
+          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), card]),
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
