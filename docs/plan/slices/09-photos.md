@@ -16,7 +16,14 @@ Read also: `docs/plan/product.md`, `docs/plan/data.md`, `docs/plan/security.md`.
   read, delete); `_lib/media.js` refuses any JPEG that carries EXIF, XMP, IPTC, ICC or a comment (a segment walk, so a
   crafted upload cannot bypass the browser); photos are erased with the account, with delete for good, and by the 30-day
   purge job (the purge Worker now also binds R2). Tests: `scripts/test_media.mjs`, `media_tests` in `scripts/test_api.py`.
-- **9b, browser (open):** `site/js/lib/photos.js` (EXIF date and place read before the re-encode, orientation kept, strip by
-  canvas), the entry screen, strings, 375 px proof. "Three phone photos appear on desktop with their dates" needs a real
-  phone: UNKNOWN until then.
+- **9b, browser (2026-12-16):** `site/js/lib/photos.js` (hand-written EXIF reader for both byte orders, date and place read
+  from the original; re-encode through a canvas with the orientation applied; `stripJpeg` then removes any APP1 to APP15
+  and comment segment a browser adds, so the copy always passes the server check), `site/js/screens/entry-photos.js`
+  (Add photos after the first save, thumbnails with dates and alt text, Remove, a place box that is off by default and
+  absent for a child profile), `photos.*` strings in en and he, `api.js` calls. Tests: `scripts/test_photos_exif.mjs`
+  (21 checks, run from `test_api.py`) and `scripts/screens/photo_flow.py` (16 checks in a real browser at 375 px, CI step
+  "Photo flow"). "Three phone photos appear on desktop with their dates" needs a real phone: UNKNOWN until then.
+- **Open, not built:** Undo for a removed photo (the server erases at once; the accessibility floor prefers undo), photos
+  shown on the timeline, an offline upload queue (slice 18; today a failed upload says so and asks to choose it again),
+  other languages' strings (the i18n guard compares en and he only today).
 

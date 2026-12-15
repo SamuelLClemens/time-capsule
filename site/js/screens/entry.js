@@ -2,7 +2,8 @@
  * Entry: write a story, give its date, change it later, delete it (with Undo on the timeline) and bring an
  * earlier version back. The words are kept on this device on every keystroke (lib/store.js) and uploaded when
  * the person presses Save, so nothing typed is lost to a reload, an update or a lost connection.
- * Microphone and read-aloud controls arrive with the voice slice; until then this screen has none.
+ * Photos are in entry-photos.js. Microphone and read-aloud controls arrive with the voice slice; until then this
+ * screen has none.
  */
 import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
 import { formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
@@ -10,6 +11,7 @@ import { validQuestion } from '../lib/ask.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
+import { photosSection } from './entry-photos.js';
 
 /**
  * A select with a first "not sure" choice.
@@ -87,6 +89,7 @@ export async function render(root) {
   const save = button(t('entry.save'), { tone: 'primary' });
   const another = el('a', { class: 'btn btn--primary', href: '#entry', hidden: '' }, [t('entry.another')]);
   const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
+  const photos = photosSection(id, status);
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
 
   /** Show the version list (only for a story that is on the server). */
@@ -126,6 +129,7 @@ export async function render(root) {
       onServer = true;
       del.hidden = false;
       serverText = area.value;
+      photos.refresh(true);
       history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     }
     return result;
@@ -194,7 +198,8 @@ export async function render(root) {
   ]);
   if (notice) status.textContent = notice;
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, photos.node, del, versions, back], { wide: true, skip: t('nav.skip') });
   if (!asked) area.focus();
   await showVersions();
+  await photos.refresh(onServer);
 }
