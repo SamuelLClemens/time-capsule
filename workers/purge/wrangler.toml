@@ -1,0 +1,13 @@
+# Scheduled Worker "be4now-purge" (B4-PURGE). Not deployed until the owner says yes. Same D1 database as the site;
+# the identifier is not a secret. Run daily at 03:15 UTC.
+name = "be4now-purge"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["15 3 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "be4now"
+database_id = "5808118b-c4a5-40e0-9957-ac8a2a513d26"
