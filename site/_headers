@@ -15,7 +15,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: microphone=(self), camera=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=15552000; includeSubDomains
   X-Robots-Tag: noindex
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin

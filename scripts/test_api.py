@@ -524,6 +524,10 @@ def main():
             open_cors = ["cors"] if "access-control-allow-origin" in got else []
             check(f"security headers on {method} {path}", not (missing or wrong or open_cors) and want in (None, status),
                   f"{status} {missing + wrong + open_cors}")
+        hsts = "max-age=15552000; includeSubDomains"  # owner decision 2026-12-14: 6 months, subdomains, no preload (B4-HSTS)
+        check("every API answer sends HSTS for 6 months with subdomains and no preload",
+              all(a.headers(m, p, None)[1].get("strict-transport-security") == hsts for m, p in (("GET", "/api/health"), ("GET", "/api/me"))))
+        check("site/_headers sends the same HSTS value", f"Strict-Transport-Security: {hsts}\n" in (ROOT / "site" / "_headers").read_text(encoding="utf-8"))
         status, got = anon.headers("GET", "/")
         check("the page keeps its own policy and sends no open CORS header",
               "script-src 'self'" in got.get("content-security-policy", "") and "access-control-allow-origin" not in got,

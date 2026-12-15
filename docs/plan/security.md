@@ -5,7 +5,7 @@
 - HttpOnly, Secure, SameSite=Lax session cookie; session tokens stored hashed; Origin check on writes.
 - A strict CSP in `site/_headers` (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`),
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a Permissions-Policy that allows
-  only the microphone, camera and geolocation the app uses, and HSTS.
+  only the microphone, camera and geolocation the app uses, and HSTS (`max-age=15552000; includeSubDomains`, no preload, owner decision 2026-12-14, B4-HSTS; in `site/_headers` and `functions/api/_middleware.js`).
   Since 2026-12-05 (scores slice) also `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin` and
   `Cross-Origin-Resource-Policy: same-origin`, a real `site/robots.txt` (allow all, so crawlers can read the
   `noindex` header) and a meta description that repeats the manifest's line. Lighthouse SEO stays low on purpose
