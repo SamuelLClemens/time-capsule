@@ -131,7 +131,7 @@ Also idle, found 2026-12-05: `epic-wilbur-215b81` (`feat/slice-7-screens`), `sli
 are gone. They are listed for your decision as well; Claude will not remove them without your yes.
 
 ## Other open owner items (no walkthrough yet)
-- HSTS with `includeSubDomains`, and a rate-limit rule for `/api/auth/login` (audit S5, S2).
+- HSTS is now sent by the code itself (6 months, `includeSubDomains`, no preload, your decision of 2026-12-14); no zone setting is needed. Still open: a rate-limit rule for `/api/auth/login` (audit S5, S2).
 - Commit email: keep the personal address or switch to the GitHub no-reply address (audit S8).
 - A real phone test of the installed app (slice 18).
 - The registrar holder and renewal date of `be4now.com`.
