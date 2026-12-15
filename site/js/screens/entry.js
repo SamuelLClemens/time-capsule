@@ -6,6 +6,7 @@
  */
 import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
 import { formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
+import { validQuestion } from '../lib/ask.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
@@ -84,6 +85,7 @@ export async function render(root) {
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
   const save = button(t('entry.save'), { tone: 'primary' });
+  const another = el('a', { class: 'btn btn--primary', href: '#entry', hidden: '' }, [t('entry.another')]);
   const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
 
@@ -135,6 +137,8 @@ export async function render(root) {
     const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: 'entry.savedSignedOut', error: 'entry.saveError', invalid: '' }[result];
     if (words) status.textContent = t(words);
     signin.hidden = result !== 'signedout';
+    // After a save the one filled button names the next step.
+    if (result === 'saved' || result === 'offline' || result === 'signedout') { another.hidden = false; save.classList.remove('btn--primary'); }
     if (result === 'saved') { notice = ''; await showVersions(); }
     save.disabled = false;
   });
@@ -181,14 +185,16 @@ export async function render(root) {
     el('p', { class: 'field__hint' }, [t('entry.whenHint')]),
     el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year]), month.box, day.box]),
   ]);
+  const asking = asked ? null : validQuestion(new URLSearchParams(location.hash.split('?')[1] || '').get('ask'));
   const story = el('div', { class: 'field' }, [
+    ...(asking ? [el('p', { class: 'ask__text', id: 'ask-line' }, [`${t('ask.title')}: ${t(`ask.q${asking}`)}`])] : []),
     el('label', { class: 'field__label', for: 'story' }, [t('entry.story')]),
     el('p', { class: 'field__hint', id: 'story-hint' }, [t('entry.storyHint')]),
     area,
   ]);
   if (notice) status.textContent = notice;
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, del, versions, back], { wide: true, skip: t('nav.skip') });
   if (!asked) area.focus();
   await showVersions();
 }

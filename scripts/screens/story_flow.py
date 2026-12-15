@@ -94,11 +94,15 @@ def flow(cdp, base):
     open_page(cdp, base, "entry")
     run.check("kept: typed words are back after leaving the app", cdp.value("document.getElementById('story').value") == WORDS, cdp.value("document.getElementById('story').value"))
     run.check("kept: a notice says so", "kept the words" in (cdp.value("document.querySelector('.status').textContent") or ""))
+    open_page(cdp, base, "home")
+    run.check("home: reopening the app offers to continue the kept words", "Continue your story" in (cdp.value("document.querySelector('a[href^=\"#entry?id=\"]') && document.querySelector('a[href^=\"#entry?id=\"]').textContent") or ""))
+    open_page(cdp, base, "entry")
     # Save, then Back: the counted taps.
     run.check("save: Save tapped", tap(cdp, "button.btn--primary"))
     cdp.sleep(700)
     run.check("save: the story is stored", len(STORIES) == 1 and next(iter(STORIES.values()))["text"] == WORDS)
     run.check("save: the screen says it is saved", "Saved" in (cdp.value("document.querySelector('.status').textContent") or ""))
+    run.check("next step: one filled button, and it names the next step", cdp.value("[...document.querySelectorAll('.btn--primary')].filter(e => !e.hidden).map(e => e.textContent).join('|')") == "Tell another story")
     run.check("back: Back to my stories tapped", tap(cdp, "a.btn[href='#timeline']"))
     cdp.sleep(900)
     run.check("timeline: the new story is listed", WORDS[:20] in (cdp.value("document.querySelector('.entry-list').textContent") or ""))
@@ -108,8 +112,15 @@ def flow(cdp, base):
     open_page(cdp, base, f"entry?id={sid}")
     run.check("deep link: the story opens with its words", cdp.value("document.getElementById('story').value") == WORDS)
     run.check("deep link: Back leads to the timeline", tap(cdp, "a.btn[href='#timeline']") and cdp.value("location.hash") == "#timeline")
+    # The question of the day: on Home, and above the writing area after "Answer it".
+    open_page(cdp, base, "home")
+    run.check("home: today's question is shown", len((cdp.value("(document.querySelector('.ask__text') || {}).textContent") or "")) > 10)
+    run.check("home: Answer it tapped", tap(cdp, ".ask a.btn"))
+    cdp.sleep(500)
+    run.check("question: shown above the writing area", "Today's question" in (cdp.value("(document.getElementById('ask-line') || {}).textContent") or ""))
+    open_page(cdp, base, "home")
     m = cdp.value(run.MEASURE)
-    run.check("timeline: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:200])
+    run.check("home: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:200])
 
 
 def main():
