@@ -202,3 +202,57 @@ export async function exportAccount() {
 export function deleteAccount() {
   return call('POST', '/api/account/delete', { confirm: 'delete' });
 }
+
+/**
+ * @typedef {Object} Photo
+ * @property {string} id
+ * @property {string} entry_id
+ * @property {number} bytes
+ * @property {number} width
+ * @property {number} height
+ * @property {string | null} taken_at  YYYY-MM-DD or null.
+ * @property {number | null} lat  Only present when the person chose to keep the place.
+ * @property {number | null} lng
+ */
+
+/**
+ * The photos of one story, oldest first.
+ * @param {string} entryId
+ * @returns {Promise<ApiResult<{ photos: Photo[] }>>}
+ */
+export function listPhotos(entryId) {
+  return call('GET', `/api/media?entry=${encodeURIComponent(entryId)}`);
+}
+
+/**
+ * Upload one clean JPEG to a saved story. The photo id is chosen here, so sending it again changes nothing.
+ * @param {{ id: string, entryId: string, blob: Blob, takenAt: string | null, place: { lat: number, lng: number } | null }} photo
+ * @returns {Promise<ApiResult<{ photo: Photo }>>}
+ */
+export async function uploadPhoto(photo) {
+  try {
+    const form = new FormData();
+    form.set('id', photo.id);
+    form.set('entry_id', photo.entryId);
+    if (photo.takenAt) form.set('taken_at', photo.takenAt);
+    if (photo.place) {
+      form.set('lat', photo.place.lat.toFixed(5));
+      form.set('lng', photo.place.lng.toFixed(5));
+    }
+    form.set('file', photo.blob, 'photo.jpg');
+    const res = await fetch('/api/media', { method: 'POST', body: form, credentials: 'same-origin' });
+    if (!res.ok) return { ok: false, status: res.status, data: null };
+    return { ok: true, status: res.status, data: await res.json() };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
+}
+
+/**
+ * Remove one photo for good (its picture file is erased too).
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function deletePhoto(id) {
+  return call('DELETE', `/api/media/${encodeURIComponent(id)}`);
+}

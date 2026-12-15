@@ -160,5 +160,26 @@
     "q8": "What did you want to be when you were small?",
     "q9": "Describe a journey, short or long, that stayed with you.",
     "q10": "What is something you learned from an older person?"
+  },
+  "photos": {
+    "title": "Photos",
+    "hint": "Photos stay private to you. The copy we keep has no hidden details: the camera information is removed.",
+    "saveFirst": "Save the story first. Then you can add photos to it.",
+    "add": "Add photos",
+    "place": "Also keep where each photo was taken",
+    "placeHint": "Off unless you tick it. Only places stored in the photo are used.",
+    "adding": "Adding photo",
+    "of": "of",
+    "added": "Photos added.",
+    "failed": "One photo could not be added. Nothing was lost: choose it again.",
+    "unreadable": "This file could not be read as a picture. Try a JPEG or PNG.",
+    "remove": "Remove this photo",
+    "removed": "Photo removed.",
+    "removeFailed": "The photo could not be removed. Try again.",
+    "alt": "Photo",
+    "taken": "Taken",
+    "none": "No photos yet.",
+    "tooMany": "This story has the most photos it can hold.",
+    "listFailed": "The photos could not be loaded just now."
   }
 }

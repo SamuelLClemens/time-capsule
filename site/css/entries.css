@@ -79,3 +79,12 @@
 .ask { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-inline-size: var(--measure-story); padding: var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-2); text-align: center; }
 .ask__title { margin: 0; font-family: var(--font-display); font-size: var(--text-l); line-height: var(--leading-heading); }
 .ask__text { margin: 0; line-height: var(--leading-body); }
+
+/* Photos on the entry screen */
+.photos { display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }
+.photos__tick { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--tap); font-weight: var(--weight-bold); cursor: pointer; }
+.photos__tick input { inline-size: var(--tap); block-size: var(--tap); flex: none; accent-color: var(--action-fill); }
+.photos__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-4); }
+.photo { display: flex; flex-direction: column; gap: var(--space-2); border: var(--frame) solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface); padding: var(--space-3); min-inline-size: 0; }
+.photo__img { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-2); }
+.photo__when { margin: 0; overflow-wrap: anywhere; }

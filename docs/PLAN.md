@@ -84,7 +84,7 @@ GitHub issue; its PR says `Closes #<issue>`.
 |---|---|---|---|---|
 | 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries, with every version kept; see them on a Today timeline. | built (PRs 82 and the screens PR); open: the owner applies migration 0003 to production | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
 | 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | planned | [#15](https://github.com/SamuelLClemens/time-capsule/issues/15) |
-| 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | planned | [#16](https://github.com/SamuelLClemens/time-capsule/issues/16) |
+| 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | built (9a, 9b) | [#16](https://github.com/SamuelLClemens/time-capsule/issues/16) |
 | 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview that asks one question at a time, hands-free or typed, follows the person's lead and never presses. | planned | [#17](https://github.com/SamuelLClemens/time-capsule/issues/17) |
 | 11 | [Story writer and editing](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words, which the person changes by typing, by telling the AI, or by confirming its questions. | planned | [#18](https://github.com/SamuelLClemens/time-capsule/issues/18) |
 | 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | planned | [#19](https://github.com/SamuelLClemens/time-capsule/issues/19) |
