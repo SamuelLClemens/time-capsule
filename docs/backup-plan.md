@@ -62,6 +62,7 @@ tech-insider.org 2026 comparison). Amazon S3 was not assessed: its pricing page 
 - Disaster order: bad change, use Time Travel first (minutes); lost account, use the B2 copy.
 
 ## 4b. The 30-day deletion promise: what the plan delivers
+Built 2026-12-15 (B4-PURGE, code and test only, not deployed): `functions/_lib/purge.js` erases a story and its versions once it has been deleted 30 days; `workers/purge/` runs it daily (03:15 UTC); `migrations/0005_purge_log.sql` records only the id and the day. Test: `scripts/test_purge.mjs` (29 days kept, 30 and 31 erased). Live after: migration 0005 applied (owner yes) and the Worker deployed (owner yes).
 Rule: a person's deleted data is gone from every safety copy within 30 days of the deletion.
 | Place that can hold deleted data | Longest it keeps it | Meets 30 days? |
 |---|---|---|
