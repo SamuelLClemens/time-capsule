@@ -135,3 +135,11 @@ are gone. They are listed for your decision as well; Claude will not remove them
 - Commit email: keep the personal address or switch to the GitHub no-reply address (audit S8).
 - A real phone test of the installed app (slice 18).
 - The registrar holder and renewal date of `be4now.com`.
+
+## Optional: remove the sign-in record when an account is deleted (B4-AUTH0-DELETE)
+The code is ready and does nothing until these are set. Without them, deleting an account removes all data
+here but leaves the login at Auth0, and the answer says `not_configured`.
+1. In Auth0 open **Applications**, **Create Application**, type **Machine to Machine**, name it `be4now-delete`.
+2. Authorise it for the **Auth0 Management API** with the single permission `delete:users`.
+3. In Cloudflare add `AUTH_MGMT_CLIENT_ID` (Variable) and `AUTH_MGMT_CLIENT_SECRET` (Secret) from that
+   application. Type them yourself; never paste them in chat. Redeploy.
