@@ -39,4 +39,19 @@ const later = await purgeExpired(env, now + 2 * day);
 check('two days later the 29-day story is erased too', later.erased === 1 && !has('new29') && has('alive'));
 const restored = (() => { add('back', now - 40 * day); sqlite.exec("UPDATE entries SET deleted_at = NULL WHERE id = 'back'"); return true; })();
 check('a story that was restored is never touched', restored && (await purgeExpired(env, now + 2 * day)).erased === 0 && has('back'));
+
+// Slice 9: photos go with the story. Objects first; with no bucket bound the story is kept for the next run.
+const objects = new Set(['p/p/photos/m1.jpg', 'p/p/photos/m2.jpg', 'p/p/photos/keep.jpg']);
+const bucket = { async delete(k) { for (const key of [].concat(k)) objects.delete(key); } };
+const photo = (id, entry) => sqlite.exec(`INSERT INTO media (id, profile_id, entry_id, kind, r2_key, bytes, created_at) VALUES ('${id}','p','${entry}','photo','p/p/photos/${id}.jpg',10,1)`);
+add('ph1', now - 40 * day); add('ph2', now - 40 * day); add('phalive', null);
+photo('m1', 'ph1'); photo('m2', 'ph1'); photo('keep', 'phalive');
+let threw = false;
+try { await purgeExpired(env, now + 2 * day); } catch { threw = true; }
+check('photos on record and no bucket bound: the job stops and keeps the story', threw && has('ph1') && sqlite.prepare("SELECT COUNT(*) AS n FROM media WHERE entry_id = 'ph1'").get().n === 2);
+const withBucket = { ...env, MEDIA: bucket };
+const r3 = await purgeExpired(withBucket, now + 2 * day);
+check('with the bucket the story, its photo rows and its objects are erased', r3.erased >= 2 && !has('ph1') && !has('ph2')
+  && sqlite.prepare("SELECT COUNT(*) AS n FROM media WHERE entry_id = 'ph1'").get().n === 0 && !objects.has('p/p/photos/m1.jpg') && !objects.has('p/p/photos/m2.jpg'));
+check('the photo of a story that is not deleted is untouched', objects.has('p/p/photos/keep.jpg') && sqlite.prepare("SELECT COUNT(*) AS n FROM media WHERE entry_id = 'phalive'").get().n === 1);
 process.exit(failed ? 1 : 0);

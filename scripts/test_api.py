@@ -435,6 +435,90 @@ def health_limit_tests(port):
     check("another client is not limited on health", hit("203.0.113.22")[0] == 200)
 
 
+def tiny_jpeg(extra=b"", w=64, h=48):
+    """A structurally valid JPEG built from raw bytes (no image library on this Python): JFIF, tables, frame, scan."""
+    def seg(m, body):
+        return bytes([0xFF, m]) + (len(body) + 2).to_bytes(2, "big") + body
+    return (b"\xff\xd8" + seg(0xE0, b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00") + extra + seg(0xDB, b"\x00" + b"\x08" * 64)
+            + seg(0xC0, bytes([8]) + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x01\x01\x11\x00") + seg(0xC4, b"\x00" + b"\x00" * 16 + b"\x00")
+            + seg(0xDA, b"\x01\x01\x00\x00\x3f\x00") + b"\x12\xff\x00\x34\xff\xd0\x56\xff\xd9")
+
+
+def upload(client, entry, photo_id, data, **fields):
+    """POST /api/media as multipart form data; returns (status, parsed body)."""
+    boundary = "----tc" + secrets.token_hex(8)
+    parts = {"entry_id": entry, "id": photo_id, **fields}
+    body = b""
+    for k, v in parts.items():
+        body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+    body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"p.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    conn = http.client.HTTPConnection("127.0.0.1", client.port, timeout=30)
+    conn.request("POST", "/api/media", body=body, headers={
+        "Cookie": "; ".join(f"{k}={v}" for k, v in client.cookies.items()), "Origin": f"http://127.0.0.1:{client.port}",
+        "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    res = conn.getresponse()
+    text = res.read().decode()
+    conn.close()
+    try:
+        return res.status, json.loads(text) if text else None
+    except ValueError:
+        return res.status, text
+
+
+def raw_get(client, path):
+    """GET a path and return (status, headers, bytes)."""
+    conn = http.client.HTTPConnection("127.0.0.1", client.port, timeout=30)
+    conn.request("GET", path, headers={"Cookie": "; ".join(f"{k}={v}" for k, v in client.cookies.items())})
+    res = conn.getresponse()
+    data = res.read()
+    conn.close()
+    return res.status, {k.lower(): v for k, v in res.getheaders()}, data
+
+
+def r2_objects(persist):
+    """How many objects the local scratch bucket holds (files under a blobs folder of the R2 store)."""
+    return sum(1 for p in glob.glob(os.path.join(persist, "**", "blobs", "*"), recursive=True) if os.path.isfile(p))
+
+
+def media_tests(port, persist, a, b, pa):
+    """Slice 9: a photo is stored without metadata, served only to its owner, and erased with its story."""
+    time.sleep(3.5)  # a fresh window for the upload limiter
+    new_id = lambda: secrets.token_urlsafe(16)
+    anon = Client(port)
+    entry, other = new_id(), new_id()
+    a.call("POST", "/api/entries", {"id": entry, "profile_id": pa, "occurred_at": "2010", "text": "photo story"})
+    before = r2_objects(persist)
+    p1, p2 = new_id(), new_id()
+    status, ph = upload(a, entry, p1, tiny_jpeg(), taken_at="2010-06-01")
+    check("A uploads a clean JPEG to A's story", status == 201 and ph["width"] == 64 and ph["height"] == 48 and ph["lat"] is None, f"{status} {ph}")
+    check("the same id again changes nothing (200)", upload(a, entry, p1, tiny_jpeg())[0] == 200 and r2_objects(persist) == before + 1)
+    status, ph2 = upload(a, entry, p2, tiny_jpeg(), lat="32.0853123", lng="34.7818")
+    check("a place is kept only because it was sent, rounded to 5 decimals", status == 201 and ph2["lat"] == 32.08531, f"{status} {ph2}")
+    status, body = upload(a, entry, new_id(), tiny_jpeg(b"\xff\xe1\x00\x0aExif\x00\x00ab"))
+    check("a JPEG that carries EXIF is refused (400)", status == 400, f"{status} {body}")
+    status, body = upload(a, entry, new_id(), b"not an image at all")
+    check("a file that is not a JPEG is refused (400)", status == 400, f"{status} {body}")
+    check("a refused upload stored nothing", r2_objects(persist) == before + 2)
+    check("a latitude without a longitude is refused", upload(a, entry, new_id(), tiny_jpeg(), lat="32.1")[0] == 400)
+    check("B cannot add a photo to A's story (404)", upload(b, entry, new_id(), tiny_jpeg())[0] == 404)
+    check("B cannot reuse A's photo id (404)", upload(b, other, p1, tiny_jpeg())[0] == 404)
+    status, got, data = raw_get(a, f"/api/media/{p1}")
+    check("A reads the stored copy: JPEG, private, no EXIF bytes", status == 200 and got.get("content-type") == "image/jpeg"
+          and "no-store" in got.get("cache-control", "") and data[:2] == b"\xff\xd8" and b"Exif" not in data and b"xmpmeta" not in data, f"{status} {got}")
+    check("signed out the photo is 401", raw_get(anon, f"/api/media/{p1}")[0] == 401)
+    status, _, _ = raw_get(b, f"/api/media/{p1}")
+    check("B gets 404 for A's photo, the same as for a missing one", status == 404 and raw_get(b, f"/api/media/{new_id()}")[0] == 404)
+    check("A lists the story's two photos", len(a.call("GET", f"/api/media?entry={entry}")[1]["photos"]) == 2)
+    check("B cannot list A's story's photos (404)", b.call("GET", f"/api/media?entry={entry}")[0] == 404)
+    check("B cannot delete A's photo (404)", b.call("DELETE", f"/api/media/{p1}")[0] == 404 and raw_get(a, f"/api/media/{p1}")[0] == 200)
+    check("A deletes one photo", a.call("DELETE", f"/api/media/{p2}")[0] == 200 and raw_get(a, f"/api/media/{p2}")[0] == 404 and r2_objects(persist) == before + 1)
+    a.call("DELETE", f"/api/entries/{entry}")
+    check("a soft-deleted story keeps its photo for Undo", raw_get(a, f"/api/media/{p1}")[0] == 200)
+    check("delete for good erases the story, its photo row and its object", a.call("POST", f"/api/entries/{entry}/purge")[0] in (200, 204)
+          and db_count(persist, "SELECT COUNT(*) FROM media WHERE entry_id = ?", entry) == 0 and r2_objects(persist) == before)
+    check("the photo is gone afterwards (404)", raw_get(a, f"/api/media/{p1}")[0] == 404)
+
+
 def main():
     env = dict(os.environ)
     if not shutil.which("node") and NODE_BIN.exists():
@@ -505,6 +589,7 @@ def main():
         check("B cannot read A's child profile", b.call("GET", f"/api/profiles/{child['id']}")[0] == 404)
 
         entry_tests(a, b, pa, pb, child["id"])
+        media_tests(port, persist, a, b, pa)
         account_tests(port, persist, a, b, pa, pb, child["id"], a_mail, c_mail)
         for path in ("/privacy", "/privacy.html", "/privacy/", "/tools/privacy-preview/", "/docs/plan/privacy-draft.md"):
             check(f"the hidden privacy draft is not reachable: {path} is 404", anon.call("GET", path)[0] == 404, path)
@@ -556,6 +641,9 @@ def main():
         check("the 30-day purge job (scripts/test_purge.mjs) all passes", purge.returncode == 0, purge.stderr[-300:])
         out = subprocess.run(["node", "scripts/test_signout.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(out.stdout.rstrip())
+        media = subprocess.run(["node", "--no-warnings", "scripts/test_media.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(media.stdout.rstrip())
+        check("the photo checks (scripts/test_media.mjs) all pass", media.returncode == 0, media.stderr[-300:])
         r2 = subprocess.run(["node", "scripts/test_account_r2.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(r2.stdout.rstrip())
         check("export and delete touch only the user's own storage prefixes (scripts/test_account_r2.mjs)", r2.returncode == 0, r2.stderr[-300:])
