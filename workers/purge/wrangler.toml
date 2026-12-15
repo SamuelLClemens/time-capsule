@@ -11,3 +11,8 @@ crons = ["15 3 * * *"]
 binding = "DB"
 database_name = "be4now"
 database_id = "5808118b-c4a5-40e0-9957-ac8a2a513d26"
+
+# Photos of an erased story go with it. Same private bucket as the site; the name is not a secret.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "be4now-media"

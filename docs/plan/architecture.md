@@ -47,6 +47,7 @@ and F4; backup is slice B4-P3). Each migration only adds tables and sets `app_me
 | `0001_init.sql` | Creates `app_meta` (key and value) and sets `schema` = 1. | Applied per slice 5 notes ("remote migration 0001 applied"); not re-checked, so unknown, owner check AU2. |
 | `0002_sessions.sql` | Creates `users`, `sessions` (hash of the cookie token only), `profiles` and `auth_attempts`; sets `schema` = 2. | Unknown, owner check AU2. |
 | `0003_entries.sql` | Creates `collections`, `entries` and `entry_versions` with indexes; sets `schema` = 3. | Unknown, owner check AU2. `docs/HANDOFF.md` says it was not applied on 2026-12-05. |
+| `0006_media.sql` | Creates `media` (one row per stored photo; the file is a private R2 object under `p/<profile>/photos/`); sets `schema` = 6. Not applied live: owner's yes needed (0004 and 0005 as well). | Not applied. |
 
 The repository cannot tell which migrations the live database holds. Do not query it to find out: the owner
 checks in the dashboard (AU2).

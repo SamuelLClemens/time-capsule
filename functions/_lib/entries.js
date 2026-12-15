@@ -5,6 +5,7 @@
  */
 import { b64url } from './crypto.js';
 import { canAccess } from './access.js';
+import { eraseEntryMedia } from './media_erase.js';
 
 /** @typedef {import('./db.js').Env} Env */
 /** @typedef {import('./session.js').User} User */
@@ -250,6 +251,7 @@ export async function deleteEntry(env, user, id) {
  */
 export async function purgeEntry(env, user, id) {
   if (!(await canAccess(env, user, 'entry', id, 'write'))) return false;
+  await eraseEntryMedia(env, id);
   await db(env).batch([
     db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
     db(env).prepare('DELETE FROM entries WHERE id = ?').bind(id),

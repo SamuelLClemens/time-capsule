@@ -1,3 +1,5 @@
+import { eraseEntryMedia } from './media_erase.js';
+
 /**
  * @param {import('./db.js').Env} env  The environment.
  * @returns {D1Database}  The bound database (the Worker binds it; a missing binding fails loudly).
@@ -28,6 +30,7 @@ export async function purgeExpired(env, nowSeconds = Math.floor(Date.now() / 100
   const rows = await db(env).prepare('SELECT id FROM entries WHERE deleted_at IS NOT NULL AND deleted_at <= ? LIMIT 500').bind(cutoff).all();
   const ids = /** @type {{ id: string }[]} */ (rows.results ?? []).map((r) => r.id);
   for (const id of ids) {
+    await eraseEntryMedia(env, id); // photos first; a failure here keeps the story for the next run
     await db(env).batch([
       db(env).prepare('INSERT OR IGNORE INTO purge_log (entry_id, purged_at) VALUES (?, ?)').bind(id, nowSeconds),
       db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
