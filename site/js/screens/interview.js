@@ -7,7 +7,7 @@
  * Nothing is sent to the AI before the person says yes on the start panel. The safety and the model sit on the
  * server (functions/_lib/interview.js); this file only shows what the server decides.
  */
-import { createEntry, endInterview, getInterview, interviewStatus, leaveOutTurn, sendTurn, startInterview, writeStory } from '../lib/api.js';
+import { createEntry, endInterview, getInterview, interviewStatus, leaveOutTurn, listNotes, makeNote, sendTurn, startInterview, writeStory } from '../lib/api.js';
 import { today } from '../lib/dates.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { createPauseWatcher, heardCommand } from '../lib/listen.js';
@@ -18,6 +18,7 @@ import { canDictate, createDictation, joinSpoken } from '../lib/voice.js';
 import { speakerFor } from '../lib/voice-ui.js';
 import { activeId, choice, endPanel, helpPanel, messagePanel, pauseOptions, pausePanel, readDraft, readPrefs, setActiveId, startPanel, writeDraft, writePrefs } from './interview-panels.js';
 import { cleanPause } from '../lib/listen.js';
+import { notesSection } from './interview-notes.js';
 
 const FALLBACKS = 10;
 /** Answers before "Show a draft so far" appears (the server needs the same number, MIN_DRAFT_ANSWERS). */
@@ -40,7 +41,9 @@ export async function render(root) {
     if (found.ok && found.data.interview.status === 'open') { session(root, found.data.interview.id, found.data.turns, true); return; }
     setActiveId(null);
   }
-  show(startPanel({
+  const earlier = await listNotes();
+  const status = statusLine();
+  show([...startPanel({
     onCancel: () => { location.hash = '#home'; },
     onBegin: async ({ level, trigger }) => {
       const id = newEntryId();
@@ -49,7 +52,7 @@ export async function render(root) {
       setActiveId(id);
       session(root, id, [], false);
     },
-  }));
+  }), ...(earlier.ok && earlier.data.summaries.length ? [notesSection(earlier.data.summaries, status, { id: 'itv-notes', title: t('notes.title'), hint: t('notes.hint') })] : []), status]);
 }
 
 /**
@@ -234,11 +237,21 @@ function session(root, id, turns, resumed) {
     const res = await endInterview(id);
     setActiveId(null);
     const text = res.ok ? res.data.text : answers.map((a) => a.text).join('\n\n');
+    // The short note for next time is made now, after the end, and never holds up saving the story.
+    const afterEnd = async () => {
+      const host = document.getElementById('itv-note');
+      const line = document.getElementById('itv-end-status');
+      if (!host || !line || !res.ok || !answers.length) return;
+      const note = await makeNote(id);
+      if (!note.ok || !note.data.summary || (note.data.kind !== 'saved' && note.data.kind !== 'exists')) return;
+      host.replaceChildren(notesSection([{ id, created_at: Math.floor(Date.now() / 1000), summary: note.data.summary }], line, { id: 'itv-note-title', title: t('notes.endTitle'), hint: t('notes.endHint') }));
+    };
     area.replaceChildren(...endPanel(text, async () => {
       const made = await createEntry({ id: newEntryId(), occurred_at: today(), text, language: lang });
       if (made.ok) location.hash = `#entry?id=${encodeURIComponent(made.data.id)}`;
       else /** @type {HTMLElement} */ (document.getElementById('itv-end-status')).textContent = t('interview.saveFailed');
     }));
+    afterEnd();
   };
   const finishButton = () => { const b = button(t('interview.stop')); b.addEventListener('click', finish); return b; };
 

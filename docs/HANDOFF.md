@@ -7,11 +7,11 @@
 - Slice 8 voice, browser half #124 (`lib/voice.js`, `lib/speak.js`, `voice_flow.py`).
 - Slice 10 interview #126 (migration 0007, safety in plain code, model client off without key; `Refs #17`).
 - Slice 11 part 1 #127 (writer, changes on request with Keep or Undo, versions, read-aloud; migration 0008; `Refs #18`).
+- Slice 11 part 2 (this PR, `Closes #18`): points to confirm one at a time (`_lib/suggestions.js`, `api/suggestions/`, `screens/story-points.js`; no question cites a story the person cannot read) and interview notes the person reads, hears, deletes and undoes, which the next interview follows up on (`_lib/interview_summary.js`, `api/summaries/`, `screens/interview-notes.js`). No new migration. Model off. Details: `docs/plan/slices/11-story-writer.md` (last section).
 - B4-DESIGN-AUDIT-1 #125 (docs only: 1 P1, 1 P2, 4 P3 findings). Backlog #128 (`docs/plan/ideas.md`, 2026-12-16 block).
 
 ## Verified
-- Local before every push: `check.py` 12 of 12, `test_api.py` 207 of 207, `run.py` 694, axe 155, flows for story, photo,
-  voice, interview and story_ai all pass at 375 px.
+- Local before the part 2 push: `check.py` 12 of 12, `test_api.py` 225 of 225 (incl. `test_suggestions.mjs`), `run.py` 694, axe 155, `points_flow.py` 50, `story_ai_flow.py` 48, `interview_flow.py` 73, `photo_flow.py` 16 (it scrolls to the lazy picture first), story, voice, update and purge suites, all at 375 px.
 - Live 2026-12-16: be4now.com serves manifest version b33e7a62c2e0 = main at 73a8fbb. `live_check.py`: 23 of 24 PASS,
   headers 9 of 9 (HSTS `max-age=15552000; includeSubDomains`). The one FAIL is item 1 below. Live schema reads 0002.
 - Production Lighthouse phone median 100 (release e7702d864332, `docs/MEASURE-C1-2026-12-15.md`). Score average 5.94.
@@ -19,8 +19,7 @@
 ## Not done / known issues
 - **1. FAIL in live_check:** the signed-out Home page calls `/api/interviews` and gets a 401 (a console error). Ask only
   when signed in. A HEAD request to `/api/health` answers 404 (GET is 200): check health with GET, never `curl -I`.
-- Slice 11 part 2 (questions to confirm, interview summaries, `Closes #18`) is being built by session
-  `be4now-slice11b`. It also rewrites this file in its PR: keep its shipped line and this next-session prompt.
+- Slice 11 live parts (owner desk I11-1 to I11-8): migration 0008 (apply with 0007, before the key; the interview and the export work without it) and the key need the owner; the prompts never ran on a real model; the changed interview consent waits for counsel (I11-6); Hebrew read (I11-3, I11-7). Points compare only with stories of the same profile; a note can be deleted, not edited.
 - Not live: migrations 0003 to 0008, the purge Worker, provider removal (needs the Management keys), the AI key.
 - Photos: no Undo for Remove, none on the timeline. Voice: no saved clip or own speech-to-text. B4-M1 cleanup left.
 - UNKNOWN until done: real-phone proof of updates, speed, photos and voice; a rollback drill.
@@ -38,7 +37,7 @@
 > Open in: /Users/zim/Claude Code/time-capsule (never the parent).
 > Read CLAUDE.md and docs/HANDOFF.md, then do these rows in order, one PR each, local guards first, one push each:
 > a1 fix the signed-out 401 on `/api/interviews` (live_check must reach 24 of 24 after deploy), then add the health HEAD handler or the GET note in `docs/ROLLBACK.md`;
-> a2 slice 11 part 2: let `be4now-slice11b` finish and merge, do not start it again;
+> a2 (slice 11 part 2) is done: do not start it again;
 > a9 fix the P1 and P2 findings of the design audit (`docs/` report from PR 125);
 > a13 slice 24 launch readiness: export and delete completeness tests, limits, axe on all screens.
 > Done when: each row's check passes locally and at 375 px, and `live_check.py www.be4now.com` is re-run after the deploy.

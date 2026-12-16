@@ -7,13 +7,15 @@
  *      shows help (no model call, no more questions); a painful topic offers a pause (no model call, no probing);
  *   3. only then the allowance and budget are counted and the model is called;
  *   4. the model's question is checked (`checkQuestion`); a bad one is replaced by a fixed question.
- * The AI never writes the person's story: the only text it produces is a question.
+ * The AI never writes the person's story: the only text it produces is a question. The person's own notes from earlier
+ * interviews (`interview_summary.js`, never a deleted one) go into the prompt so the next interview can follow up.
  */
 import { b64url } from './crypto.js';
 import { canAccess } from './access.js';
 import { cleanId } from './entries.js';
 import { buildMessages, systemPrompt } from '../_prompts/interviewer.js';
 import { MAX_ANSWER, MAX_TRIGGER, LEVELS, TRIGGERS, checkQuestion, detectPainful, detectSelfHarm, fallbackNumber, nextMove } from './interview_rules.js';
+import { memoryFor } from './interview_summary.js';
 import { refundCall, reserveCall } from './quota.js';
 
 /** @typedef {import('./db.js').Env} Env */
@@ -203,7 +205,7 @@ export async function takeTurn(env, user, id, input, client) {
   let text;
   try {
     text = await client.complete({
-      system: systemPrompt({ level: interview.level, language: interview.language, triggerKind: interview.trigger_kind, triggerText: interview.trigger_text, move }),
+      system: systemPrompt({ level: interview.level, language: interview.language, triggerKind: interview.trigger_kind, triggerText: interview.trigger_text, move, memory: await memoryFor(env, interview.profile_id, id), first: asked === 0 }),
       messages: buildMessages(turns.filter((t) => t.kind !== 'fallback')),
       maxTokens: 1000,
     });

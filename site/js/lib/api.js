@@ -374,3 +374,73 @@ export function editStory(id, request) {
 export function keepChange(id, proposal) {
   return call('POST', `${entryPath(id)}/keep`, proposal);
 }
+
+/**
+ * @typedef {{ id: string, kind: 'date' | 'name' | 'detail', question: string, choices: { label: string, changes: boolean }[], cites: { id: string, occurred_at: string }[], remaining: number }} Point
+ */
+
+/**
+ * The next point to confirm for a story (one at a time). The server names only stories the person can read now.
+ * @param {string} id  The story.
+ * @returns {Promise<ApiResult<{ point: Point | null }>>}
+ */
+export function nextPoint(id) {
+  return call('GET', `/api/suggestions?entry_id=${encodeURIComponent(id)}`);
+}
+
+/**
+ * Ask the AI for points to confirm about a story. Saves nothing in the story. `consent` is always true: the screen sends this only after the person tapped the button.
+ * @param {string} id  The story.
+ * @returns {Promise<ApiResult<{ kind: 'points' | 'none' | 'declined' | 'help', count?: number }>>}
+ */
+export function askPoints(id) {
+  return call('POST', '/api/suggestions', { entry_id: id, consent: true });
+}
+
+/**
+ * The person's answer to one point: a tapped choice (its number) or 'skip'. Only a choice that changes the story makes a new version.
+ * @param {string} pointId  The point.
+ * @param {number | 'skip'} choice  The answer.
+ * @returns {Promise<ApiResult<{ changed: boolean, text: string }>>}
+ */
+export function answerPoint(pointId, choice) {
+  return call('POST', `/api/suggestions/${encodeURIComponent(pointId)}`, { choice });
+}
+
+/** @typedef {{ id: string, created_at: number, summary: string }} Note */
+
+/**
+ * The short notes of earlier interviews, newest first. Private to the person.
+ * @returns {Promise<ApiResult<{ summaries: Note[] }>>}
+ */
+export function listNotes() {
+  return call('GET', '/api/summaries');
+}
+
+/**
+ * Make (or fetch) the note of a finished interview. `consent` is always true: the interview's start panel says that a short note is kept.
+ * @param {string} id  The interview.
+ * @returns {Promise<ApiResult<{ kind: 'saved' | 'exists' | 'deleted' | 'none' | 'declined', summary?: string }>>}
+ */
+export function makeNote(id) {
+  return call('POST', `/api/interviews/${encodeURIComponent(id)}/summary`, { consent: true });
+}
+
+/**
+ * Delete a note. It is never made again and the next interview does not use it.
+ * @param {string} id  The interview.
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function deleteNote(id) {
+  return call('DELETE', `/api/interviews/${encodeURIComponent(id)}/summary`);
+}
+
+/**
+ * Undo a delete.
+ * @param {string} id  The interview.
+ * @param {string} summary  The note that was showing.
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function restoreNote(id, summary) {
+  return call('PUT', `/api/interviews/${encodeURIComponent(id)}/summary`, { summary });
+}

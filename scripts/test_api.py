@@ -480,6 +480,24 @@ def r2_objects(persist):
     return sum(1 for p in glob.glob(os.path.join(persist, "**", "blobs", "*"), recursive=True) if os.path.isfile(p))
 
 
+def points_tests(a, b, pa):
+    """Slice 11 part 2 over HTTP: points to confirm and interview notes are private to their owner; AI is off here."""
+    new_id = lambda: secrets.token_urlsafe(16)
+    anon = Client(a.port)
+    entry, itv = new_id(), new_id()
+    a.call("POST", "/api/entries", {"id": entry, "profile_id": pa, "occurred_at": "2011", "text": "a story to check"})
+    check("A has no point to confirm yet (200, none)", a.call("GET", f"/api/suggestions?entry_id={entry}") == (200, {"point": None}))
+    check("B cannot read A's points (404), nor can a signed-out visitor (401)", b.call("GET", f"/api/suggestions?entry_id={entry}")[0] == 404 and anon.call("GET", f"/api/suggestions?entry_id={entry}")[0] == 401)
+    check("asking for points needs a yes (400), and with AI off says so (503)", a.call("POST", "/api/suggestions", {"entry_id": entry})[0] == 400 and a.call("POST", "/api/suggestions", {"entry_id": entry, "consent": True})[1] == {"error": "ai_off"})
+    check("B cannot ask for points about A's story (404) and cannot answer a point (404)", b.call("POST", "/api/suggestions", {"entry_id": entry, "consent": True})[0] == 404 and b.call("POST", "/api/suggestions/no-such-point", {"choice": "skip"})[0] == 404)
+    check("a write to the points without an Origin header is refused", a.call("POST", "/api/suggestions", {"entry_id": entry, "consent": True}, origin=False)[0] == 403)
+    check("A starts an interview; no note exists yet (200, empty list)", a.call("POST", "/api/interviews", {"id": itv, "profile_id": pa})[0] == 201 and a.call("GET", "/api/summaries")[1] == {"summaries": []})
+    check("a note is not made for an interview that has not ended, and not without a yes", a.call("POST", f"/api/interviews/{itv}/summary", {"consent": True})[1].get("kind") == "none" and a.call("POST", f"/api/interviews/{itv}/summary", {})[0] == 400)
+    check("B cannot make, delete or undo A's note (404)", all(b.call(m, f"/api/interviews/{itv}/summary", {"consent": True, "summary": "x"})[0] == 404 for m in ("POST", "DELETE", "PUT")))
+    check("A deletes the note (it is never made again), then Undo needs a real note (400)", a.call("DELETE", f"/api/interviews/{itv}/summary")[0] == 200 and a.call("POST", f"/api/interviews/{itv}/summary", {"consent": True})[1].get("kind") == "deleted" and a.call("PUT", f"/api/interviews/{itv}/summary", {"summary": ""})[0] == 400)
+    check("Undo brings the note back, and A (not B) reads it", a.call("PUT", f"/api/interviews/{itv}/summary", {"summary": "The farm."})[0] == 200 and [s["summary"] for s in a.call("GET", "/api/summaries")[1]["summaries"]] == ["The farm."] and b.call("GET", "/api/summaries")[1] == {"summaries": []})
+
+
 def media_tests(port, persist, a, b, pa):
     """Slice 9: a photo is stored without metadata, served only to its owner, and erased with its story."""
     time.sleep(3.5)  # a fresh window for the upload limiter
@@ -590,6 +608,7 @@ def main():
 
         entry_tests(a, b, pa, pb, child["id"])
         media_tests(port, persist, a, b, pa)
+        points_tests(a, b, pa)
         account_tests(port, persist, a, b, pa, pb, child["id"], a_mail, c_mail)
         for path in ("/privacy", "/privacy.html", "/privacy/", "/tools/privacy-preview/", "/docs/plan/privacy-draft.md"):
             check(f"the hidden privacy draft is not reachable: {path} is 404", anon.call("GET", path)[0] == 404, path)
@@ -656,6 +675,9 @@ def main():
         story = subprocess.run(["node", "--no-warnings", "scripts/test_story.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(story.stdout.rstrip())
         check("the story writer checks (scripts/test_story.mjs: diff, no invented facts, phrase retention, mocked model) all pass", story.returncode == 0, story.stderr[-300:])
+        sug = subprocess.run(["node", "--no-warnings", "scripts/test_suggestions.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(sug.stdout.rstrip())
+        check("the points-to-confirm and summary checks (scripts/test_suggestions.mjs: no foreign cite, nothing changes without a yes, notes read and deleted) all pass", sug.returncode == 0, sug.stderr[-300:])
         r2 = subprocess.run(["node", "scripts/test_account_r2.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(r2.stdout.rstrip())
         check("export and delete touch only the user's own storage prefixes (scripts/test_account_r2.mjs)", r2.returncode == 0, r2.stderr[-300:])
