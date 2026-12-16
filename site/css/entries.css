@@ -92,7 +92,7 @@
 
 /* Voice: the microphone and the read-aloud speaker (lib/voice-ui.js) */
 .voice { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-.voice > .btn { align-self: flex-start; }
+.voice > .btn, .field > .voice__read { align-self: flex-start; min-inline-size: min(12rem, 100%); }
 .voice__note { flex-basis: 100%; margin: 0; }
 .voice__btn--on { border: var(--frame) solid var(--ink); box-shadow: 0 0 0 var(--frame) var(--bg), 0 0 0 calc(var(--frame) * 2) var(--ink); }
 

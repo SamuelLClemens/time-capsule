@@ -50,6 +50,7 @@ export async function render(root) {
   note = '';
   const list = el('ul', { class: 'entry-list' });
   const heading = el('h2', { class: 'section-title' }, [t('timeline.collection')]);
+  heading.hidden = true; // only a collection the person named is worth a second heading under "My stories"
   const undo = undoId();
   /** @type {HTMLElement[]} */
   const bar = [];
@@ -109,7 +110,7 @@ export async function render(root) {
   const profile = me.data.profiles[0]?.id;
   const [collections, first] = await Promise.all([listCollections(profile), listEntries({ profile, limit: PAGE })]);
   const mine = collections.ok ? collections.data.collections[0] : undefined;
-  if (mine && !(mine.type === 'life_story' && mine.title === 'My story')) heading.textContent = mine.title;
+  if (mine && !(mine.type === 'life_story' && mine.title === 'My story')) { heading.textContent = mine.title; heading.hidden = false; }
   if (!first.ok) {
     status.textContent = t('timeline.offline');
     return;
