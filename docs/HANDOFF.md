@@ -1,41 +1,45 @@
-# Handoff: 2026-12-16 (be4now, week of 2026-12-14; slice 10 added)
+# Handoff: 2026-12-16 (be4now, week of 2026-12-14)
 
-## Shipped (all squash-merged on `main` after green CI; main at the slice 9b merge)
-- B4-AXE | #115 | axe-core 4.14.1 pinned in `tools/axe-core/`, never shipped; CI step on 9 screens.
-- B4-STORY1, B4-NEXT, B4-M1 | #116 | writing area first, "Tell another story", question of the day, `scripts/measure.py`.
-- B4-PURGE | #117 | 30-day erase job, scheduled Worker, `purge_log` (migration 0005). Code only.
-- B4-AUTH0-DELETE | #118 | account delete removes the provider record first (mocked test). B4-WRITER code part: sign-in rotation already shipped in B4-P15.
-- B4-ROLLBACK, B4-HSTS | #119 | `docs/ROLLBACK.md`; HSTS `max-age=15552000; includeSubDomains` in code.
-- B4-C1, B4-NAME | #120 | production Lighthouse phone median 100 x4 (`docs/MEASURE-C1-2026-12-15.md`); five-name shortlist.
-- Slice 9a | #122 | photos, server: migration 0006, `/api/media`, JPEG check refuses all metadata, erased with story, account and purge job.
-- Slice 9b | see `git log` | photos, browser: `lib/photos.js`, `screens/entry-photos.js`, `photo_flow.py` (16 checks at 375 px).
-- Slice 8 | see `git log` | voice, browser half: `lib/voice.js` (dictation, restarts through silence, Done stops), `lib/speak.js` (read aloud, sentence pieces, device voice), `lib/voice-ui.js`; Speak and Read aloud on the story screen, each version and the question; `test_voice.mjs` (21), `voice_flow.py` (20 at 375 px, Hebrew rtl).
-- Slice 10 | see `git log` (`Refs #17`) | interview, everything that works without the live key: migration 0007, rules and safety (`interview_rules.js`), quota that fails closed, injectable model client (off without key and `AI_ENABLED=1`), endpoints under `functions/api/interviews/`, screen `interview.js`, `listen.js`; `test_interview.mjs`, `interview_flow.py` (73 at 375 px). Details: `docs/plan/slices/10-interview.md` (last section).
+## Shipped (all squash-merged on `main` after green CI; main at c44e201 when written)
+- B4-AXE #115, B4-STORY1/NEXT/M1 #116, B4-PURGE #117 (code only), B4-AUTH0-DELETE #118, B4-ROLLBACK and B4-HSTS #119,
+  B4-C1 and B4-NAME #120, handoff #121.
+- Slice 9 photos: 9a server #122 (migration 0006, `/api/media`, JPEG check refuses all metadata), 9b browser #123.
+- Slice 8 voice, browser half #124 (`lib/voice.js`, `lib/speak.js`, `voice_flow.py`).
+- Slice 10 interview #126 (migration 0007, safety in plain code, model client off without key; `Refs #17`).
+- Slice 11 part 1 #127 (writer, changes on request with Keep or Undo, versions, read-aloud; migration 0008; `Refs #18`).
+- B4-DESIGN-AUDIT-1 #125 (docs only: 1 P1, 1 P2, 4 P3 findings). Backlog #128 (`docs/plan/ideas.md`, 2026-12-16 block).
 
 ## Verified
-- Local before every push: `scripts/check.py` 12 of 12, `test_api.py` 170 of 170, `axe_test.py` 139 of 139,
-  `story_flow.py` 23 of 23, `run.py` 622 of 622, `update_test.py` 28 of 28, `test_purge.mjs` 12 of 12.
-- Production (release e7702d864332): Lighthouse median 100, LCP 927 ms, CLS 0.0008 max, load 13 to 39 on 4 cores.
-- Average of the 16 criteria: 5.94 (own sum), matches the plan's 5.9. `docs/SCORE-2026-12-14.md`.
+- Local before every push: `check.py` 12 of 12, `test_api.py` 207 of 207, `run.py` 694, axe 155, flows for story, photo,
+  voice, interview and story_ai all pass at 375 px.
+- Live 2026-12-16: be4now.com serves manifest version b33e7a62c2e0 = main at 73a8fbb. `live_check.py`: 23 of 24 PASS,
+  headers 9 of 9 (HSTS `max-age=15552000; includeSubDomains`). The one FAIL is item 1 below. Live schema reads 0002.
+- Production Lighthouse phone median 100 (release e7702d864332, `docs/MEASURE-C1-2026-12-15.md`). Score average 5.94.
 
 ## Not done / known issues
-- Slice 10 live parts (owner desk I10-1 to I10-8): migration 0007 and the key (`ANTHROPIC_API_KEY`, `AI_ENABLED=1`) need the owner; decision 9 (help list) open; real six-turn spoken interview in two languages, real-phone echo check and VoiceOver not done; recordings of answers and the R2 listing after "leave that out" wait for the recording slice; starting from an uploaded photo not built (the person describes it).
-- Not live: purge Worker and migrations 0003 to 0006, provider removal (needs the Management app keys), HSTS (live_check after deploy).
-- B4-WRITER removal request waits for counsel. B4-BACKUP-BUILD waits for the second-copy account.
-- Cleanup left from B4-M1: 4 needless exports and `isDurable`. Photos: no Undo for Remove, none on the timeline.
-- No real-phone proof of updates or speed. The rollback page has not been drilled.
-
-- Slice 8 not built: saved voice clip with later upload and our own speech-to-text (`functions/api/transcribe.js`, migration): needs live R2, an AI key and a live database yes. Real-phone listening test and counsel on the speech-service sentence are on the owner desk (2026-12-16).
+- **1. FAIL in live_check:** the signed-out Home page calls `/api/interviews` and gets a 401 (a console error). Ask only
+  when signed in. A HEAD request to `/api/health` answers 404 (GET is 200): check health with GET, never `curl -I`.
+- Slice 11 part 2 (questions to confirm, interview summaries, `Closes #18`) is being built by session
+  `be4now-slice11b`. It also rewrites this file in its PR: keep its shipped line and this next-session prompt.
+- Not live: migrations 0003 to 0008, the purge Worker, provider removal (needs the Management keys), the AI key.
+- Photos: no Undo for Remove, none on the timeline. Voice: no saved clip or own speech-to-text. B4-M1 cleanup left.
+- UNKNOWN until done: real-phone proof of updates, speed, photos and voice; a rollback drill.
+- Backlog rows are in `docs/plan/ideas.md`. 44 local branches and 6 worktrees (besides the main checkout) exist; nothing may be deleted without the
+  owner's list (control room asked for no deletions).
 
 ## Open decisions (need the owner; all on the owner desk file)
-1. Live database yes for migrations 0003, 0004, 0005, and the purge Worker deploy, one yes each | recommended: yes after counsel reads the 30-day text.
-2. Choose the new name from five (docs/research/naming-shortlist-2026-12-15.md) | recommended: TellBeacon.
-3. Auth0 Management app keys (docs/OWNER-STEPS.md, last section) | recommended: do it with B4-REGION.
-4. EU sign-in tenant, privacy and terms texts, second-copy account, real-phone check, counsel questions (Omer Hanegbi, Omri Siri).
+1. One live-database yes per migration 0003 to 0008 and the purge Worker deploy | recommended: yes after counsel reads the 30-day text.
+2. AI: key, `AI_ENABLED`, model (Haiku 5.5 recommended), limits; counsel on B4-AI-CONSENT (Omer Hanegbi, Omri Siri).
+3. Choose the new name from five (`docs/research/naming-shortlist-2026-12-15.md`) | recommended: TellBeacon.
+4. Auth0 Management keys, EU tenant, privacy and terms texts, second-copy account, help list by country, native readers.
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 11 (story writer) or the plan order in docs/plan/plan-to-9-2026-12-14.md.
-> Done when: the slice file's "Done when" holds, tested locally and at 375 px.
-> Out of scope: live database, R2 or AI-key use without the owner's yes in the session.
+> Read CLAUDE.md and docs/HANDOFF.md, then do these rows in order, one PR each, local guards first, one push each:
+> a1 fix the signed-out 401 on `/api/interviews` (live_check must reach 24 of 24 after deploy), then add the health HEAD handler or the GET note in `docs/ROLLBACK.md`;
+> a2 slice 11 part 2: let `be4now-slice11b` finish and merge, do not start it again;
+> a9 fix the P1 and P2 findings of the design audit (`docs/` report from PR 125);
+> a13 slice 24 launch readiness: export and delete completeness tests, limits, axe on all screens.
+> Done when: each row's check passes locally and at 375 px, and `live_check.py www.be4now.com` is re-run after the deploy.
+> Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
