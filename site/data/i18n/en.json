@@ -14,6 +14,7 @@
     "talk": "Talk with me"
   },
   "foot": {
+    "textsize": "Text size",
     "version": "Version",
     "update": "Update ready. Tap to use the new version."
   },

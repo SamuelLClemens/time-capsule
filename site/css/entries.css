@@ -56,7 +56,8 @@
 /* The entry form */
 .when { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .when__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.when__row > .field { flex: 1 1 9rem; }
+.when__row > .field { flex: 1 1 9rem; min-inline-size: 0; }
+.when__row > * { min-inline-size: 0; max-inline-size: 100%; }
 /* In a column the row-sized flex basis of .field__input would set the height */
 .field > .field__input { flex: none; }
 .when legend { padding: 0; }
