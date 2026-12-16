@@ -1,5 +1,5 @@
 /** Router only: picks the screen from the URL hash and loads its module on demand. */
-import { initLanguage } from './lib/i18n.js';
+import { initLanguage, t } from './lib/i18n.js';
 import { initTextSize } from './lib/textsize.js';
 import { initOffline } from './lib/offline.js';
 import { initStore } from './lib/store.js';
@@ -26,8 +26,17 @@ const root = /** @type {HTMLElement} */ (document.getElementById('app'));
  */
 async function show() {
   const name = location.hash.slice(1).split('?')[0];
-  const screen = await ROUTES[name in ROUTES ? name : 'home']();
+  const known = name in ROUTES;
+  const screen = await ROUTES[known ? name : 'home']();
   await screen.render(root);
+  if (name && !known) {
+    // A mistyped or old link shows Home, so say so: a short line at the top of the main part.
+    const line = document.createElement('p');
+    line.className = 'status';
+    line.setAttribute('role', 'status');
+    line.textContent = t('nav.notHere');
+    document.getElementById('main')?.prepend(line);
+  }
 }
 
 /**

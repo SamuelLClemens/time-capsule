@@ -4,7 +4,8 @@
     "tagline": "Keep the stories that matter."
   },
   "nav": {
-    "skip": "Skip to the main part"
+    "skip": "Skip to the main part",
+    "notHere": "That page is not here. This is the start page."
   },
   "home": {
     "start": "Tell a story",

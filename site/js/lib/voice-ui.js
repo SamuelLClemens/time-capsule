@@ -56,6 +56,7 @@ export function micFor(box, status) {
  */
 export function speakerFor(getText, status, lang = getLanguage()) {
   const button = speakerButton(t('voice.read'));
+  button.classList.add('voice__read');
   const rest = () => {
     button.replaceChildren(button.querySelector('svg') ?? '', t('voice.read'));
     button.setAttribute('aria-pressed', 'false');
