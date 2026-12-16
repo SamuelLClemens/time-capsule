@@ -15,7 +15,7 @@ Omer Hanegbi or Omri Siri, never here.
    rebuilt and no GitHub run is spent.
 4. **Check it on the real screen.** Run `python3 scripts/live_check.py www.be4now.com` (read only, sandbox off),
    then open the site at 375 px. The version line must show the old release. `/api/health` must answer HTTP 200 with
-   `"ok": true` (live_check tests the 200).
+   `"ok": true` (live_check tests the 200). `curl -I` works too (HEAD answers the same status, no body).
 5. **Fix forward on a branch.** `git revert` the bad pull request on a new branch, pass every guard locally, one
    push, merge on green. Production then holds the fix as a normal deployment and the rollback is retired.
 

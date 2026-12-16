@@ -6,11 +6,12 @@ import { checkOrigin, json, requireUser } from '../../_lib/session.js';
 
 /**
  * @param {{ request: Request, env: import('../../_lib/db.js').Env }} context  The Pages Functions context.
- * @returns {Promise<Response>}  { available }: true only when the model call is switched on. Needs sign-in, so a signed-out Home shows nothing.
+ * @returns {Promise<Response>}  { available }: true only when the model call is switched on. Signed out answers `available: false` (200), so Home shows nothing and logs no error.
  */
 export async function onRequestGet({ request, env }) {
   const user = await requireUser(env, request);
-  if (user instanceof Response) return user;
+  // Signed out is a plain "no" (200), not a 401: Home asks before anyone signs in, and a 401 is a console error there.
+  if (user instanceof Response) return json({ available: false });
   await accessibleProfiles(env, user);
   return json({ available: getAiClient(env) !== null });
 }

@@ -570,9 +570,13 @@ def main():
             if rel in PUBLIC:
                 continue
             for method in methods or ["GET"]:
-                status, _ = anon.call(method, url, {} if method != "GET" else None)
+                status, body = anon.call(method, url, {} if method != "GET" else None)
+                if (method, url) == ("GET", "/api/interviews"):  # Home asks this before sign-in: a plain "no", not a 401
+                    check("signed out: GET /api/interviews is 200 and says unavailable", status == 200 and body == {"available": False}, f"{status} {body}")
+                    continue
                 check(f"signed out: {method} {url} is 401", status == 401, status)
 
+        check("HEAD /api/health is 200 with no body", anon.headers("HEAD", "/api/health")[0] == 200)
         status, _ = anon.call("GET", "/api/me")
         check("/api/me is 401 when signed out", status == 401, status)
         status, _ = anon.call("POST", "/api/auth/test-login", {"email": outsider})
