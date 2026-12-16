@@ -280,6 +280,23 @@ def db_count(persist, sql, *args):
     return None
 
 
+def db_seed(persist, statements):
+    """Write test rows into the local scratch database only (never a live one). Returns True when every statement ran."""
+    for path in glob.glob(os.path.join(persist, "**", "*.sqlite"), recursive=True):
+        con = sqlite3.connect(path, timeout=30)
+        try:
+            for sql, args in statements:
+                con.execute(sql, args)
+            con.commit()
+            return True
+        except sqlite3.Error:
+            con.rollback()
+            continue
+        finally:
+            con.close()
+    return False
+
+
 def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
     """B4-P8: export, delete for good, and delete account. One person must never reach another's data."""
     new_id = lambda: secrets.token_urlsafe(16)
@@ -347,6 +364,18 @@ def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
     c.call("PATCH", f"/api/entries/{ec}", {"text": mark_c + " v2"})
     _, kid = c.call("POST", "/api/profiles", {"name": mark_c + "-kid", "birth_year": 2019})
     c.call("POST", "/api/entries", {"id": new_id(), "profile_id": kid["id"], "occurred_at": "2006", "text": mark_c + " kid"})
+    # Rows the API cannot make without the live model: an interview with a turn, a point to confirm and a photo row (A9 launch check).
+    seeded = db_seed(persist, [
+        ("INSERT INTO interviews (id, profile_id, created_at, updated_at, status, summary) VALUES (?, ?, 1, 1, 'done', ?)", (f"iv-{mark_c}", pc, mark_c + "-summary")),
+        ("INSERT INTO turns (id, interview_id, n, role, text, created_at) VALUES (?, ?, 1, 'person', ?, 1)", (f"tu-{mark_c}", f"iv-{mark_c}", mark_c + "-turn")),
+        ("INSERT INTO suggestions (id, entry_id, kind, question, created_at) VALUES (?, ?, 'date', ?, 1)", (f"su-{mark_c}", ec, mark_c + "-question")),
+        ("INSERT INTO media (id, profile_id, entry_id, kind, r2_key, bytes, created_at) VALUES (?, ?, ?, 'photo', ?, 10, 1)", (f"me-{mark_c}", pc, ec, f"p/{pc}/photos/{mark_c}.jpg")),
+    ])
+    check("the test rows for C's interview, point and photo were written", seeded)
+    c_export = export_of(c)[1] or {}
+    c_blob = json.dumps(account_json(c_export))
+    check("C's export holds the interview note, the turn, the point to confirm and the photo row",
+          all(x in c_blob for x in (mark_c + "-summary", mark_c + "-turn", mark_c + "-question", mark_c + ".jpg")), c_blob[:200])
     before = (account_json(export_of(a)[1])["entries"], account_json(export_of(b)[1])["entries"])
     check("a delete without the confirm word is 400", c.call("POST", "/api/account/delete", {})[0] == 400)
     check("a delete with the wrong word is 400", c.call("POST", "/api/account/delete", {"confirm": "yes"})[0] == 400)
@@ -363,6 +392,11 @@ def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
             db_count(persist, "SELECT COUNT(*) FROM collections WHERE profile_id IN (?, ?)", pc, kid["id"]),
             db_count(persist, "SELECT COUNT(*) FROM users WHERE email = ?", c_mail)]
     check("every row of C is gone from the database", gone == [0, 0, 0, 0, 0], gone)
+    later = [db_count(persist, "SELECT COUNT(*) FROM interviews WHERE id = ?", f"iv-{mark_c}"),
+             db_count(persist, "SELECT COUNT(*) FROM turns WHERE id = ?", f"tu-{mark_c}"),
+             db_count(persist, "SELECT COUNT(*) FROM suggestions WHERE id = ?", f"su-{mark_c}"),
+             db_count(persist, "SELECT COUNT(*) FROM media WHERE id = ?", f"me-{mark_c}")]
+    check("C's interview, turn, point to confirm and photo rows are gone too", later == [0, 0, 0, 0], later)
     check("the delete left rows of A and B in the database",
           db_count(persist, "SELECT COUNT(*) FROM entries WHERE text LIKE ?", f"%{mark_a}%") > 0 and db_count(persist, "SELECT COUNT(*) FROM entries WHERE text LIKE ?", f"%{mark_b}%") > 0)
     after = (account_json(export_of(a)[1])["entries"], account_json(export_of(b)[1])["entries"])
