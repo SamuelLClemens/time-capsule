@@ -24,7 +24,7 @@
 - Not live: migrations 0003 to 0008, the purge Worker, provider removal (needs the Management keys), the AI key.
 - Photos: no Undo for Remove, none on the timeline. Voice: no saved clip or own speech-to-text. B4-M1 cleanup left.
 - UNKNOWN until done: real-phone proof of updates, speed, photos and voice; a rollback drill.
-- Backlog rows are in `docs/plan/ideas.md`. 30 local branches and 6 worktrees exist; nothing may be deleted without the
+- Backlog rows are in `docs/plan/ideas.md`. 44 local branches and 6 worktrees (besides the main checkout) exist; nothing may be deleted without the
   owner's list (control room asked for no deletions).
 
 ## Open decisions (need the owner; all on the owner desk file)
