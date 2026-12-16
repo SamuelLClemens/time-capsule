@@ -19,3 +19,14 @@ Recorded 2026-12-09 (audit harvest, owner words of 2026-12-08):
 - Off the record for interview answers waits for the interview tables (slice 9 and later); it will reuse "Delete for good".
 - The name be4now will change (L6): slice B4-NAME; the share-card and address work waits for it.
 
+
+Recorded 2026-12-16 (week of 2026-12-14; each leaves this list only when it ships, with its PR):
+- Fix: the signed-out Home page asks `/api/interviews` and gets a 401 (one console error in `live_check.py`, slice 10); ask only when signed in.
+- `/api/health` answers HEAD with 404 (GET is 200); add a HEAD handler or keep the note in `docs/ROLLBACK.md` that health is checked with GET.
+- Photos: Undo for "Remove this photo" (the accessibility floor prefers undo; today the server erases at once), photos shown on the timeline, and the i18n guard compares en and he only.
+- Offline capture queue (slice 18): a photo or voice clip that fails to upload retries from the device (today it says so and asks to choose it again).
+- Voice (slice 8): the saved voice clip with later upload and our own speech-to-text; both need the live R2, AI key and a live database yes; decide together with slice 10.
+- Interview (slice 10): start an interview from an uploaded photo; recording with speech-to-text; the help list by country (decision 9); native review of the safety word lists.
+- Cleanup left from B4-M1: 4 needless exports and `isDurable`. B4-BACKUP-BUILD code waits for the second-copy account.
+- B4-DESIGN-AUDIT-1 (PR 125) findings: 1 P1, 1 P2 and 4 P3 are listed in its report; each becomes a fix row.
+- Real-phone proof of updates, speed, photos and voice, and a rollback drill, are UNKNOWN until done (owner desk).

@@ -10,6 +10,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `update-delivery.md`: how an update reaches a phone, what keeps saved data safe, which test proves what, start addresses ever shipped.
 - `OWNER-STEPS.md`: the walkthrough for every open owner step (analytics off, cache, database migration, sign-in, idle worktrees).
 - `audit-2026-12-05.md`: the full audit of 2026-12-05: scores, measured findings, fixes, and what needs the owner.
+- `DESIGN-AUDIT-2026-12-16.md`: scored design and UX audit with measured findings, leader comparison, emotional read; shots in `audit-shots/*` (44 small JPEGs).
 - `AUDIT-2026-12-09.md`: Score 1 (6.15 of 10), the 29-slice plan, the empty Build log and Score 2.
 - `plan/plan-to-9-2026-12-14.md`: the Fable plan to 9 on all 16 criteria, build order and owner list.
 - `SCORE-2026-12-14.md`: the 16-criteria score, the plan to 9 and the harvest items of 2026-12-14.
