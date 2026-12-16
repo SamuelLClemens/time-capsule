@@ -84,3 +84,6 @@ Not measured: a real phone, a screen reader, a real network (CLS and speed), Heb
 1. B4-UI-ZOOM: F1 and F2 (200% overflow, reachable text size control), then re-run the 200% check on all screens.
 2. B4-UI-POLISH: F3 to F6 together with the wider desktop layout.
 3. B4-REWARD (design first, owner picks from mock-ups): a calm "kept" moment and a story count, with the no-streaks rule written into `docs/plan/design.md`.
+
+## Fixed 2026-12-16
+F1 (year field at 200%: 0 px sideways scroll on Home, Tell a story, My stories, Sign in, English and Hebrew) and F2 (text size buttons now on Home, in the footer) are fixed in the a9 PR.

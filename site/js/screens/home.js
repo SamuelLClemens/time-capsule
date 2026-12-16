@@ -4,6 +4,7 @@ import { el, emblem } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { unsentDrafts } from '../lib/store.js';
 import { interviewStatus } from '../lib/api.js';
+import { textSizeControl } from '../lib/textsize-control.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
 /**
@@ -61,6 +62,8 @@ export async function render(root, options = {}) {
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
+            el('p', { class: 'foot__label foot__textsize' }, [t('foot.textsize')]),
+            textSizeControl(t('foot.textsize')),
             el('a', { class: 'btn foot__signin', href: '#signin' }, [t('home.signin')]),
             version,
             update,
