@@ -21,6 +21,9 @@ const check = (name, ok) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' :
 
 localStorage.setItem('tc.lang', 'he'); // a device preference: must survive sign-out
 localStorage.setItem('be4now.textsize', '150');
+localStorage.setItem('tc.interviewPrefs', '{"level":"deep","pause":10,"talk":true}'); // a device preference: survives sign-out
+localStorage.setItem('tc.interview', 'interview-in-progress-id'); // the person's interview in progress: must go
+localStorage.setItem('tc.interviewDraft', '{"id":"interview-in-progress-id","text":"unsent words"}'); // unsent words: must go
 
 store.initStore();
 check('reading an empty store creates no keys', !mem.has('tc.drafts') && !mem.has('tc.schema'));
@@ -35,7 +38,8 @@ check('an offline upload keeps the words (they would be lost by sign-out)', stor
 await store.clearPersonalData();
 check('tc.drafts is gone after sign-out', !mem.has('tc.drafts'));
 check('tc.schema is gone after sign-out', !mem.has('tc.schema'));
-check('no tc.* key of the person remains', ![...mem.keys()].some((k) => k.startsWith('tc.') && k !== 'tc.lang' && k !== 'tc.persistAsked'));
+check('the interview in progress (tc.interview) is gone after sign-out; the interview preferences stay', !mem.has('tc.interview') && !mem.has('tc.interviewDraft') && mem.has('tc.interviewPrefs'));
+check('no tc.* key of the person remains', ![...mem.keys()].some((k) => k.startsWith('tc.') && k !== 'tc.lang' && k !== 'tc.persistAsked' && k !== 'tc.interviewPrefs'));
 check('the draft is gone from memory too', store.unsentDrafts().length === 0 && store.getDraft('abc') === undefined);
 check('reading the store again does not bring the keys back', (store.listDrafts(), !mem.has('tc.drafts') && !mem.has('tc.schema')));
 check('device preferences stay', mem.get('tc.lang') === 'he' && mem.get('be4now.textsize') === '150');

@@ -6,6 +6,11 @@ import { createSession } from '../functions/_lib/session.js';
 import * as entriesIndex from '../functions/api/entries/index.js';
 import * as entriesId from '../functions/api/entries/[id].js';
 import * as profilesId from '../functions/api/profiles/[id].js';
+import * as itvIndex from '../functions/api/interviews/index.js';
+import * as itvId from '../functions/api/interviews/[id].js';
+import * as itvTurn from '../functions/api/interviews/[id]/turn.js';
+import * as itvLeave from '../functions/api/interviews/[id]/leave-out.js';
+import * as itvEnd from '../functions/api/interviews/[id]/end.js';
 import * as collections from '../functions/api/collections/index.js';
 
 const { sqlite, env } = makeDb();
@@ -79,4 +84,28 @@ const none = await call('a', entriesId.onRequestGet, 'GET', '/api/x', null, { id
 check('a deleted entry answers like a missing one (404)', gone.status === 404 && same(gone, none));
 const mine2 = await call('a', entriesIndex.onRequestPost, 'POST', '/api/entries', { id: e1, profile_id: 'pa', occurred_at: '2026-12-01', text: 'again' });
 check('the owner reusing their own id still gets a result, never a 404 leak of another person (200 retry)', mine2.status === 200);
+
+// Slice 10: the interview endpoints. A foreign interview id answers exactly like a missing one.
+const iv = 'interview-of-a-0123456789';
+const madeIv = await call('a', itvIndex.onRequestPost, 'POST', '/api/interviews', { id: iv, profile_id: 'pa', level: 'lead', language: 'en' });
+check('POST /api/interviews: A starts one (201)', madeIv.status === 201);
+const takeIv = await call('b', itvIndex.onRequestPost, 'POST', '/api/interviews', { id: iv, profile_id: 'pb' });
+const intoForeign = await call('b', itvIndex.onRequestPost, 'POST', '/api/interviews', { id: 'fresh-interview-012345', profile_id: 'pa' });
+check('POST /api/interviews: B using A\'s id or A\'s profile answers 404, both alike', takeIv.status === 404 && same(takeIv, intoForeign));
+for (const [name, handler, method, body] of [
+  ['GET /api/interviews/:id', itvId.onRequestGet, 'GET', null],
+  ['POST /api/interviews/:id/turn', itvTurn.onRequestPost, 'POST', { consent: true, answer: 'x' }],
+  ['POST /api/interviews/:id/leave-out', itvLeave.onRequestPost, 'POST', { turn_id: 'x' }],
+  ['POST /api/interviews/:id/end', itvEnd.onRequestPost, 'POST', {}],
+]) {
+  const f = await call('b', handler, method, '/api/x', body, { id: iv });
+  const m = await call('b', handler, method, '/api/x', body, { id: ghost });
+  check(`${name}: a foreign id answers exactly like a missing id (404)`, f.status === 404 && same(f, m));
+}
+const ownIv = await call('a', itvId.onRequestGet, 'GET', '/api/x', null, { id: iv });
+check('GET /api/interviews/:id: the owner\'s own id answers 200', ownIv.status === 200 && ownIv.body.interview.id === iv);
+const noKey = await call('a', itvTurn.onRequestPost, 'POST', '/api/x', { consent: true }, { id: iv });
+check('POST /api/interviews/:id/turn: with no key the answer is 503 ai_off, and an answer is not asked for first', noKey.status === 503 && noKey.body.error === 'ai_off');
+const noConsent = await call('a', itvTurn.onRequestPost, 'POST', '/api/x', {}, { id: iv });
+check('POST /api/interviews/:id/turn: without consent the answer is 400 consent_required', noConsent.status === 400 && noConsent.body.error === 'consent_required');
 process.exit(failed ? 1 : 0);

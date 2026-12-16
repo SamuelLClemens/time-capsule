@@ -247,6 +247,8 @@ export async function clearPersonalData() {
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(SCHEMA_KEY);
+    localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
+    localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
   } catch {
     /* storage blocked: nothing was written there, memory is already empty */
   }

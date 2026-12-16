@@ -143,3 +143,10 @@ here but leaves the login at Auth0, and the answer says `not_configured`.
 2. Authorise it for the **Auth0 Management API** with the single permission `delete:users`.
 3. In Cloudflare add `AUTH_MGMT_CLIENT_ID` (Variable) and `AUTH_MGMT_CLIENT_SECRET` (Secret) from that
    application. Type them yourself; never paste them in chat. Redeploy.
+
+## Optional: switch on "Talk with me" (slice 10)
+The interview is built and does nothing until these are set. Without them the screen says "not switched on yet", Home hides the button, and no request leaves the server. Do them only after the live database has migration 0007 (your separate yes) and counsel has read the consent text (owner desk, I10-5).
+1. Create a model key in your Anthropic Console account. You type it yourself; never paste it in chat.
+2. In Cloudflare, Pages project, Settings, Variables and Secrets: add `ANTHROPIC_API_KEY` as a **Secret** with that key, and `AI_ENABLED` as a **Variable** with the value `1`. Redeploy.
+3. Optional variables: `INTERVIEW_MODEL` (default `claude-haiku-5-5`), `INTERVIEW_MONTHLY_CALLS` (default 300 a person), `AI_GLOBAL_MONTHLY_CALLS` (default 3000 for everyone). The budget cap is the global number: set it so the month's cost stays inside the step you chose in `docs/plan/costs.md`.
+4. To switch it off again at once: set `AI_ENABLED` to `0` (or remove the key) and redeploy.

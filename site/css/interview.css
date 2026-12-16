@@ -1,0 +1,13 @@
+/* The interview (slice 10). Colours, sizes and spacing come from tokens.css; directions are logical. */
+.itv__intro { margin: 0; max-inline-size: var(--measure-story); }
+.itv__area { display: flex; flex-direction: column; gap: var(--space-4); max-inline-size: var(--measure-story); }
+.itv__q { margin: 0; font-family: var(--font-story); font-size: var(--text-l); line-height: var(--leading-heading); overflow-wrap: anywhere; }
+.itv__box { min-block-size: 8rem; }
+.itv__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.itv__panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface); max-inline-size: var(--measure-story); }
+.itv__panel--help { border-color: var(--ink); background: var(--surface-2); }
+.itv__panel p { margin: 0; }
+.itv__answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.itv__answer { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border: var(--frame) solid var(--hairline); border-radius: var(--radius-m); }
+.itv__text { margin: 0; font-family: var(--font-story); white-space: pre-line; overflow-wrap: anywhere; }
+.itv__settings summary { min-block-size: var(--tap); display: flex; align-items: center; font-weight: var(--weight-bold); cursor: pointer; }

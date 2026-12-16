@@ -60,8 +60,8 @@ await deleteAccount(env, user, candidates);
 check('the delete removed exactly the user\'s two objects', deleted.sort().join() === 'p/mine/audio/b.webm,p/mine/photos/a.jpg', deleted.join());
 check('the foreign and look-alike objects are still there', objects.has('p/theirs/photos/c.jpg') && objects.has('p/mineX/photos/d.jpg'));
 const sqls = batches[0] || [];
-check('the database delete is one batch of 7 statements, every one bound to the user id only', sqls.length === 7 && sqls.every((s) => s.args.length === 1 && s.args[0] === 'u1'));
-check('the order is versions, media, entries, collections, profiles, sessions, user', ['entry_versions', 'media', 'entries', 'collections', 'profiles', 'sessions', 'users'].every((t, i) => sqls[i] && sqls[i].sql.startsWith(`DELETE FROM ${t} `)));
+check('the database delete is one batch of 10 statements, every one bound to the user id only', sqls.length === 10 && sqls.every((s) => s.args.length === 1 && s.args[0] === 'u1'));
+check('the order is versions, interview turns, interviews, allowance counter, media, entries, collections, profiles, sessions, user', ['entry_versions', 'turns', 'interviews', 'ai_usage', 'media', 'entries', 'collections', 'profiles', 'sessions', 'users'].every((t, i) => sqls[i] && sqls[i].sql.startsWith(`DELETE FROM ${t} `)));
 
 // B4-AUTH0-DELETE: the sign-in record is removed at the provider, with a mocked provider (no network).
 const calls = [];

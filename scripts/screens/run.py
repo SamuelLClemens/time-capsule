@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdp import start_chrome, stop_chrome  # noqa: E402
 
 SITE = Path(__file__).resolve().parents[2] / "site"
-SCREENS = ["home", "signin", "entry", "entry?id=ENTRY1", "timeline", "timeline?undo=aaaaaaaaaaaaaaaaaaaaaa",
+SCREENS = ["home", "signin", "entry", "interview", "entry?id=ENTRY1", "timeline", "timeline?undo=aaaaaaaaaaaaaaaaaaaaaa",
            "account", "account-delete", "gallery"]
 # Every name below is invented.
 USER = {"user": {"id": "u1", "email": "test@example.invalid", "locale": "en"}, "profiles": [{"id": "p1", "kind": "self", "name": "Test"}]}
@@ -85,6 +85,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if STATE["empty"]:
                 return self.send(200, {"entries": []})
             return self.send(200, {"entries": [{"id": "ENTRY1", "occurred_at": "1990-05", "excerpt": ENTRY["text"], "created_at": 1}]})
+        if path == "/api/interviews":
+            return self.send(200, {"available": True})
         if path == "/api/collections":
             return self.send(200, {"collections": [{"id": "c1", "type": "life_story", "title": "My story"}]})
         if path.endswith("/versions"):

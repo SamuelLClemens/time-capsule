@@ -11,6 +11,11 @@
  * @property {string} [AUTH_MGMT_CLIENT_SECRET]  Its client secret (secret). Unset until the owner creates it.
  * @property {string} [AUTH_ALLOWLIST]  Permitted emails, comma separated (secret). Empty refuses everyone.
  * @property {string} [RATE_LIMIT_WINDOW_SECONDS]  Window length for the sign-in limiter; tests only, unset in Cloudflare.
+ * @property {string} [ANTHROPIC_API_KEY]  The model key (secret). Unset until the owner supplies it; read only in _lib/ai.js.
+ * @property {string} [AI_ENABLED]  "1" switches the interview's model call on; anything else keeps it off (variable).
+ * @property {string} [INTERVIEW_MODEL]  Model id for the interview; a cheap current model when unset (variable).
+ * @property {string} [INTERVIEW_MONTHLY_CALLS]  Model calls one person may use per month (variable; default in _lib/quota.js).
+ * @property {string} [AI_GLOBAL_MONTHLY_CALLS]  Model calls for everyone per month: the budget cap (variable; default in _lib/quota.js).
  * @property {string} [DEV_TEST_SIGNIN]  "1" enables the test sign-in on localhost only; never set in Cloudflare.
  */
 

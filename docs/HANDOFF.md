@@ -1,4 +1,4 @@
-# Handoff: 2026-12-16 (be4now, week of 2026-12-14)
+# Handoff: 2026-12-16 (be4now, week of 2026-12-14; slice 10 added)
 
 ## Shipped (all squash-merged on `main` after green CI; main at the slice 9b merge)
 - B4-AXE | #115 | axe-core 4.14.1 pinned in `tools/axe-core/`, never shipped; CI step on 9 screens.
@@ -10,6 +10,7 @@
 - Slice 9a | #122 | photos, server: migration 0006, `/api/media`, JPEG check refuses all metadata, erased with story, account and purge job.
 - Slice 9b | see `git log` | photos, browser: `lib/photos.js`, `screens/entry-photos.js`, `photo_flow.py` (16 checks at 375 px).
 - Slice 8 | see `git log` | voice, browser half: `lib/voice.js` (dictation, restarts through silence, Done stops), `lib/speak.js` (read aloud, sentence pieces, device voice), `lib/voice-ui.js`; Speak and Read aloud on the story screen, each version and the question; `test_voice.mjs` (21), `voice_flow.py` (20 at 375 px, Hebrew rtl).
+- Slice 10 | see `git log` (`Refs #17`) | interview, everything that works without the live key: migration 0007, rules and safety (`interview_rules.js`), quota that fails closed, injectable model client (off without key and `AI_ENABLED=1`), endpoints under `functions/api/interviews/`, screen `interview.js`, `listen.js`; `test_interview.mjs`, `interview_flow.py` (73 at 375 px). Details: `docs/plan/slices/10-interview.md` (last section).
 
 ## Verified
 - Local before every push: `scripts/check.py` 12 of 12, `test_api.py` 170 of 170, `axe_test.py` 139 of 139,
@@ -18,6 +19,7 @@
 - Average of the 16 criteria: 5.94 (own sum), matches the plan's 5.9. `docs/SCORE-2026-12-14.md`.
 
 ## Not done / known issues
+- Slice 10 live parts (owner desk I10-1 to I10-8): migration 0007 and the key (`ANTHROPIC_API_KEY`, `AI_ENABLED=1`) need the owner; decision 9 (help list) open; real six-turn spoken interview in two languages, real-phone echo check and VoiceOver not done; recordings of answers and the R2 listing after "leave that out" wait for the recording slice; starting from an uploaded photo not built (the person describes it).
 - Not live: purge Worker and migrations 0003 to 0006, provider removal (needs the Management app keys), HSTS (live_check after deploy).
 - B4-WRITER removal request waits for counsel. B4-BACKUP-BUILD waits for the second-copy account.
 - Cleanup left from B4-M1: 4 needless exports and `isDurable`. Photos: no Undo for Remove, none on the timeline.
@@ -34,6 +36,6 @@
 ## Next session prompt
 > Model: Sonnet. Effort: medium.
 > Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 8: voice both ways (the order in the Fable plan decides).
+> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for slice 11 (story writer) or the plan order in docs/plan/plan-to-9-2026-12-14.md.
 > Done when: the slice file's "Done when" holds, tested locally and at 375 px.
-> Out of scope: live database or R2 writes, any rename.
+> Out of scope: live database, R2 or AI-key use without the owner's yes in the session.
