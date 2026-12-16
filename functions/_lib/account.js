@@ -107,6 +107,17 @@ export async function buildExport(env, user, candidates) {
     'SELECT t.interview_id, t.n, t.role, t.kind, t.text, t.created_at FROM turns t JOIN interviews i ON i.id = t.interview_id JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY t.interview_id, t.n',
   ).bind(user.id).all();
 
+  // Points the AI asked about a story (slice 11). Older databases lack the table: then there is nothing to export.
+  /** @type {unknown[]} */
+  let suggestions = [];
+  try {
+    ({ results: suggestions } = await db(env).prepare(
+      'SELECT s.id, s.entry_id, s.kind, s.question, s.choices, s.status, s.created_at FROM suggestions s JOIN entries e ON e.id = s.entry_id JOIN profiles p ON p.id = e.profile_id WHERE p.user_id = ? ORDER BY s.entry_id, s.created_at, s.id',
+    ).bind(user.id).all());
+  } catch {
+    suggestions = [];
+  }
+
   const { results: photos } = await db(env).prepare(
     'SELECT m.id, m.entry_id, m.kind, m.r2_key, m.bytes, m.width, m.height, m.taken_at, m.lat, m.lng, m.created_at FROM media m JOIN profiles p ON p.id = m.profile_id WHERE p.user_id = ? ORDER BY m.created_at, m.id',
   ).bind(user.id).all();
@@ -129,7 +140,7 @@ export async function buildExport(env, user, candidates) {
   }
 
   const exportedAt = Math.floor(Date.now() / 1000);
-  const data = { exported_at: exportedAt, account, profiles, collections, entries, entry_versions: versions, interviews, interview_turns: turns, photos, media };
+  const data = { exported_at: exportedAt, account, profiles, collections, entries, entry_versions: versions, interviews, interview_turns: turns, suggestions, photos, media };
   const lines = [];
   for (const profile of profiles) {
     lines.push(`== ${profile.name || '(no name)'} ==`, '');
@@ -140,7 +151,7 @@ export async function buildExport(env, user, candidates) {
   const readme = [
     'This is everything be4now stores for your account, made on request.',
     '',
-    'account.json  all of it as data: your account, profiles, collections, stories, every saved version, and a list of media files.',
+    'account.json  all of it as data: your account, profiles, collections, stories, every saved version, the interview notes, the points the writer asked you to confirm, and a list of media files.',
     'stories.txt   your stories to read, by profile, oldest event first. A story you deleted but can still undo is marked.',
     'media/        your photos and recordings, if any.',
     '',
@@ -196,6 +207,7 @@ export async function deleteAccount(env, user, candidates) {
   // SQL stays a fixed string (the api_access guard); the user's profiles are always `profiles WHERE user_id = ?`.
   await db(env).batch([
     db(env).prepare('DELETE FROM entry_versions WHERE entry_id IN (SELECT e.id FROM entries e WHERE e.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1) OR e.collection_id IN (SELECT c.id FROM collections c WHERE c.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)))').bind(user.id),
+    db(env).prepare('DELETE FROM suggestions WHERE entry_id IN (SELECT e.id FROM entries e WHERE e.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1) OR e.collection_id IN (SELECT c.id FROM collections c WHERE c.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)))').bind(user.id),
     db(env).prepare('DELETE FROM turns WHERE interview_id IN (SELECT i.id FROM interviews i WHERE i.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1))').bind(user.id),
     db(env).prepare('DELETE FROM interviews WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)').bind(user.id),
     db(env).prepare("DELETE FROM ai_usage WHERE scope = 'u:' || ?1").bind(user.id),
