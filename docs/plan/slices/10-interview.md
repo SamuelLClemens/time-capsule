@@ -33,3 +33,20 @@ Read also: `docs/plan/interviewing.md`, `docs/plan/product.md`, `docs/plan/archi
   VoiceOver on the interview screen.
 - **Size:** if this slice runs long, ship it as two PRs: the hands-free flow first (`Refs #17`), then the
   levels, triggers and safety cases (`Closes #17`).
+
+## Built 2026-12-16 (without the live key)
+- Migration is `0007_interviews.sql` (0005 and 0006 were taken): `interviews`, `turns` (with `media_id` for the later
+  recording), `ai_usage`. Applied to scratch databases only. Level and waiting time are device preferences on the
+  start panel (no `settings.js`); the waiting time can also be changed during the interview.
+- Server: `functions/_lib/interview_rules.js` (pure: safety words, painful words, `nextMove` by level, `checkQuestion`),
+  `functions/_prompts/interviewer.js`, `functions/_lib/ai.js` (injectable client; null with no key or no
+  `AI_ENABLED=1`), `functions/_lib/quota.js` (allowance and budget cap, fail closed), `functions/_lib/interview.js`,
+  `functions/api/interviews/`. Order of a turn: consent, store answer, safety, then allowance, then model, then check
+  the question. Self-harm or a painful word never reaches the model.
+- Browser: `screens/interview.js`, `interview-panels.js`, `lib/listen.js` (pause watcher, spoken commands), `css/interview.css`.
+- Tests: `scripts/test_interview.mjs` (rules, levels on scripted answers, quota, mocked model, leave out),
+  `test_ids.mjs` (foreign ids), `screens/interview_flow.py` (73 checks at 375 px: consent first, echo, silence, retry stores once, Stop keeps unsent words, reload keeps them, axe on three states, Hebrew hands-free).
+- Not done, needs the owner (owner desk I10-1 to I10-8): the live model call and a real six-turn spoken interview in two
+  languages, the R2 object listing after "leave that out" (no recording exists yet, the code path is tested with a fake
+  bucket), a real-phone check that the AI's voice never lands in the transcript, VoiceOver, decision 9 (the help list),
+  starting from an uploaded photo (the person describes it in words today).

@@ -3,6 +3,7 @@ import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { el, emblem } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { unsentDrafts } from '../lib/store.js';
+import { interviewStatus } from '../lib/api.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
 /**
@@ -68,5 +69,9 @@ export async function render(root, options = {}) {
       ]),
     ]),
   );
+  // "Talk with me" appears only when the interviewer is switched on and the person is signed in.
+  interviewStatus().then((res) => {
+    if (res.ok && res.data.available && !document.getElementById('talk')) document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]), document.querySelector('#main .ask'));
+  });
   if (options.focusLanguage) picker.focus();
 }

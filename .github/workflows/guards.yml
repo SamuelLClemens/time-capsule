@@ -84,6 +84,10 @@ jobs:
       - name: Voice flow
         if: ${{ !cancelled() }}
         run: python3 -I scripts/screens/voice_flow.py
+      # Slice 10: the interview at 375 px: consent first, speech and silence, pause offer, help panel, allowance, Hebrew.
+      - name: Interview flow
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/interview_flow.py
       # B4-UPD1: release A open with unsent words, release B published, return check; no reload, nothing lost, 375 px.
       - name: Update delivery test and past start addresses
         if: ${{ !cancelled() }}

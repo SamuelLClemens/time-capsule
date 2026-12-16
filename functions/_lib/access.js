@@ -21,7 +21,7 @@ import { json } from './session.js';
  * May this user perform this action on this resource? Later slices add resource kinds here.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
- * @param {'profile' | 'entry' | 'collection' | 'media'} kind  The resource kind.
+ * @param {'profile' | 'entry' | 'collection' | 'media' | 'interview'} kind  The resource kind.
  * @param {string} id  The resource id.
  * @param {'read' | 'write'} action  What the caller wants to do.
  * @returns {Promise<boolean>}  True only when allowed; unknown kinds and missing rows are false.
@@ -46,6 +46,11 @@ export async function canAccess(env, user, kind, id, action) {
   // A photo belongs to a story. A soft-deleted story keeps its photos reachable, so Undo still shows them.
   if (kind === 'media') {
     const row = await env.DB.prepare('SELECT 1 AS ok FROM media m JOIN entries e ON e.id = m.entry_id JOIN profiles p ON p.id = e.profile_id WHERE m.id = ? AND p.user_id = ?').bind(id, user.id).first();
+    return Boolean(row);
+  }
+  // An interview belongs to a profile the user owns (slice 10).
+  if (kind === 'interview') {
+    const row = await env.DB.prepare('SELECT 1 AS ok FROM interviews i JOIN profiles p ON p.id = i.profile_id WHERE i.id = ? AND p.user_id = ?').bind(id, user.id).first();
     return Boolean(row);
   }
   return false;

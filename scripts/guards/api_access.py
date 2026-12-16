@@ -13,7 +13,7 @@ NAME = "api_access"
 FUNCTIONS = ROOT / "functions"
 PUBLIC = {"api/health.js", "api/auth/[[path]].js"}              # no sign-in needed: health data, and the sign-in itself
 MIDDLEWARE = "_middleware.js"                                   # adds response headers only; may not read env or the body
-LIB_PLUMBING = {"_lib/db.js", "_lib/session.js", "_lib/auth.js", "_lib/crypto.js", "_lib/access.js", "_lib/ratelimit.js", "_lib/purge.js", "_lib/media_erase.js"}  # may run SQL without canAccess (purge.js is a scheduled system job: no person, no request; media_erase.js is called only after access is proved or by that job)
+LIB_PLUMBING = {"_lib/db.js", "_lib/session.js", "_lib/auth.js", "_lib/crypto.js", "_lib/access.js", "_lib/ratelimit.js", "_lib/purge.js", "_lib/media_erase.js", "_lib/quota.js"}  # may run SQL without canAccess (quota.js only counts model calls and is called after the interview endpoint proved access; purge.js is a scheduled system job: no person, no request; media_erase.js is called only after access is proved or by that job)
 ACCESS_IMPORT = re.compile(r"from\s+'[^']*_lib/(?:access|profiles)\.js'")
 WRITE_EXPORT = re.compile(r"export\s+(?:async\s+)?function\s+onRequest(?:Post|Put|Patch|Delete)?\b")
 GET_EXPORT = re.compile(r"export\s+(?:async\s+)?function\s+onRequestGet\b")
@@ -37,6 +37,8 @@ def scan(sources):
             errs.append(f"{where}: Math.random, eval and new Function are banned (use crypto.getRandomValues)")
         if "AUTH_CLIENT_SECRET" in src and path != "_lib/auth.js":
             errs.append(f"{where}: the client secret may be read only in _lib/auth.js")
+        if "ANTHROPIC_API_KEY" in src and path not in ("_lib/ai.js", "_lib/db.js"):
+            errs.append(f"{where}: the model key may be read only in _lib/ai.js (and named in the Env type in _lib/db.js)")
         for m in PREPARE.finditer(src):
             arg = m.group(1)
             if not arg or arg[0] not in "`'\"" or "${" in arg:

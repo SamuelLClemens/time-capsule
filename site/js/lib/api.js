@@ -48,7 +48,7 @@
 
 /**
  * @template T
- * @typedef {{ ok: true, status: number, data: T } | { ok: false, status: number, data: null }} ApiResult
+ * @typedef {{ ok: true, status: number, data: T } | { ok: false, status: number, data: null, error?: string }} ApiResult
  */
 
 /**
@@ -68,7 +68,10 @@ async function call(method, path, body) {
       init.headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
     }
     const res = await fetch(path, init);
-    if (!res.ok) return { ok: false, status: res.status, data: null };
+    if (!res.ok) {
+      const failure = await res.json().catch(() => null);
+      return { ok: false, status: res.status, data: null, error: failure && typeof failure.error === 'string' ? failure.error : undefined };
+    }
     return { ok: true, status: res.status, data: await res.json() };
   } catch {
     return { ok: false, status: 0, data: null };
@@ -255,4 +258,79 @@ export async function uploadPhoto(photo) {
  */
 export function deletePhoto(id) {
   return call('DELETE', `/api/media/${encodeURIComponent(id)}`);
+}
+
+/**
+ * @typedef {Object} Interview
+ * @property {string} id
+ * @property {string} level  'gentle', 'lead' or 'deep'.
+ * @property {string} status  'open', 'done' or 'stopped'.
+ */
+
+/**
+ * @typedef {Object} Turn
+ * @property {string} id
+ * @property {number} n
+ * @property {'ai' | 'person'} role
+ * @property {string} kind  'text', 'painful' or 'fallback' (a fixed question: the screen shows its own words).
+ * @property {string} text
+ */
+
+/**
+ * @typedef {(({ kind: 'question', text: string | null, fallback: number | null, move: string } | { kind: 'pause' } | { kind: 'help' } | { kind: 'saved' }) & { answerId: string | null })} TurnAnswer
+ */
+
+/**
+ * Is the interviewer switched on? Needs sign-in; a signed-out visitor simply gets "no".
+ * @returns {Promise<ApiResult<{ available: boolean }>>}
+ */
+export function interviewStatus() {
+  return call('GET', '/api/interviews');
+}
+
+/**
+ * Start an interview. The id is chosen here, so sending it again changes nothing.
+ * @param {{ id: string, level: string, language: string, trigger: { kind: string, text: string } }} input
+ * @returns {Promise<ApiResult<Interview>>}
+ */
+export function startInterview(input) {
+  return call('POST', '/api/interviews', input);
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ interview: Interview, turns: Turn[] }>>}  The interview and its turns, for a reload.
+ */
+export function getInterview(id) {
+  return call('GET', `/api/interviews/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Send an answer (or none, for the first question) and get the next step. `consent` is always true here: the screen
+ * asks before the first call and never sends this without the person's yes.
+ * @param {string} id
+ * @param {{ answer?: string, answer_id?: string, action?: 'answer' | 'more' | 'next' | 'save' }} turn
+ * @returns {Promise<ApiResult<TurnAnswer>>}
+ */
+export function sendTurn(id, turn) {
+  return call('POST', `/api/interviews/${encodeURIComponent(id)}/turn`, { ...turn, consent: true });
+}
+
+/**
+ * "Leave that out": delete one answer for good.
+ * @param {string} id  The interview.
+ * @param {string} turnId  The answer.
+ * @returns {Promise<ApiResult<{ ok: boolean }>>}
+ */
+export function leaveOutTurn(id, turnId) {
+  return call('POST', `/api/interviews/${encodeURIComponent(id)}/leave-out`, { turn_id: turnId });
+}
+
+/**
+ * Finish the interview.
+ * @param {string} id
+ * @returns {Promise<ApiResult<{ text: string }>>}  The person's own answers, joined.
+ */
+export function endInterview(id) {
+  return call('POST', `/api/interviews/${encodeURIComponent(id)}/end`, {});
 }

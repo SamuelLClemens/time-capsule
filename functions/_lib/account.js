@@ -91,6 +91,13 @@ export async function buildExport(env, user, candidates) {
     + 'FROM entry_versions v JOIN entries e ON e.id = v.entry_id JOIN profiles p ON p.id = e.profile_id WHERE p.user_id = ? ORDER BY v.entry_id, v.n',
   ).bind(user.id).all();
 
+  const { results: interviews } = await db(env).prepare(
+    'SELECT i.id, i.profile_id, i.language, i.level, i.trigger_kind, i.trigger_text, i.status, i.created_at FROM interviews i JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY i.created_at, i.id',
+  ).bind(user.id).all();
+  const { results: turns } = await db(env).prepare(
+    'SELECT t.interview_id, t.n, t.role, t.kind, t.text, t.created_at FROM turns t JOIN interviews i ON i.id = t.interview_id JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY t.interview_id, t.n',
+  ).bind(user.id).all();
+
   const { results: photos } = await db(env).prepare(
     'SELECT m.id, m.entry_id, m.kind, m.r2_key, m.bytes, m.width, m.height, m.taken_at, m.lat, m.lng, m.created_at FROM media m JOIN profiles p ON p.id = m.profile_id WHERE p.user_id = ? ORDER BY m.created_at, m.id',
   ).bind(user.id).all();
@@ -113,7 +120,7 @@ export async function buildExport(env, user, candidates) {
   }
 
   const exportedAt = Math.floor(Date.now() / 1000);
-  const data = { exported_at: exportedAt, account, profiles, collections, entries, entry_versions: versions, photos, media };
+  const data = { exported_at: exportedAt, account, profiles, collections, entries, entry_versions: versions, interviews, interview_turns: turns, photos, media };
   const lines = [];
   for (const profile of profiles) {
     lines.push(`== ${profile.name || '(no name)'} ==`, '');
@@ -180,6 +187,9 @@ export async function deleteAccount(env, user, candidates) {
   // SQL stays a fixed string (the api_access guard); the user's profiles are always `profiles WHERE user_id = ?`.
   await db(env).batch([
     db(env).prepare('DELETE FROM entry_versions WHERE entry_id IN (SELECT e.id FROM entries e WHERE e.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1) OR e.collection_id IN (SELECT c.id FROM collections c WHERE c.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)))').bind(user.id),
+    db(env).prepare('DELETE FROM turns WHERE interview_id IN (SELECT i.id FROM interviews i WHERE i.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1))').bind(user.id),
+    db(env).prepare('DELETE FROM interviews WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)').bind(user.id),
+    db(env).prepare("DELETE FROM ai_usage WHERE scope = 'u:' || ?1").bind(user.id),
     db(env).prepare('DELETE FROM media WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)').bind(user.id),
     db(env).prepare('DELETE FROM entries WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = ?1) OR collection_id IN (SELECT c.id FROM collections c WHERE c.profile_id IN (SELECT id FROM profiles WHERE user_id = ?1))').bind(user.id),
     db(env).prepare('DELETE FROM collections WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = ?1)').bind(user.id),
