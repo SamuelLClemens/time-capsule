@@ -2,8 +2,7 @@
  * Entry: write a story, give its date, change it later, delete it (with Undo on the timeline) and bring an
  * earlier version back. The words are kept on this device on every keystroke (lib/store.js) and uploaded when
  * the person presses Save, so nothing typed is lost to a reload, an update or a lost connection.
- * Photos are in entry-photos.js. Microphone and read-aloud controls arrive with the voice slice; until then this
- * screen has none.
+ * Photos are in entry-photos.js. The microphone and the read-aloud speaker are lib/voice-ui.js.
  */
 import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
 import { formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
@@ -11,6 +10,7 @@ import { validQuestion } from '../lib/ask.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
+import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { photosSection } from './entry-photos.js';
 
 /**
@@ -102,7 +102,7 @@ export async function render(root) {
     for (const v of res.data.versions) {
       const first = v.n === res.data.versions[0].n;
       const label = `${t('entry.version')} ${v.n}${first ? `, ${t('entry.current')}` : ''}${v.made_by === 'restore' ? `, ${t('entry.restoredFrom')}` : ''}`;
-      const inner = [el('p', { class: 'version__text' }, [v.text])];
+      const inner = [el('p', { class: 'version__text' }, [v.text]), speakerFor(() => v.text, status)];
       if (!first) {
         const bring = button(`${t('entry.restore')} (${t('entry.version')} ${v.n})`);
         bring.addEventListener('click', () => restore(v.n, bring));
@@ -191,10 +191,12 @@ export async function render(root) {
   ]);
   const asking = asked ? null : validQuestion(new URLSearchParams(location.hash.split('?')[1] || '').get('ask'));
   const story = el('div', { class: 'field' }, [
-    ...(asking ? [el('p', { class: 'ask__text', id: 'ask-line' }, [`${t('ask.title')}: ${t(`ask.q${asking}`)}`])] : []),
+    ...(asking ? [el('p', { class: 'ask__text', id: 'ask-line' }, [`${t('ask.title')}: ${t(`ask.q${asking}`)}`]), speakerFor(() => t(`ask.q${asking}`), status)] : []),
     el('label', { class: 'field__label', for: 'story' }, [t('entry.story')]),
     el('p', { class: 'field__hint', id: 'story-hint' }, [t('entry.storyHint')]),
     area,
+    micFor(area, status),
+    speakerFor(() => area.value, status),
   ]);
   if (notice) status.textContent = notice;
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.

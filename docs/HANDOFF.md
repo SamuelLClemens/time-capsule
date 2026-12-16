@@ -9,6 +9,7 @@
 - B4-C1, B4-NAME | #120 | production Lighthouse phone median 100 x4 (`docs/MEASURE-C1-2026-12-15.md`); five-name shortlist.
 - Slice 9a | #122 | photos, server: migration 0006, `/api/media`, JPEG check refuses all metadata, erased with story, account and purge job.
 - Slice 9b | see `git log` | photos, browser: `lib/photos.js`, `screens/entry-photos.js`, `photo_flow.py` (16 checks at 375 px).
+- Slice 8 | see `git log` | voice, browser half: `lib/voice.js` (dictation, restarts through silence, Done stops), `lib/speak.js` (read aloud, sentence pieces, device voice), `lib/voice-ui.js`; Speak and Read aloud on the story screen, each version and the question; `test_voice.mjs` (21), `voice_flow.py` (20 at 375 px, Hebrew rtl).
 
 ## Verified
 - Local before every push: `scripts/check.py` 12 of 12, `test_api.py` 170 of 170, `axe_test.py` 139 of 139,
@@ -21,6 +22,8 @@
 - B4-WRITER removal request waits for counsel. B4-BACKUP-BUILD waits for the second-copy account.
 - Cleanup left from B4-M1: 4 needless exports and `isDurable`. Photos: no Undo for Remove, none on the timeline.
 - No real-phone proof of updates or speed. The rollback page has not been drilled.
+
+- Slice 8 not built: saved voice clip with later upload and our own speech-to-text (`functions/api/transcribe.js`, migration): needs live R2, an AI key and a live database yes. Real-phone listening test and counsel on the speech-service sentence are on the owner desk (2026-12-16).
 
 ## Open decisions (need the owner; all on the owner desk file)
 1. Live database yes for migrations 0003, 0004, 0005, and the purge Worker deploy, one yes each | recommended: yes after counsel reads the 30-day text.

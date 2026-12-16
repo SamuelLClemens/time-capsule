@@ -181,5 +181,20 @@
     "none": "No photos yet.",
     "tooMany": "This story has the most photos it can hold.",
     "listFailed": "The photos could not be loaded just now."
+  },
+  "voice": {
+    "speak": "Speak",
+    "done": "Done",
+    "read": "Read aloud",
+    "stop": "Stop reading",
+    "listening": "Listening. Say your story, then press Done.",
+    "stopped": "Done listening. Your words are in the box.",
+    "hearing": "Hearing:",
+    "privacy": "Some browsers send your voice to the browser maker's speech service to turn it into words. Nothing is recorded or kept by us.",
+    "noDictation": "This browser cannot turn speech into words. You can type your story instead.",
+    "noSpeech": "This device cannot read aloud. You can read the text on the screen.",
+    "nothing": "There is nothing to read yet.",
+    "denied": "The microphone is not allowed. Allow it in the browser settings, or type your story instead.",
+    "failed": "Listening stopped. Your words so far are kept. Press Speak to go on, or type."
   }
 }

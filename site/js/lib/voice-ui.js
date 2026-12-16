@@ -1,0 +1,76 @@
+/**
+ * The two voice controls the screens share: a microphone for a writing box (tap to start, tap Done) and a
+ * speaker for any text (tap to hear it, tap again to stop). Both always carry words, never only an icon.
+ * With no speech in the browser the controls still show and say so plainly when tapped.
+ */
+import { getLanguage, t } from './i18n.js';
+import { speak, stopSpeaking, canSpeak } from './speak.js';
+import { canDictate, createDictation, joinSpoken } from './voice.js';
+import { micButton, speakerButton, el } from './ui.js';
+
+/** The reset of the read-aloud button that is playing now, so starting another one resets the first. */
+let resetPlaying = () => {};
+
+/**
+ * A microphone for a writing box. Dictated words are added at the end of the box and kept like typed ones.
+ * @param {HTMLTextAreaElement | HTMLInputElement} box  The writing box.
+ * @param {HTMLElement} status  The screen's status line (spoken by assistive technology).
+ * @returns {HTMLElement}  The control and its privacy note, to place next to the box.
+ */
+export function micFor(box, status) {
+  const label = () => t('voice.speak');
+  const button = micButton(label());
+  const note = el('p', { class: 'field__hint voice__note' }, [t('voice.privacy')]);
+  let dictation = /** @type {ReturnType<typeof createDictation> | null} */ (null);
+  const show = (/** @type {boolean} */ listening) => {
+    button.replaceChildren(button.querySelector('svg') ?? '', listening ? t('voice.done') : label());
+    button.setAttribute('aria-pressed', String(listening));
+    button.classList.toggle('voice__btn--on', listening);
+  };
+  button.addEventListener('click', () => {
+    if (!canDictate()) { status.textContent = t('voice.noDictation'); return; }
+    if (dictation && dictation.active()) { dictation.stop(); status.textContent = t('voice.stopped'); return; }
+    stopSpeaking();
+    dictation = createDictation(getLanguage(), {
+      onFinal: (words) => {
+        box.value = joinSpoken(box.value, words);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      onInterim: (words) => { if (words) status.textContent = `${t('voice.hearing')} ${words}`; },
+      onState: (on) => { show(on); if (on) status.textContent = t('voice.listening'); },
+      onError: (kind) => { status.textContent = t(kind === 'denied' ? 'voice.denied' : 'voice.failed'); },
+    });
+    dictation.start();
+  });
+  // Leaving the screen ends listening.
+  window.addEventListener('hashchange', () => dictation?.stop(), { once: true });
+  return el('div', { class: 'voice' }, [button, note]);
+}
+
+/**
+ * A speaker for a text. The text is read when tapped, so a story edited since is read as it now stands.
+ * @param {() => string} getText  Gives the text to read.
+ * @param {HTMLElement} status  The screen's status line.
+ * @param {string} [lang]  The text's language; the page language when left out.
+ * @returns {HTMLButtonElement}
+ */
+export function speakerFor(getText, status, lang = getLanguage()) {
+  const button = speakerButton(t('voice.read'));
+  const rest = () => {
+    button.replaceChildren(button.querySelector('svg') ?? '', t('voice.read'));
+    button.setAttribute('aria-pressed', 'false');
+  };
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') { stopSpeaking(); rest(); return; }
+    if (!canSpeak()) { status.textContent = t('voice.noSpeech'); return; }
+    const text = getText();
+    if (!text.trim()) { status.textContent = t('voice.nothing'); return; }
+    resetPlaying();
+    resetPlaying = rest;
+    button.replaceChildren(button.querySelector('svg') ?? '', t('voice.stop'));
+    button.setAttribute('aria-pressed', 'true');
+    if (!speak(text, lang, rest)) rest();
+  });
+  button.setAttribute('aria-pressed', 'false');
+  return button;
+}

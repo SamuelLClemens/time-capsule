@@ -2,10 +2,10 @@
  "files": {
   "css/app.css": "c997a0c7027f",
   "css/components.css": "2f415490033f",
-  "css/entries.css": "c3737ff0eab7",
+  "css/entries.css": "c9a2d86719d6",
   "css/tokens.css": "b8e530c80e74",
-  "data/i18n/en.json": "bb515460beee",
-  "data/i18n/he.json": "c6ed06c4db06",
+  "data/i18n/en.json": "e4c946860408",
+  "data/i18n/he.json": "036e4129b3fb",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "icons/apple-touch-icon.png": "90b0a710e987",
@@ -22,18 +22,21 @@
   "js/lib/i18n.js": "748afb803450",
   "js/lib/offline.js": "147e2dd5a627",
   "js/lib/photos.js": "2ab2b8c66179",
+  "js/lib/speak.js": "982a904194aa",
   "js/lib/store.js": "5e339f8dcb8a",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/ui.js": "a306635762fd",
+  "js/lib/voice-ui.js": "1a9fd4292362",
+  "js/lib/voice.js": "0aa3d578b3fe",
   "js/screens/account-delete.js": "532b5f71318f",
   "js/screens/account.js": "8d6909f55ba1",
   "js/screens/entry-photos.js": "668d56eca621",
-  "js/screens/entry.js": "516d26407667",
+  "js/screens/entry.js": "4126e8d46182",
   "js/screens/home.js": "9a02b1997b8a",
   "js/screens/signin.js": "ffed631f6823",
   "js/screens/timeline.js": "60a5cb883906",
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "c762c5d545bb"
+ "version": "3a191da0cb78"
 }
