@@ -30,3 +30,4 @@ Recorded 2026-12-16 (week of 2026-12-14; each leaves this list only when it ship
 - Cleanup left from B4-M1: 4 needless exports and `isDurable`. B4-BACKUP-BUILD code waits for the second-copy account.
 - B4-DESIGN-AUDIT-1 (PR 125) findings: 1 P1, 1 P2 and 4 P3 are listed in its report; each becomes a fix row.
 - Real-phone proof of updates, speed, photos and voice, and a rollback drill, are UNKNOWN until done (owner desk).
+- Desktop layout (audit F4, kept 2026-12-16): the 1440 px page is one 910 px framed column with the header tools mid-row; make Language and Sign in right-aligned and use the width for a two-column story and timeline. Larger design task, after slices 12 to 19.
