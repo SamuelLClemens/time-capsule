@@ -88,6 +88,10 @@ jobs:
       - name: Interview flow
         if: ${{ !cancelled() }}
         run: python3 -I scripts/screens/interview_flow.py
+      # Slice 11: the writing helper on the story screen: highlighted change, Keep or Undo, versions, draft so far, help, Hebrew, 375 px.
+      - name: Story writer flow
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/story_ai_flow.py
       # B4-UPD1: release A open with unsent words, release B published, return check; no reload, nothing lost, 375 px.
       - name: Update delivery test and past start addresses
         if: ${{ !cancelled() }}

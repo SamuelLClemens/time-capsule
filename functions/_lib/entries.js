@@ -206,7 +206,7 @@ export async function createEntry(env, user, input) {
  * @param {User} user  The signed-in user.
  * @param {string} id  The entry id.
  * @param {{ text?: string, occurredAt?: string }} changes  Validated fields; at least one.
- * @param {'person' | 'restore'} [madeBy]  How the new version came about.
+ * @param {'person' | 'restore' | 'ai_draft' | 'ai_change' | 'suggestion'} [madeBy]  How the new version came about.
  * @returns {Promise<EntryResult>}  The entry after the change, or not_found.
  */
 export async function updateEntry(env, user, id, changes, madeBy = 'person') {

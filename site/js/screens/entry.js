@@ -12,6 +12,7 @@ import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts 
 import { button, el, screen, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { photosSection } from './entry-photos.js';
+import { aiSection } from './story-ai.js';
 
 /**
  * A select with a first "not sure" choice.
@@ -90,6 +91,11 @@ export async function render(root) {
   const another = el('a', { class: 'btn btn--primary', href: '#entry', hidden: '' }, [t('entry.another')]);
   const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
   const photos = photosSection(id, status);
+  const helper = aiSection({
+    id, status,
+    ensureSaved: async () => (area.value === serverText && onServer) || (await persist()) === 'saved',
+    adopt: async (kept) => { area.value = kept; serverText = kept; removeDraft(id); await showVersions(); },
+  });
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
 
   /** Show the version list (only for a story that is on the server). */
@@ -130,6 +136,7 @@ export async function render(root) {
       del.hidden = false;
       serverText = area.value;
       photos.refresh(true);
+      helper.refresh(true);
       history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     }
     return result;
@@ -200,8 +207,9 @@ export async function render(root) {
   ]);
   if (notice) status.textContent = notice;
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, photos.node, del, versions, back], { wide: true, skip: t('nav.skip') });
+  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, helper.node, photos.node, del, versions, back], { wide: true, skip: t('nav.skip') });
   if (!asked) area.focus();
   await showVersions();
   await photos.refresh(onServer);
+  await helper.refresh(onServer);
 }
