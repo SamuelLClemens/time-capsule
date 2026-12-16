@@ -149,6 +149,9 @@ def flow(cdp, base):
     run.check("upload: the date from the original was read (2019-07-04)", one["fields"].get("taken_at") == "2019-07-04", str(one["fields"]))
     run.check("upload: no place was sent while the box is off", "lat" not in one["fields"] and "lng" not in one["fields"], str(one["fields"]))
     run.check("upload: it belongs to the saved story", one["fields"].get("entry_id") in STORIES)
+    # The picture loads lazily (loading="lazy"), so a person scrolls to it first; the writing helper above it can push it far down.
+    cdp.value("document.querySelector('.photo__img').scrollIntoView()")
+    cdp.sleep(600)
     run.check("show: the stored copy displays", cdp.value("(() => { const i = document.querySelector('.photo__img'); return !!i && i.complete && i.naturalWidth > 0; })()") is True)
     run.check("show: it has an alt text and its date", cdp.value("document.querySelector('.photo__img').alt.startsWith('Photo 1')") is True and "2019" in (cdp.value("document.querySelector('.photo__when').textContent") or ""))
     story_flow.tap(cdp, "#photo-place")

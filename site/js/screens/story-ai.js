@@ -10,6 +10,7 @@ import { t } from '../lib/i18n.js';
 import { button, el } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { helpPanel } from './interview-panels.js';
+import { pointsSection } from './story-points.js';
 
 /**
  * The words for a refusal from the server.
@@ -100,6 +101,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     go(() => editStory(id, asked), 'ai_change');
   });
 
+  const points = pointsSection({ id, status, ensureSaved, adopt, failure: failureKey });
   node.append(
     el('h2', { class: 'section-title', id: 'ai-title' }, [t('storyai.title')]),
     el('p', { class: 'field__hint' }, [t('storyai.intro')]),
@@ -108,6 +110,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'ai-request' }, [t('storyai.requestLabel')]), el('p', { class: 'field__hint', id: 'ai-request-hint' }, [t('storyai.requestHint')]), request, micFor(request, status)]),
     changeBtn,
     host,
+    ...points.nodes,
   );
   let asked = false;
   return {
@@ -115,7 +118,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     /** Show the helper only for a story on the server, and only when the model is switched on. */
     async refresh(onServer) {
       if (!onServer) { node.hidden = true; return; }
-      if (!asked) { asked = true; const s = await interviewStatus(); node.hidden = !(s.ok && s.data.available); }
+      if (!asked) { asked = true; const s = await interviewStatus(); node.hidden = !(s.ok && s.data.available); if (!node.hidden) await points.resume(); }
     },
   };
 }

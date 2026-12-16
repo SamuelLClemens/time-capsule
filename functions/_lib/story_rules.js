@@ -139,3 +139,42 @@ export function applyChanges(story, changes, request) {
   out += story.slice(from);
   return out.length > MAX_STORY ? { ok: false, reason: 'too_long' } : { ok: true, text: out };
 }
+
+/** Most points to confirm after one story, and the longest question, answer label and summary (characters). */
+export const MAX_POINTS = 4;
+export const MAX_QUESTION = 300;
+export const MAX_LABEL = 80;
+export const MAX_SUMMARY = 600;
+const MAX_CHOICES = 3;
+
+/**
+ * Read the model's list of points to confirm: JSON { points: [{ kind, question, choices: [{ label, find, with }], cites: ["S1"] }] }.
+ * Pure shape checks only (a cite is kept as written, so the caller can drop a point that names anything it never showed); who may be cited, the facts and the exact placement are checked by the caller.
+ * @param {string} raw  The model's text.
+ * @returns {{ kind: 'date' | 'name' | 'detail', question: string, choices: { label: string, find: string, with: string }[], cites: string[] }[] | null}  Null when it is not that shape; an empty list when there is nothing to confirm.
+ */
+export function parseSuggestions(raw) {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  let data;
+  try { data = JSON.parse(raw.slice(start, end + 1)); } catch { return null; }
+  if (!data || !Array.isArray(data.points)) return null;
+  /** @type {{ kind: 'date' | 'name' | 'detail', question: string, choices: { label: string, find: string, with: string }[], cites: string[] }[]} */
+  const out = [];
+  for (const p of data.points.slice(0, MAX_POINTS)) {
+    if (!p || !['date', 'name', 'detail'].includes(p.kind) || typeof p.question !== 'string') continue;
+    const question = p.question.trim();
+    if (!question || question.length > MAX_QUESTION) continue;
+    const choices = [];
+    let valid = true;
+    for (const c of Array.isArray(p.choices) ? p.choices.slice(0, MAX_CHOICES) : []) {
+      if (!c || typeof c.label !== 'string' || !c.label.trim() || c.label.length > MAX_LABEL || typeof (c.find ?? '') !== 'string' || typeof (c.with ?? '') !== 'string' || Boolean(c.find) !== Boolean(c.with) || (c.find ?? '').length > MAX_FIND || (c.with ?? '').length > MAX_FIND || (c.find && c.find === c.with)) { valid = false; break; }
+      choices.push({ label: c.label.trim(), find: c.find ?? '', with: c.with ?? '' });
+    }
+    if (!valid || (p.kind !== 'detail' && choices.length < 1)) continue;
+    const cites = Array.isArray(p.cites) ? [...new Set(p.cites.filter((/** @type {unknown} */ x) => typeof x === 'string' && x.length <= 40))] : [];
+    out.push({ kind: p.kind, question, choices, cites: /** @type {string[]} */ (cites) });
+  }
+  return out;
+}

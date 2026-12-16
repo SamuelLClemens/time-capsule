@@ -145,11 +145,11 @@ here but leaves the login at Auth0, and the answer says `not_configured`.
    application. Type them yourself; never paste them in chat. Redeploy.
 
 ## Optional: switch on "Talk with me" (slice 10)
-The interview is built and does nothing until these are set. Without them the screen says "not switched on yet", Home hides the button, and no request leaves the server. Do them only after the live database has migration 0007 (your separate yes) and counsel has read the consent text (owner desk, I10-5).
+The interview is built and does nothing until these are set. Without them the screen says "not switched on yet", Home hides the button, and no request leaves the server. Do them only after the live database has migrations 0007 and 0008 (your separate yes for each; the interview also keeps a short note per interview, `interviews.summary`, from 0008, and works without it until then) and counsel has read the consent text (owner desk, I10-5, I11-6).
 1. Create a model key in your Anthropic Console account. You type it yourself; never paste it in chat.
 2. In Cloudflare, Pages project, Settings, Variables and Secrets: add `ANTHROPIC_API_KEY` as a **Secret** with that key, and `AI_ENABLED` as a **Variable** with the value `1`. Redeploy.
 3. Optional variables: `INTERVIEW_MODEL` (default `claude-haiku-5-5`), `INTERVIEW_MONTHLY_CALLS` (default 300 a person), `AI_GLOBAL_MONTHLY_CALLS` (default 3000 for everyone). The budget cap is the global number: set it so the month's cost stays inside the step you chose in `docs/plan/costs.md`.
 4. To switch it off again at once: set `AI_ENABLED` to `0` (or remove the key) and redeploy.
 
 ## Optional: switch on the story writer (slice 11)
-It uses the same switch as "Talk with me" (the key and `AI_ENABLED`, section above), so there is nothing new to set. It also needs migration 0008 on the live database (your separate yes, owner desk I11-1) before the questions to confirm and the summaries (the next pull request) are used. Writing and changing a story use the same monthly allowance as the interview.
+It uses the same switch as "Talk with me" (the key and `AI_ENABLED`, section above), so there is nothing new to set. It also needs migration 0008 on the live database (your separate yes, owner desk I11-1) before the questions to confirm and the interview notes are used (they are built: "Check a few points" on a story, and a short note after each interview). Writing, changing, checking and the notes all use the same monthly allowance as the interview. Do not switch the key on until counsel has read the changed interview consent (owner desk I11-6).

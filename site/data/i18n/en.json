@@ -202,7 +202,7 @@
     "title": "Talk with me",
     "intro": "I will ask you one question at a time about your life. You can talk or type. I never press, and you can skip, pause or stop whenever you like.",
     "consentTitle": "Before we begin",
-    "consentBody": "To ask you questions, your answers are sent to an AI service. Nothing is sent until you say yes. The AI only asks questions: it never writes your story, and it never changes anything without your yes.",
+    "consentBody": "To ask you questions, your answers are sent to an AI service. Nothing is sent until you say yes. The AI only asks questions: it never writes your story, and it never changes anything without your yes. When you finish, it also keeps a short note of what you talked about, so the next interview can pick up where this one left off. You can read and delete every note.",
     "consentYes": "Yes, begin",
     "consentNo": "No thanks, go back",
     "startFrom": "Start from",
@@ -299,6 +299,32 @@
     "draftButton": "Show a draft so far",
     "draftHint": "This only shows a draft and saves nothing. Your answers stay exactly as you said them.",
     "draftClose": "Close the draft",
-    "tooShort": "Please answer a few more questions first."
+    "tooShort": "Please answer a few more questions first.",
+    "points": "Check a few points",
+    "pointsTitle": "Check a few points",
+    "pointsHint": "The AI looks for a date that differs from another of your stories, a name spelled two ways, or a missing detail. It asks one at a time. Nothing changes unless you say yes.",
+    "pointTitle": "A point to confirm, left to check",
+    "pointsAlso": "Compared with your story of",
+    "pointsSafe": "Tap an answer, or skip. Skipping changes nothing.",
+    "pointsSelf": "I will add it myself",
+    "pointsSkip": "Skip this point",
+    "pointsNone": "Nothing to check. Your story looks consistent with your others.",
+    "pointsDone": "That was the last point.",
+    "pointsChanged": "Changed. It is a new version, and your earlier version is still there below.",
+    "pointsKept": "Noted. Nothing was changed.",
+    "pointsSkipped": "Skipped. Nothing was changed.",
+    "pointsStale": "Your story changed in the meantime, so this answer was not applied. Nothing was lost.",
+    "pointsGone": "That question is no longer available."
+  },
+  "notes": {
+    "title": "What I remember from earlier talks",
+    "hint": "After each interview a short note is kept so the next one can pick up where you left off. Only you can see these notes. You can listen to a note or delete it.",
+    "endTitle": "A short note for next time",
+    "endHint": "This note helps the next interview follow up. It is private. You can delete it.",
+    "delete": "Delete this note",
+    "deleted": "Deleted. It will not be used again.",
+    "undo": "Undo, bring the note back",
+    "restored": "The note is back.",
+    "failed": "We could not change the note. Please try again."
   }
 }

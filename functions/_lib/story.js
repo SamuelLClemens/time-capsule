@@ -41,7 +41,7 @@ function db(env) {
  * @param {string} entryId  The story.
  * @returns {Promise<number>}  Its newest version number (0 when none).
  */
-async function newestVersion(env, entryId) {
+export async function newestVersion(env, entryId) {
   const row = await db(env).prepare('SELECT MAX(n) AS n FROM entry_versions WHERE entry_id = ?').bind(entryId).first();
   return Number(row?.n ?? 0);
 }
@@ -53,7 +53,7 @@ async function newestVersion(env, entryId) {
  * @param {string} interviewId  The interview (access already checked).
  * @returns {Promise<string[]>}  The answers in order.
  */
-async function answersOf(env, interviewId) {
+export async function answersOf(env, interviewId) {
   const { results } = await db(env).prepare("SELECT text FROM turns WHERE interview_id = ? AND role = 'person' AND kind = 'text' ORDER BY n").bind(interviewId).all();
   return /** @type {{ text: string }[]} */ (/** @type {unknown} */ (results ?? [])).map((r) => r.text);
 }
@@ -66,7 +66,7 @@ async function answersOf(env, interviewId) {
  * @param {{ system: string, messages: { role: 'user' | 'assistant', content: string }[], maxTokens: number }} request  The request.
  * @returns {Promise<{ ok: true, text: string } | Failure>}
  */
-async function ask(env, user, client, request) {
+export async function ask(env, user, client, request) {
   if (!client) return { ok: false, error: 'ai_off' };
   const reserved = await reserveCall(env, user);
   if (!reserved.ok) return { ok: false, error: reserved.reason };

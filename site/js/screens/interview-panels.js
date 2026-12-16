@@ -175,6 +175,7 @@ export function endPanel(answers, onSave) {
     el('h2', { class: 'section-title' }, [t('interview.endTitle')]),
     el('p', {}, [t('interview.endBody')]),
     ...(answers ? [el('p', { class: 'itv__text' }, [answers]), save] : []),
+    el('div', { id: 'itv-note', 'aria-live': 'polite' }),
     el('p', { class: 'status', role: 'status', id: 'itv-end-status' }),
     el('a', { class: 'btn', href: '#home' }, [t('interview.home')]),
   ];

@@ -106,3 +106,4 @@
 .diff__add { font-weight: var(--weight-bold); text-decoration: underline; text-decoration-thickness: 0.2em; text-decoration-color: var(--stripe-teal); text-underline-offset: 0.2em; background: var(--surface-2); }
 .diff__del { text-decoration: line-through; text-decoration-thickness: 0.15em; text-decoration-color: var(--stripe-rust); background: var(--surface-2); }
 .diff__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ai .ai__proposal .ai__ask { font-size: var(--text-m); }

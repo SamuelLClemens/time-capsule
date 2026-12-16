@@ -91,9 +91,18 @@ export async function buildExport(env, user, candidates) {
     + 'FROM entry_versions v JOIN entries e ON e.id = v.entry_id JOIN profiles p ON p.id = e.profile_id WHERE p.user_id = ? ORDER BY v.entry_id, v.n',
   ).bind(user.id).all();
 
-  const { results: interviews } = await db(env).prepare(
-    'SELECT i.id, i.profile_id, i.language, i.level, i.trigger_kind, i.trigger_text, i.status, i.created_at FROM interviews i JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY i.created_at, i.id',
-  ).bind(user.id).all();
+  // The short interview notes (column `summary`, migration 0008) belong in the export; until 0008 is live the export still works without them.
+  /** @type {unknown[]} */
+  let interviews;
+  try {
+    ({ results: interviews } = await db(env).prepare(
+      'SELECT i.id, i.profile_id, i.language, i.level, i.trigger_kind, i.trigger_text, i.status, i.summary, i.created_at FROM interviews i JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY i.created_at, i.id',
+    ).bind(user.id).all());
+  } catch {
+    ({ results: interviews } = await db(env).prepare(
+      'SELECT i.id, i.profile_id, i.language, i.level, i.trigger_kind, i.trigger_text, i.status, i.created_at FROM interviews i JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY i.created_at, i.id',
+    ).bind(user.id).all());
+  }
   const { results: turns } = await db(env).prepare(
     'SELECT t.interview_id, t.n, t.role, t.kind, t.text, t.created_at FROM turns t JOIN interviews i ON i.id = t.interview_id JOIN profiles p ON p.id = i.profile_id WHERE p.user_id = ? ORDER BY t.interview_id, t.n',
   ).bind(user.id).all();
