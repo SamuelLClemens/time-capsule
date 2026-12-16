@@ -7,7 +7,7 @@
  * Nothing is sent to the AI before the person says yes on the start panel. The safety and the model sit on the
  * server (functions/_lib/interview.js); this file only shows what the server decides.
  */
-import { createEntry, endInterview, getInterview, interviewStatus, leaveOutTurn, sendTurn, startInterview } from '../lib/api.js';
+import { createEntry, endInterview, getInterview, interviewStatus, leaveOutTurn, sendTurn, startInterview, writeStory } from '../lib/api.js';
 import { today } from '../lib/dates.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { createPauseWatcher, heardCommand } from '../lib/listen.js';
@@ -20,6 +20,8 @@ import { activeId, choice, endPanel, helpPanel, messagePanel, pauseOptions, paus
 import { cleanPause } from '../lib/listen.js';
 
 const FALLBACKS = 10;
+/** Answers before "Show a draft so far" appears (the server needs the same number, MIN_DRAFT_ANSWERS). */
+const DRAFT_AFTER = 3;
 
 /**
  * Draw the interview screen: the start panel, or the interview in progress after a reload.
@@ -138,6 +140,7 @@ function session(root, id, turns, resumed) {
     if (!answerId) return;
     answers.push({ id: answerId, text });
     listHeading.hidden = false;
+    draftBtn.hidden = answers.length < DRAFT_AFTER;
     const leave = button(t('interview.leave'));
     const row = el('li', { class: 'itv__answer' }, [el('p', { class: 'itv__text' }, [text]), leave]);
     leave.addEventListener('click', () => leaveOut(answerId, row));
@@ -151,6 +154,8 @@ function session(root, id, turns, resumed) {
     const at = answers.findIndex((a) => a.id === answerId);
     const gone = at >= 0 ? answers.splice(at, 1)[0].text : '';
     listHeading.hidden = answers.length === 0;
+    draftBtn.hidden = answers.length < DRAFT_AFTER;
+    if (draftBtn.hidden) draftHost.replaceChildren();
     status.textContent = `${t('interview.left')} "${gone.length > 40 ? `${gone.slice(0, 40)}...` : gone}"`;
   };
 
@@ -289,6 +294,29 @@ function session(root, id, turns, resumed) {
   wait.select.addEventListener('change', () => { const s = cleanPause(wait.select.value); writePrefs({ pause: s }); watcher.setPause(s * 1000); });
   const settings = el('details', { class: 'itv__settings' }, [el('summary', {}, [t('interview.wait')]), wait.box]);
   const panelHost = el('div', {});
+  // A short draft of the answers so far. It only shows text: nothing is saved, and the answers stay as they were said.
+  const draftBtn = button(t('storyai.draftButton'));
+  draftBtn.hidden = true;
+  const draftHost = el('div', { class: 'itv__panel', 'aria-live': 'polite' });
+  draftHost.hidden = true;
+  draftBtn.addEventListener('click', async () => {
+    // Reading it aloud must not reach the microphone, so the interview is paused first.
+    if (!paused) setPaused(true);
+    draftBtn.disabled = true;
+    status.textContent = t('storyai.working');
+    const res = await writeStory({ interview_id: id });
+    draftBtn.disabled = false;
+    if (!res.ok) { status.textContent = t(`storyai.${res.status === 0 ? 'offline' : ({ ai_off: 'off', allowance: 'allowance', budget: 'budget', too_short: 'tooShort' }[/** @type {string} */ (res.error)] ?? 'unavailable')}`); return; }
+    status.textContent = '';
+    if (res.data.kind !== 'proposal') { status.textContent = t(res.data.kind === 'help' ? 'interview.helpBody' : 'storyai.declined'); return; }
+    const text = res.data.text;
+    const close = button(t('storyai.draftClose'));
+    const heading = el('h3', { class: 'section-title', tabindex: '-1' }, [t('storyai.draftTitle')]);
+    close.addEventListener('click', () => { draftHost.replaceChildren(); draftHost.hidden = true; draftBtn.focus(); });
+    draftHost.replaceChildren(heading, el('p', { class: 'field__hint' }, [t('storyai.draftHint')]), el('p', { class: 'itv__text' }, [text]), speakerFor(() => text, status), close);
+    draftHost.hidden = false;
+    heading.focus();
+  });
 
   area.append(
     el('h2', { class: 'section-title' }, [t('interview.question')]), caption, speakerFor(() => caption.textContent || '', status),
@@ -296,6 +324,7 @@ function session(root, id, turns, resumed) {
     el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'itv-answer' }, [t('interview.answerLabel')]), box]),
     modeButton,
     el('div', { class: 'itv__row' }, [doneBtn, moreBtn, nextBtn, pauseBtn, stopBtn]),
+    draftBtn, draftHost,
     status, settings, listHeading, list,
   );
   screen(root, t('interview.title'), [area], { wide: true, skip: t('nav.skip') });

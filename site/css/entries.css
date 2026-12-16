@@ -94,3 +94,15 @@
 .voice > .btn { align-self: flex-start; }
 .voice__note { flex-basis: 100%; margin: 0; }
 .voice__btn--on { border: var(--frame) solid var(--ink); box-shadow: 0 0 0 var(--frame) var(--bg), 0 0 0 calc(var(--frame) * 2) var(--ink); }
+
+/* The writing helper (screens/story-ai.js): a proposal with its changes marked. Added words are bold and underlined,
+   removed words have a line through them, so colour is never the only signal; the stripes only add to it. */
+.ai { display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }
+.ai__host:empty { display: none; }
+.ai__proposal { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface); }
+.ai__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.ai__ask { margin: 0; font-weight: var(--weight-bold); }
+.diff { margin: 0; font-family: var(--font-story); white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--leading-body); }
+.diff__add { font-weight: var(--weight-bold); text-decoration: underline; text-decoration-thickness: 0.2em; text-decoration-color: var(--stripe-teal); text-underline-offset: 0.2em; background: var(--surface-2); }
+.diff__del { text-decoration: line-through; text-decoration-thickness: 0.15em; text-decoration-color: var(--stripe-rust); background: var(--surface-2); }
+.diff__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

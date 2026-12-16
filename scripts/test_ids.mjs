@@ -11,6 +11,9 @@ import * as itvId from '../functions/api/interviews/[id].js';
 import * as itvTurn from '../functions/api/interviews/[id]/turn.js';
 import * as itvLeave from '../functions/api/interviews/[id]/leave-out.js';
 import * as itvEnd from '../functions/api/interviews/[id]/end.js';
+import * as writeApi from '../functions/api/write.js';
+import * as editApi from '../functions/api/edit.js';
+import * as keepApi from '../functions/api/entries/[id]/keep.js';
 import * as collections from '../functions/api/collections/index.js';
 
 const { sqlite, env } = makeDb();
@@ -108,4 +111,22 @@ const noKey = await call('a', itvTurn.onRequestPost, 'POST', '/api/x', { consent
 check('POST /api/interviews/:id/turn: with no key the answer is 503 ai_off, and an answer is not asked for first', noKey.status === 503 && noKey.body.error === 'ai_off');
 const noConsent = await call('a', itvTurn.onRequestPost, 'POST', '/api/x', {}, { id: iv });
 check('POST /api/interviews/:id/turn: without consent the answer is 400 consent_required', noConsent.status === 400 && noConsent.body.error === 'consent_required');
+// Slice 11: write, edit and keep. A foreign story or interview id answers exactly like a missing one.
+await call('a', entriesIndex.onRequestPost, 'POST', '/api/entries', { id: 'story-of-a-0123456789', profile_id: 'pa', occurred_at: '2026-12-01', text: 'Words' });
+for (const [name, handler, body, params] of [
+  ['POST /api/write (entry)', writeApi.onRequestPost, { consent: true }, null],
+  ['POST /api/edit', editApi.onRequestPost, { consent: true, request: 'it was 1963' }, null],
+  ['POST /api/entries/:id/keep', keepApi.onRequestPost, { text: 'x', made_by: 'ai_change', base: 1 }, true],
+]) {
+  const f = await call('b', handler, 'POST', '/api/x', params ? body : { ...body, entry_id: 'story-of-a-0123456789' }, params ? { id: 'story-of-a-0123456789' } : {});
+  const m = await call('b', handler, 'POST', '/api/x', params ? body : { ...body, entry_id: ghost }, params ? { id: ghost } : {});
+  check(`${name}: a foreign id answers exactly like a missing id (404)`, f.status === 404 && same(f, m));
+}
+const fIv = await call('b', writeApi.onRequestPost, 'POST', '/api/x', { consent: true, interview_id: iv });
+const mIv = await call('b', writeApi.onRequestPost, 'POST', '/api/x', { consent: true, interview_id: ghost });
+check('POST /api/write (interview): a foreign interview id answers exactly like a missing one (404)', fIv.status === 404 && same(fIv, mIv));
+const wOff = await call('a', writeApi.onRequestPost, 'POST', '/api/x', { consent: true, entry_id: 'story-of-a-0123456789' });
+check('POST /api/write: with no key the answer is 503 ai_off', wOff.status === 503 && wOff.body.error === 'ai_off');
+const eNo = await call('a', editApi.onRequestPost, 'POST', '/api/x', { entry_id: 'story-of-a-0123456789', request: 'x' });
+check('POST /api/edit: without consent the answer is 400 consent_required', eNo.status === 400 && eNo.body.error === 'consent_required');
 process.exit(failed ? 1 : 0);

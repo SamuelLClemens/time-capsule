@@ -334,3 +334,43 @@ export function leaveOutTurn(id, turnId) {
 export function endInterview(id) {
   return call('POST', `/api/interviews/${encodeURIComponent(id)}/end`, {});
 }
+
+/**
+ * @typedef {{ kind: 'same' | 'add' | 'del', text: string }} DiffPiece
+ * @typedef {(
+ *   { kind: 'proposal', text: string, segments: DiffPiece[], base: number }
+ *   | { kind: 'ask', question: string }
+ *   | { kind: 'help' }
+ *   | { kind: 'declined' }
+ * )} Proposal
+ */
+
+/**
+ * Ask the writer for a story from a saved story's words, or from an interview's answers (a short draft). Saves nothing:
+ * the answer is a proposal. `consent` is always true: the screen sends this only after the person tapped the button.
+ * @param {{ entry_id: string } | { interview_id: string }} source
+ * @returns {Promise<ApiResult<Proposal>>}
+ */
+export function writeStory(source) {
+  return call('POST', '/api/write', { ...source, consent: true });
+}
+
+/**
+ * Ask for the change the person typed or said. Saves nothing: the answer is a proposal, a question, or a refusal.
+ * @param {string} id  The story.
+ * @param {string} request  The person's words.
+ * @returns {Promise<ApiResult<Proposal>>}
+ */
+export function editStory(id, request) {
+  return call('POST', '/api/edit', { entry_id: id, request, consent: true });
+}
+
+/**
+ * The person's yes to a proposal: it becomes the newest version.
+ * @param {string} id  The story.
+ * @param {{ text: string, made_by: 'ai_draft' | 'ai_change', base: number }} proposal
+ * @returns {Promise<ApiResult<Entry>>}
+ */
+export function keepChange(id, proposal) {
+  return call('POST', `${entryPath(id)}/keep`, proposal);
+}
