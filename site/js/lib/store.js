@@ -21,6 +21,8 @@ import { createEntry, updateEntry } from './api.js';
  * @property {number} [lng]
  * @property {number} [notedAt]  Seconds since 1970 when the note was made, so a note made offline keeps its time.
  * @property {'open'|'pending'} state  'open' is still being typed; 'pending' waits for upload.
+ * @property {boolean} [saved]  The person has pressed Save on it, so it has its own place in My stories and never
+ *   comes back into a new page, even while later words are still being typed.
  * @property {string} [error]  Set when the server refused this draft; it is kept, never discarded.
  * @property {number} rev  Counts changes, so an upload never removes words typed after it began.
  * @property {number} savedAt  Milliseconds since 1970.
@@ -162,11 +164,11 @@ export function removeDraft(id) {
 
 /**
  * The newest new-entry draft still being typed (so a reload brings the words back). Words typed on a trip go back
- * to that trip's own box, never into a new story.
+ * to that trip's own box, and a story the person already saved is opened from My stories; neither fills a new page.
  * @returns {Draft | undefined}
  */
 export function openNewDraft() {
-  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open' && !d.collection);
+  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open' && !d.saved && !d.collection);
 }
 
 /**
@@ -175,7 +177,7 @@ export function openNewDraft() {
  * @returns {Promise<SyncResult>}
  */
 async function upload(draft) {
-  const res = draft.kind === 'new'
+  let res = draft.kind === 'new'
     ? await createEntry({
       id: draft.id, text: draft.text, occurred_at: draft.date, language: draft.language,
       ...(draft.collection ? { collection_id: draft.collection } : {}),
@@ -183,6 +185,12 @@ async function upload(draft) {
       ...(draft.notedAt ? { noted_at: draft.notedAt } : {}),
     })
     : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+  if (draft.kind === 'new' && res.ok && res.status === 200 && typeof res.data.text === 'string'
+    && (res.data.text !== draft.text || res.data.occurred_at !== draft.date)) {
+    // An earlier upload of this story had already arrived, and creating it again changes nothing: send the newer words
+    // as a change, or they would be dropped here as "saved".
+    res = await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+  }
   if (res.ok) {
     const now = getDraft(draft.id);
     if (now && now.rev === draft.rev) removeDraft(draft.id);
