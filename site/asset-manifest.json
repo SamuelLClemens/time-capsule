@@ -27,7 +27,7 @@
   "js/lib/offline.js": "147e2dd5a627",
   "js/lib/photos.js": "2ab2b8c66179",
   "js/lib/speak.js": "982a904194aa",
-  "js/lib/store.js": "2859a487efa9",
+  "js/lib/store.js": "9e848bc00546",
   "js/lib/textsize-control.js": "c0de41db4624",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
@@ -38,7 +38,7 @@
   "js/screens/account.js": "8d6909f55ba1",
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "668d56eca621",
-  "js/screens/entry.js": "8ab72625ae29",
+  "js/screens/entry.js": "4d76acd9bd45",
   "js/screens/home.js": "b79b40d6d524",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "74beafc14d0b",
@@ -51,5 +51,5 @@
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "d48e3981b31f"
+ "version": "de84205a389f"
 }

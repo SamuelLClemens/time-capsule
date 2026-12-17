@@ -1,8 +1,12 @@
-# Handoff: 2026-12-17 (be4now, B4-AUDIT-1217, B4-DESKTOP-FIX, slice 12 part 1)
+# Handoff: 2026-12-17 (be4now, B4-AUDIT-1217, B4-DESKTOP-FIX, slice 12 part 1, B4-TWO-STORIES)
 
 ## Shipped
+- **B4-TWO-STORIES**: after a save on this device only, "Tell another story" now opens an empty page and the first story stays. A saved
+  story never comes back into a new page (`saved` on the draft). Also fixed: words added after a waiting story was uploaded in the background
+  were dropped on the next Save (`upload()` in `store.js` now sends them as a change). Proof: `scripts/screens/story_flow.py`.
 - **Slice 12 part 1** (trips, places, collections): begun by master 3, taken over and finished by master 4. State, limits and part 2:
-  `docs/plan/slices/12-collections-and-trips.md`. It does not work live until the migrations below are applied.
+  `docs/plan/slices/12-collections-and-trips.md`. Merged in PR 138 and live (version `d48e3981b31f`,
+  `live_check.py` 24 of 24, Home and My trips viewed in en and he). Trips cannot be saved live until the migrations below are applied.
 - **B4-DESKTOP-FIX**: the desktop Home is repaired. Title and tools sit side by side only when the frame has room at the chosen text size
   (a container query in rem), otherwise the phone layout. New CI check `scripts/screens/first_view_test.py` (375 to 1920 px, en and he,
   signed out and in, 100% and 200% text): 61 of 121 on the old CSS, 121 of 121 now. It imports `Handler`, `STATE`, `check`, `set_env` and
@@ -12,7 +16,8 @@
 - Before it, 2026-12-16: PRs 130 to 135 (slice 11 part 2, a1, a9, a9b, a13 code part).
 
 ## Found, live now
-- **"Tell another story" does nothing after a device-only save, and the next save replaces the first story.** B4-TWO-STORIES.
+- When the browser refuses storage the story page still says "Saved on this device" (nothing calls `isDurable()`). B4-CLEAR-ERRORS.
+- `gh pr merge --delete-branch` also removes a linked worktree of that branch. To keep one, merge without the flag.
 - Run `live_check.py` with `/usr/bin/python3`. A loaded Mac makes the browser suites stall or fail: wait for the load to drop.
 
 ## Not done / known issues
@@ -28,7 +33,6 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md, docs/HANDOFF.md and the "Audit of 2026-12-17" part of docs/PLAN.md. Build B4-TWO-STORIES only
-> (`site/js/screens/entry.js`; keep the trip fields that `carry` passes along). Done when: its criterion in PLAN.md holds on the real screen
-> and live. Then B4-CLEAR-ERRORS. Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
-> The control-room order above (a10, a4, a5, a6, a8, a7, a12, a11) continues after these two, one PR each.
+> Read CLAUDE.md, docs/HANDOFF.md and the "Audit of 2026-12-17" part of docs/PLAN.md. Build B4-CLEAR-ERRORS only
+> (`site/js/screens/entry.js`, `signin.js`, `site/js/app.js`). Done when: its criterion in PLAN.md holds on the real screen and live. Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
+> The control-room order above (a10, a4, a5, a6, a8, a7, a12, a11) continues after it, one PR each.

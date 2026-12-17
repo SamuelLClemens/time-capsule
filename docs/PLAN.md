@@ -42,9 +42,8 @@ Decision 8 (consent wording) must be cleared with the legal contacts before slic
 Score 4.8 of 10, evidence and ten ranked fixes in `AUDIT-2026-12-17.md`. Sonnet, medium, in this order:
 1. **B4-DESKTOP-FIX**: built 2026-12-17 (`site/css/app.css`; CI check `scripts/screens/first_view_test.py`, 61 of 121 before, 121 of 121 after).
    Any change to the Home header or its tools must keep that check green. Live re-check: `HANDOFF.md`.
-2. **B4-TWO-STORIES** (`entry.js`; after slice 12, same file). Done when: "Tell another story" opens an empty page after a device-only save (signed out
-   and offline), both stories are in My stories, and `story_flow.py` taps the button to prove it.
-3. **B4-CLEAR-ERRORS** (stacked on 2). Done when: each wrong date has its own message tied to its field, every screen has its own title and
+2. **B4-TWO-STORIES**: built 2026-12-17 (`entry.js`, `store.js`). `story_flow.py` proves it signed out and offline; keep it green.
+3. **B4-CLEAR-ERRORS** (next). Done when: each wrong date has its own message tied to its field, every screen has its own title and
    takes focus, and the sign-in page promises nothing while sign-in is off, and refused storage never says "saved"; tests for each.
 
 ## Earlier audits

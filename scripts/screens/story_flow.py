@@ -6,12 +6,16 @@ Against a stateful local stub (invented data, 127.0.0.1 only) it proves, signed 
   - saving an empty story explains why, keeps the focus in the writing area and creates nothing;
   - typed words survive leaving the screen (kept on the device) and come back with a notice;
   - Save stores the story; Back to my stories shows it on the timeline: 3 taps in all (limit 4);
-  - the story opens again from its own address (deep link) with its words, and Back leads to the timeline.
+  - the story opens again from its own address (deep link) with its words, and Back leads to the timeline;
+  - signed out and offline, "Tell another story" opens an empty page after a save on this device, also when more words
+    were typed after that save, and every story stays in My stories (B4-TWO-STORIES);
+  - words added after a waiting story was uploaded in the background reach the server on the next Save.
 Python 3.9, standard library only. Usage: python3 -I scripts/screens/story_flow.py   (CHROME=/path to pick a browser)
 """
 import http.server
 import json
 import mimetypes
+import socket
 import sys
 import threading
 from pathlib import Path
@@ -23,23 +27,33 @@ from cdp import start_chrome, stop_chrome  # noqa: E402
 STORIES = {}
 WORDS = "A made-up story about a trip to the sea."
 TAPS = []
+NET = {"down": False}
+ANOTHER = "a.btn--primary[href='#entry']:not([hidden])"
 
 
 class Flow(run.Handler):
     """The shared stub, with entries that are really stored."""
 
     def api(self, path):
+        if NET["down"]:  # no answer at all, as without a connection
+            self.close_connection = True
+            return self.connection.shutdown(socket.SHUT_RDWR)
+        if not run.STATE["signed_in"]:
+            return super().api(path)
         post = self.command == "POST"
         body = {}
-        if post:
+        if self.command in ("POST", "PATCH"):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
+        if path == "/api/entries" and post and body["id"] in STORIES:  # like the real one: the same id again changes nothing
+            return self.send(200, STORIES[body["id"]])
         if path == "/api/entries" and post:
             STORIES[body["id"]] = {"id": body["id"], "profile_id": "p1", "collection_id": "c1", "occurred_at": body["occurred_at"], "text": body["text"], "language": "en", "created_at": 1, "updated_at": 1}
-            return self.send(200, STORIES[body["id"]])
+            return self.send(201, STORIES[body["id"]])
         if path == "/api/entries":
             return self.send(200, {"entries": [{"id": e["id"], "occurred_at": e["occurred_at"], "excerpt": e["text"], "created_at": 1} for e in STORIES.values()]})
         if path.startswith("/api/entries/") and not path.endswith("/versions") and path.split("/")[-1] in STORIES:
+            STORIES[path.split("/")[-1]].update(body)
             return self.send(200, STORIES[path.split("/")[-1]])
         if path.endswith("/versions"):
             return self.send(200, {"versions": []})
@@ -123,6 +137,80 @@ def flow(cdp, base):
     run.check("home: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:200])
 
 
+def typed(cdp, text):
+    """Type at the end of the writing area."""
+    cdp.value("(() => { const a = document.getElementById('story'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); })()")
+    cdp.call("Input.insertText", text=text)
+    cdp.sleep(300)
+
+
+def save(cdp):
+    """Press Save (it stops being the filled button after the first save); return the status line."""
+    cdp.value("[...document.querySelectorAll('button.btn')].find((b) => b.textContent === 'Save').click()")
+    cdp.sleep(900)
+    return cdp.value("document.querySelector('.status').textContent") or ""
+
+
+def empty_page(cdp, name):
+    """After "Tell another story": an empty writing area that has the keyboard, on the plain address."""
+    got = cdp.value("[location.hash, document.getElementById('story').value, document.activeElement.id, document.querySelector('.status').textContent]")
+    run.check(name, got == ["#entry", "", "story", ""], json.dumps(got))
+
+
+def two_stories(cdp, base, signed_in):
+    """Two stories in a row with no upload possible: signed out, or signed in with no connection."""
+    who = "offline" if signed_in else "signed out"
+    run.STATE["signed_in"], NET["down"] = signed_in, True  # no connection until the last part's stories are cleared
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    STORIES.clear()
+    NET["down"] = signed_in
+    open_page(cdp, base, "entry")
+    typed(cdp, "Made-up story one.")
+    said = save(cdp)
+    run.check(f"{who}: the first save says it is on this device", "on this device" in said, said)
+    tap(cdp, ANOTHER)
+    empty_page(cdp, f"{who}: Tell another story opens an empty page")
+    typed(cdp, "Made-up story two.")
+    save(cdp)
+    typed(cdp, " With a late ending.")
+    tap(cdp, ANOTHER)
+    empty_page(cdp, f"{who}: an empty page also after words typed since the save")
+    typed(cdp, "Made-up story three.")
+    save(cdp)
+    tap(cdp, "a.btn[href='#timeline']")
+    cdp.sleep(600)
+    rows = cdp.value("[...document.querySelectorAll('.entry-list .entry-link__text')].map((e) => e.textContent).sort()")
+    run.check(f"{who}: all three stories are in My stories", rows == ["Made-up story one.", "Made-up story three.", "Made-up story two. With a late ending."], json.dumps(rows))
+    open_page(cdp, base, "entry")
+    run.check(f"{who}: a saved story does not come back into a new page after a restart", cdp.value("document.getElementById('story').value") == "")
+    if signed_in:
+        NET["down"] = False
+        cdp.value("window.dispatchEvent(new Event('online'))")
+        cdp.sleep(900)
+        texts = sorted(e["text"] for e in STORIES.values())
+        run.check("offline: all three stories go online when the connection returns", texts == rows, json.dumps(texts))
+
+
+def background_upload(cdp, base):
+    """A story saved offline is uploaded while it is still open; words added afterwards must not be lost."""
+    run.STATE["signed_in"], NET["down"] = True, True
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    STORIES.clear()
+    open_page(cdp, base, "entry")
+    typed(cdp, "Made-up story four.")
+    save(cdp)
+    NET["down"] = False
+    cdp.value("window.dispatchEvent(new Event('online'))")
+    cdp.sleep(900)
+    run.check("background: the waiting story reached the server", [e["text"] for e in STORIES.values()] == ["Made-up story four."])
+    typed(cdp, " And what came next.")
+    said = save(cdp)
+    texts = [e["text"] for e in STORIES.values()]
+    run.check("background: words added afterwards reach the server", texts == ["Made-up story four. And what came next."], json.dumps([said, texts]))
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -134,6 +222,9 @@ def main():
         for d in ("Page", "Runtime"):
             cdp.call(d + ".enable")
         flow(cdp, base)
+        two_stories(cdp, base, False)
+        two_stories(cdp, base, True)
+        background_upload(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

@@ -44,6 +44,8 @@ export async function render(root) {
 
   // A draft made on a trip carries its trip, place and time along; saving from here must not drop them.
   const carry = kept ? { collection: kept.collection, lat: kept.lat, lng: kept.lng, notedAt: kept.notedAt } : {};
+  // Once Save was pressed this is a story of its own, also while it waits on this device.
+  let saved = !!kept && (!!kept.saved || kept.state === 'pending');
   let onServer = false;
   let serverText = '';
   let date = kept ? kept.date : today();
@@ -85,13 +87,19 @@ export async function render(root) {
     syncDay();
     date = readDate() ?? date;
     if (!area.value.trim() && !onServer) { removeDraft(id); return; }
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', ...carry });
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
   };
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
   const save = button(t('entry.save'), { tone: 'primary' });
   const another = el('a', { class: 'btn btn--primary', href: '#entry', hidden: '' }, [t('entry.another')]);
   const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
+  another.addEventListener('click', () => {
+    // Words typed since a save on this device: that save promised the story would go online, so they go with it.
+    if (onServer || getDraft(id)?.state !== 'open') return;
+    saveDraft({ id, kind: 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
+    syncDrafts();
+  });
   const photos = photosSection(id, status);
   const helper = aiSection({
     id, status,
@@ -129,7 +137,10 @@ export async function render(root) {
     if (!when) { status.textContent = t('entry.badDate'); year.focus(); return 'invalid'; }
     if (!area.value.trim()) { status.textContent = t('entry.empty'); area.focus(); return 'invalid'; }
     date = when;
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', ...carry });
+    saved = true;
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
+    // The page now has this story's own address, so "Tell another story" really leads to a new one.
+    history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     status.textContent = t('entry.saving');
     const results = await syncDrafts();
     const result = results[id] ?? (getDraft(id) ? 'offline' : 'saved');
@@ -139,7 +150,6 @@ export async function render(root) {
       serverText = area.value;
       photos.refresh(true);
       helper.refresh(true);
-      history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     }
     return result;
   };
