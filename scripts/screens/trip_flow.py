@@ -191,7 +191,7 @@ def words_kept(cdp, base, tid):
     tapped = int(time.time())
     story_flow.tap(cdp, ".trip-now")
     cdp.sleep(3500)
-    cdp.value("window.__release()")
+    cdp.value("window.__hold = false; window.__release()")
     cdp.sleep(1000)
     last = POSTS[-1]
     run.check("slow place: the note is sent once, with the place and the time of the tap", len(POSTS) == sent + 1 and last["text"] == "Half a thought" and "lat" in last and last["noted_at"] - tapped <= 2, f"{last} tapped {tapped}")
