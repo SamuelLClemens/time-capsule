@@ -1,0 +1,20 @@
+/* Trips (slice 12): the Now button, the notes of a trip and the plain SVG plot of its places. Tokens only. */
+
+.trip-form { display: flex; flex-direction: column; gap: var(--space-4); max-inline-size: var(--measure-story); }
+.trip-now { align-self: stretch; min-block-size: 5rem; font-size: var(--text-xl); }
+.trip-place { display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: var(--measure-story); }
+.trip-place .btn { align-self: flex-start; }
+.trip-place .btn[aria-pressed="true"] { box-shadow: inset 0 calc(var(--frame) * -3) 0 var(--ink); background: var(--surface-2); }
+
+.tripmap-wrap { display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: var(--measure-story); }
+.tripmap { display: block; inline-size: 100%; block-size: auto; background: var(--surface); border-radius: var(--radius-m); }
+.tripmap__frame { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.tripmap__grid { stroke: var(--hairline); stroke-width: 1; }
+.tripmap__route { fill: none; stroke: var(--stripe-teal); stroke-width: 3; stroke-dasharray: 8 5; stroke-linejoin: round; stroke-linecap: round; }
+.tripmap__dot { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2.5; }
+.tripmap__dot--last { fill: var(--action-fill); }
+.tripmap__num { fill: var(--ink); font: 700 15px var(--font-ui); }
+.tripmap__north { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.trip-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }
+.trip-points:empty { display: none; }

@@ -91,3 +91,16 @@ export function monthNames(lang) {
   }
   return names;
 }
+
+/**
+ * @param {number} seconds  Seconds since 1970.
+ * @param {string} lang  A language code.
+ * @returns {string}  The time of day in the device's time zone, for example "14:32".
+ */
+export function formatTime(seconds, lang) {
+  try {
+    return new Intl.DateTimeFormat(lang, { timeStyle: 'short' }).format(new Date(seconds * 1000));
+  } catch {
+    return new Date(seconds * 1000).toISOString().slice(11, 16);
+  }
+}

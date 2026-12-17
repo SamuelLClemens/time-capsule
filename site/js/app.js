@@ -11,6 +11,8 @@ const ROUTES = {
   entry: () => import('./screens/entry.js'),
   timeline: () => import('./screens/timeline.js'),
   interview: () => import('./screens/interview.js'),
+  collections: () => import('./screens/collections.js'),
+  trip: () => import('./screens/trip.js'),
   account: () => import('./screens/account.js'),
   'account-delete': () => import('./screens/account-delete.js'),
 };

@@ -532,6 +532,44 @@ def points_tests(a, b, pa):
     check("Undo brings the note back, and A (not B) reads it", a.call("PUT", f"/api/interviews/{itv}/summary", {"summary": "The farm."})[0] == 200 and [s["summary"] for s in a.call("GET", "/api/summaries")[1]["summaries"]] == ["The farm."] and b.call("GET", "/api/summaries")[1] == {"summaries": []})
 
 
+def trip_tests(persist, a, b, pa):
+    """Slice 12 part 1: trips are collections; a place is stored only when the person sent it (opt-in); all private."""
+    new_id = lambda: secrets.token_urlsafe(16)
+    anon = Client(a.port)
+    trip, e_on, e_off = new_id(), new_id(), new_id()
+    check("a signed-out visitor cannot start a trip (401)", anon.call("POST", "/api/collections", {"id": trip, "type": "trip", "title": "x"})[0] == 401)
+    check("a trip needs a title, a known type and a good id (400)", all(a.call("POST", "/api/collections", body)[0] == 400 for body in (
+        {"id": trip, "type": "trip", "title": "  "}, {"id": trip, "type": "life_story", "title": "x"}, {"id": "short", "type": "trip", "title": "x"},
+        {"id": trip, "type": "trip", "title": "x" * 101})))
+    check("a write without an Origin header is refused (403)", a.call("POST", "/api/collections", {"id": trip, "type": "trip", "title": "x"}, origin=False)[0] == 403)
+    status, made = a.call("POST", "/api/collections", {"id": trip, "profile_id": pa, "type": "trip", "title": "Lisbon"})
+    check("A starts a trip (201) and sending it again changes nothing (200)", status == 201 and made == {"id": trip, "type": "trip", "title": "Lisbon"} and a.call("POST", "/api/collections", {"id": trip, "profile_id": pa, "type": "trip", "title": "Other"})[0] == 200)
+    check("the trip is listed for A, after the default collection", [c["type"] for c in a.call("GET", f"/api/collections?profile={pa}")[1]["collections"]] == ["life_story", "trip"])
+    check("B cannot see the trip, reuse its id, or put a note in it (404)", b.call("POST", "/api/collections", {"id": trip, "type": "trip", "title": "x"})[0] == 404
+          and b.call("POST", "/api/entries", {"id": new_id(), "collection_id": trip, "occurred_at": "2026-12-01", "text": "x"})[0] == 404
+          and b.call("POST", "/api/collections", {"id": new_id(), "profile_id": pa, "type": "trip", "title": "x"})[0] == 404)
+    base = {"collection_id": trip, "profile_id": pa, "occurred_at": "2026-12-01"}
+    now = int(time.time())
+    status, on = a.call("POST", "/api/entries", {**base, "id": e_on, "text": "Pastel de nata.", "lat": 38.71667, "lng": -9.13333, "noted_at": now - 3600})
+    check("a note with a place is saved with its place and the moment it was made", status == 201 and on["lat"] == 38.71667 and on["lng"] == -9.13333 and on["collection_id"] == trip and on["created_at"] == now - 3600, status)
+    status, off = a.call("POST", "/api/entries", {**base, "id": e_off, "text": "No place here."})
+    check("a note without a place has no coordinates", status == 201 and off["lat"] is None and off["lng"] is None and off["place"] is None, status)
+    check("the database holds coordinates for the first note only", db_count(persist, "SELECT COUNT(*) FROM entries WHERE id = ? AND lat IS NOT NULL AND lng IS NOT NULL", e_on) == 1
+          and db_count(persist, "SELECT COUNT(*) FROM entries WHERE id = ? AND lat IS NULL AND lng IS NULL AND place IS NULL", e_off) == 1)
+    check("a moment in the future is ignored (the server clock is used)", abs(a.call("POST", "/api/entries", {**base, "id": new_id(), "text": "x", "noted_at": now + 99999})[1]["created_at"] - now) < 60)
+    check("half a place, an impossible place and a long place name are refused (400)", all(a.call("POST", "/api/entries", {**base, "id": new_id(), "text": "x", **extra})[0] == 400 for extra in (
+        {"lat": 1.5}, {"lng": 1.5}, {"lat": 91, "lng": 0}, {"lat": 0, "lng": 181}, {"lat": "1", "lng": "2"}, {"lat": 0, "lng": 0, "place": "p" * 121})))
+    status, listed = a.call("GET", f"/api/entries?profile={pa}&collection={trip}")
+    ids = sorted(e["id"] for e in listed["entries"]) if status == 200 else []
+    check("the list can be limited to the trip, and carries the place", status == 200 and e_on in ids and e_off in ids and all(e["collection_id"] == trip for e in listed["entries"])
+          and [e["lat"] for e in listed["entries"] if e["id"] == e_on] == [38.71667])
+    check("the timeline of the default collection does not count a foreign collection id (empty, not an error)", a.call("GET", f"/api/entries?profile={pa}&collection={new_id()}")[1] == {"entries": []})
+    check("a bad collection filter is 400, and B cannot list A's trip (404)", a.call("GET", f"/api/entries?profile={pa}&collection=%25")[0] == 400 and b.call("GET", f"/api/entries?profile={pa}&collection={trip}")[0] == 404)
+    files = export_of(a)[1]
+    exported = [e for e in account_json(files).get("entries", []) if e["id"] == e_on]
+    check("the export holds the trip, its note and the place", len(exported) == 1 and exported[0].get("lat") == 38.71667 and any(c["id"] == trip for c in account_json(files).get("collections", [])))
+
+
 def media_tests(port, persist, a, b, pa):
     """Slice 9: a photo is stored without metadata, served only to its owner, and erased with its story."""
     time.sleep(3.5)  # a fresh window for the upload limiter
@@ -647,6 +685,7 @@ def main():
         entry_tests(a, b, pa, pb, child["id"])
         media_tests(port, persist, a, b, pa)
         points_tests(a, b, pa)
+        trip_tests(persist, a, b, pa)
         account_tests(port, persist, a, b, pa, pb, child["id"], a_mail, c_mail)
         for path in ("/privacy", "/privacy.html", "/privacy/", "/tools/privacy-preview/", "/docs/plan/privacy-draft.md"):
             check(f"the hidden privacy draft is not reachable: {path} is 404", anon.call("GET", path)[0] == 404, path)

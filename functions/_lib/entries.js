@@ -19,6 +19,9 @@ import { eraseEntryMedia } from './media_erase.js';
  * @property {string} occurred_at  A date: YYYY, YYYY-MM or YYYY-MM-DD.
  * @property {string} text
  * @property {string} language
+ * @property {number | null} lat  Only when the person turned location on for this note (opt-in).
+ * @property {number | null} lng
+ * @property {string | null} place
  * @property {number} created_at
  * @property {number} updated_at
  * @property {number | null} deleted_at
@@ -93,6 +96,61 @@ export function cleanId(value) {
 }
 
 /**
+ * A place a person chose to keep: both numbers or neither, rounded to about one metre.
+ * @param {unknown} lat  The candidate latitude.
+ * @param {unknown} lng  The candidate longitude.
+ * @returns {{ lat: number, lng: number } | null | false}  The pair; null when both are absent; false when anything is wrong.
+ */
+export function cleanCoords(lat, lng) {
+  if (lat == null && lng == null) return null;
+  if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return false;
+  return { lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
+}
+
+/**
+ * @param {unknown} value  The candidate place name.
+ * @returns {string | null | false}  The trimmed name (at most 120 characters); null when absent or blank; false when not text or too long.
+ */
+export function cleanPlace(value) {
+  if (value == null) return null;
+  if (typeof value !== 'string' || value.length > 120) return false;
+  return value.trim() === '' ? null : value.trim();
+}
+
+/**
+ * The moment a note was made, when it was made on a device and uploaded later (a trip note taken offline).
+ * Only a moment in the last 30 days and not in the future is believed; anything else is ignored.
+ * @param {unknown} value  Seconds since 1970.
+ * @param {number} now  Now, in seconds.
+ * @returns {number | null}  The moment, or null to use now.
+ */
+export function cleanNotedAt(value, now) {
+  return typeof value === 'number' && Number.isInteger(value) && value <= now + 300 && value >= now - 30 * 86400 ? Math.min(value, now) : null;
+}
+
+/**
+ * A trip, a journal or a custom collection. The default "My story" is made by ensureDefaultCollection, never here.
+ * Sending the same id again changes nothing (a retry after a lost answer).
+ * @param {Env} env  The Functions environment.
+ * @param {User} user  The signed-in user.
+ * @param {{ id: string, profileId: string, type: 'trip' | 'journal' | 'custom', title: string }} input  Validated fields.
+ * @returns {Promise<{ ok: true, collection: Collection, created: boolean } | { ok: false, error: 'not_found' | 'conflict' }>}  The collection, not_found (also for someone else's id), or conflict (own id, other profile or type).
+ */
+export async function createCollection(env, user, input) {
+  const existing = await db(env).prepare('SELECT id, profile_id, type, title FROM collections WHERE id = ?').bind(input.id).first();
+  if (existing) {
+    if (!(await canAccess(env, user, 'collection', input.id, 'read'))) return { ok: false, error: 'not_found' };
+    if (existing.profile_id !== input.profileId || existing.type !== input.type) return { ok: false, error: 'conflict' };
+    return { ok: true, collection: { id: input.id, type: input.type, title: String(existing.title) }, created: false };
+  }
+  if (!(await canAccess(env, user, 'profile', input.profileId, 'write'))) return { ok: false, error: 'not_found' };
+  await db(env).prepare('INSERT INTO collections (id, profile_id, type, title, created_at) VALUES (?, ?, ?, ?, ?)')
+    .bind(input.id, input.profileId, input.type, input.title, Math.floor(Date.now() / 1000)).run();
+  return { ok: true, collection: { id: input.id, type: input.type, title: input.title }, created: true };
+}
+
+/**
  * The profile's default "My story" collection; created the first time anyone asks.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
@@ -127,14 +185,15 @@ export async function listCollections(env, user, profileId) {
  * @param {string} profileId  The profile.
  * @param {number} limit  At most this many (1 to 100).
  * @param {number} offset  Skip this many.
+ * @param {string | null} [collectionId]  Only this collection's entries (it must belong to the same profile, else the list is empty).
  * @returns {Promise<(Omit<Entry, 'text'> & { excerpt: string })[] | null>}  The entries, or null when the profile is not theirs.
  */
-export async function listEntries(env, user, profileId, limit, offset) {
+export async function listEntries(env, user, profileId, limit, offset, collectionId = null) {
   if (!(await canAccess(env, user, 'profile', profileId, 'read'))) return null;
   const { results } = await db(env).prepare(
-    'SELECT id, profile_id, collection_id, kind, occurred_at, substr(text, 1, 300) AS excerpt, language, created_at, updated_at, deleted_at '
-    + 'FROM entries WHERE profile_id = ? AND deleted_at IS NULL ORDER BY occurred_at DESC, created_at DESC, id DESC LIMIT ? OFFSET ?',
-  ).bind(profileId, limit, offset).all();
+    'SELECT id, profile_id, collection_id, kind, occurred_at, substr(text, 1, 300) AS excerpt, language, lat, lng, place, created_at, updated_at, deleted_at '
+    + 'FROM entries WHERE profile_id = ?1 AND deleted_at IS NULL AND (?4 IS NULL OR collection_id = ?4) ORDER BY occurred_at DESC, created_at DESC, id DESC LIMIT ?2 OFFSET ?3',
+  ).bind(profileId, limit, offset, collectionId).all();
   return /** @type {any} */ (results);
 }
 
@@ -144,7 +203,7 @@ export async function listEntries(env, user, profileId, limit, offset) {
  * @returns {Promise<Entry | null>}  The row, including a soft-deleted one.
  */
 async function loadEntry(env, id) {
-  const row = await db(env).prepare('SELECT id, profile_id, collection_id, kind, occurred_at, text, language, created_at, updated_at, deleted_at FROM entries WHERE id = ?').bind(id).first();
+  const row = await db(env).prepare('SELECT id, profile_id, collection_id, kind, occurred_at, text, language, lat, lng, place, created_at, updated_at, deleted_at FROM entries WHERE id = ?').bind(id).first();
   return /** @type {Entry | null} */ (/** @type {unknown} */ (row));
 }
 
@@ -166,7 +225,7 @@ export async function getEntry(env, user, id) {
  * lost answer), whether or not the entry has been changed since.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
- * @param {{ id: string, profileId: string, collectionId: string | null, occurredAt: string, text: string, language: string }} input  Validated fields.
+ * @param {{ id: string, profileId: string, collectionId: string | null, occurredAt: string, text: string, language: string, lat?: number | null, lng?: number | null, place?: string | null, notedAt?: number | null }} input  Validated fields; lat, lng and place are present only when the person turned location on.
  * @returns {Promise<EntryResult>}  The entry (created true when new), not_found (also when the id is someone else's), or conflict when the id is the caller's own but names another of their profiles.
  */
 export async function createEntry(env, user, input) {
@@ -189,9 +248,10 @@ export async function createEntry(env, user, input) {
     if (!collectionId) return { ok: false, error: 'not_found' };
   }
   const now = Math.floor(Date.now() / 1000);
+  const made = input.notedAt ?? now;
   await db(env).batch([
-    db(env).prepare("INSERT INTO entries (id, profile_id, collection_id, kind, occurred_at, text, language, created_at, updated_at) VALUES (?, ?, ?, 'written', ?, ?, ?, ?, ?)")
-      .bind(input.id, input.profileId, collectionId, input.occurredAt, input.text, input.language, now, now),
+    db(env).prepare("INSERT INTO entries (id, profile_id, collection_id, kind, occurred_at, text, language, lat, lng, place, created_at, updated_at) VALUES (?, ?, ?, 'written', ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(input.id, input.profileId, collectionId, input.occurredAt, input.text, input.language, input.lat ?? null, input.lng ?? null, input.place ?? null, made, now),
     db(env).prepare("INSERT INTO entry_versions (id, entry_id, n, text, made_by, saved_by, created_at) VALUES (?, ?, 1, ?, 'person', ?, ?)")
       .bind(newId(), input.id, input.text, input.profileId, now),
   ]);

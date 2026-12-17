@@ -42,6 +42,8 @@ export async function render(root) {
   const back = el('a', { class: 'btn', href: '#timeline' }, [t('entry.back')]);
   const lang = getLanguage();
 
+  // A draft made on a trip carries its trip, place and time along; saving from here must not drop them.
+  const carry = kept ? { collection: kept.collection, lat: kept.lat, lng: kept.lng, notedAt: kept.notedAt } : {};
   let onServer = false;
   let serverText = '';
   let date = kept ? kept.date : today();
@@ -83,7 +85,7 @@ export async function render(root) {
     syncDay();
     date = readDate() ?? date;
     if (!area.value.trim() && !onServer) { removeDraft(id); return; }
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open' });
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', ...carry });
   };
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
@@ -127,7 +129,7 @@ export async function render(root) {
     if (!when) { status.textContent = t('entry.badDate'); year.focus(); return 'invalid'; }
     if (!area.value.trim()) { status.textContent = t('entry.empty'); area.focus(); return 'invalid'; }
     date = when;
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending' });
+    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', ...carry });
     status.textContent = t('entry.saving');
     const results = await syncDrafts();
     const result = results[id] ?? (getDraft(id) ? 'offline' : 'saved');
