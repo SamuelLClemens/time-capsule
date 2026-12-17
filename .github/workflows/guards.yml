@@ -80,6 +80,10 @@ jobs:
       - name: Story flow
         if: ${{ !cancelled() }}
         run: python3 -I scripts/screens/story_flow.py
+      # B4-CLEAR-ERRORS: a message per wrong date box, a title and focus per screen, sign-in off promises nothing, refused storage never says saved.
+      - name: Clear errors
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/clear_errors_flow.py
       # Slice 9b: photos on the entry screen: EXIF read, clean upload, place only when ticked, 375 px.
       - name: Photo flow
         if: ${{ !cancelled() }}

@@ -1,5 +1,5 @@
 /**
- * Sign-in routes, all under /api/auth/: GET login, GET callback, POST logout, and POST test-login (localhost
+ * Sign-in routes, all under /api/auth/: GET status, GET login, GET callback, POST logout, and POST test-login (localhost
  * only, behind a flag that is never set in Cloudflare). Public by design: they create the session that every
  * other endpoint requires. The email allowlist is enforced here, after the provider has verified the email.
  */
@@ -29,6 +29,15 @@ function redirect(location, cookies = []) {
  */
 function fail(code, request) {
   return redirect(`/#signin?error=${code}`, [setCookie(request, ATTEMPT_COOKIE, '', 0)]);
+}
+
+/**
+ * Whether sign-in is switched on, so the sign-in screen promises nothing while it is off. Reveals nothing else.
+ * @param {Env} env  The Functions environment.
+ * @returns {Response}  JSON `{ available: boolean }`.
+ */
+function status(env) {
+  return json({ available: Boolean(env.DB && providerConfigured(env)) });
 }
 
 /**
@@ -112,6 +121,7 @@ export async function onRequest({ request, env, params }) {
     const limited = await rateLimit(env, request, 'auth');
     if (limited) return limited;
   }
+  if (route === 'status' && method === 'GET') return status(env);
   if (route === 'login' && method === 'GET') return login(request, env);
   if (route === 'callback' && method === 'GET') return callback(request, env);
   if (route === 'logout' && method === 'POST') return logout(request, env);
