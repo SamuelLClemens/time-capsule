@@ -1,8 +1,7 @@
 # Time Capsule: plan
 
-Working title. Kickoff 2026-10-09 and 10-10 (Opus). This file is the index of the plan: the slice
-list, and links to the parts. Each part is a small file; read only the parts a task names. The map of every
-file is `docs/README.md`. When a slice ships, `/handoff` updates its status here and in its slice file.
+Working title. Kickoff 2026-10-09. The index of the plan: slices and parts.
+Read only the parts a task names. The map of every file is `docs/README.md`. When a slice ships, `/handoff` updates its status here and in its slice file.
 
 ## Parts
 - [Interview record (verbatim)](plan/interview.md), [part 2](plan/interview-2.md)
@@ -26,33 +25,32 @@ file is `docs/README.md`. When a slice ships, `/handoff` updates its status here
 - [Ideas](plan/ideas.md)
 
 ## Build order (reordered 2026-12-01)
-Slice numbers, issue numbers and file names do not change; only the order of building does, so the lead
-feature (the interviewer that knows your family, `plan/strategy.md`) reaches real users before the rest.
+Numbers and file names do not change, only the order, so the lead feature (the interviewer that knows your
+family, `plan/strategy.md`) reaches real users first.
 1. Slices 1 to 10 as numbered (foundation, entries, voice, photos, interview).
 2. Then 20, 21, 22 (circles, stories about each other, weekly question and answer links).
 3. Then 11 to 19 (story writer, collections and trips, family and kid mode, keepsakes, translations,
    example, offline, sharing), then 23 to 25.
-Parts of 20 to 22 that need a later slice move with it, so nothing is built twice:
+Parts of 20 to 22 that need a later slice move with it:
 - The child criteria in slices 20 and 21 (a child takes part through the parent's profile; a child's story in
   the access tests) wait for slice 13, which builds child profiles.
 - The access-test case "a story told by a person without an account" waits for slice 22's answer links.
 - Slice 21 "Read also" `docs/plan/editing.md` applies only to versions; the AI story writer (slice 11) comes later.
-Decision needed before slice 20 starts: none new. Decision 8 (consent wording) must be cleared with the legal
-contacts before slice 21, as before; with this order that moment comes earlier, so send the legal topics (issue #5) soon.
+Decision 8 (consent wording) must be cleared with the legal contacts before slice 21, so send the legal topics (issue #5) soon.
 
-## Score of 2026-12-14
-16 criteria, `SCORE-2026-12-14.md` (old ten 6.3, new six 4.9, all 16 about 5.9); the Fable plan to 9 is `plan/plan-to-9-2026-12-14.md` (build order 1 AXE, 2 STORY1, 3 NEXT). Earlier: the
-2026-12-08 audit (5.8, PRs 90 to 102 merged) is folded into the 2026-12-09 audit below.
+## Audit of 2026-12-17 (B4-AUDIT-1217): next three slices
+Score 4.8 of 10, evidence and ten ranked fixes in `AUDIT-2026-12-17.md`. Sonnet, medium, in this order:
+1. **B4-DESKTOP-FIX** (`site/css/app.css`, new guard). Done when: at 768, 1280 and 1440 px, en and he, the Home title is one line, nothing in
+   the header overlaps and "Tell a story" is inside a 900 px screen; a CI check fails on 0c96231 and passes on the fix; live re-checked.
+2. **B4-TWO-STORIES** (`entry.js`; after slice 12, same file). Done when: "Tell another story" opens an empty page after a device-only save (signed out
+   and offline), both stories are in My stories, and `story_flow.py` taps the button to prove it.
+3. **B4-CLEAR-ERRORS** (stacked on 2). Done when: each wrong date has its own message tied to its field, every screen has its own title and
+   takes focus, and the sign-in page promises nothing while sign-in is off, and refused storage never says "saved"; tests for each.
 
-## Audit of 2026-12-09 (B4-AUD-A)
-Score 1 is 6.15 of 10; 29 slices, in `AUDIT-2026-12-09.md` (goals and files in `audit-2026-12-09-detail.md`). Start now,
-no owner step: B4-HEALTH, B4-DEVGUARD, B4-SCREENS, B4-LIVECHECK, B4-HSTS, B4-PERF, B4-BACKUP-BUILD, B4-NAME. Stacked after:
-B4-IDS, B4-PURGE, B4-WRITER (same files). Not yet in the list above and now recorded here:
-- Recorded, not built: B4-PURGE (erase soft-deleted stories after 30 days, `backup-plan.md` 4b);
-  B4-IDS (free client id POST succeeds, taken one 404); B4-AUTH0-DELETE (remove the sign-in record on
-  account delete); B4-PREVIEW-DB, B4-MONITOR, B4-BACKUP-BUILD (owner accounts). No endpoint calls `rotateSession` yet.
-
-- B4-UPD1 shipped 2026-12-14 (PR 110), `update-delivery.md`.
+## Earlier audits
+2026-12-14: `SCORE-2026-12-14.md`, `plan/plan-to-9-2026-12-14.md`. 2026-12-09 (B4-AUD-A): 29 slices in `AUDIT-2026-12-09.md`.
+- Recorded, not built: B4-PURGE live (`backup-plan.md` 4b); B4-IDS (free client id POST succeeds, taken one 404); B4-AUTH0-DELETE;
+  B4-PREVIEW-DB, B4-MONITOR, B4-BACKUP-BUILD (owner accounts); B4-NAME, B4-WRITER. No endpoint calls `rotateSession` yet.
 
 ## Privacy slices (B4-PRIVACY, planned 2026-12-08, not started)
 Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for the answer it names.
@@ -65,9 +63,8 @@ Design: `privacy-design.md`; owner answers: `plan/decisions.md`. Each waits for 
 - B4-NAME: the name be4now will change; shortlist, checks, the owner chooses. Nothing renamed yet.
 
 ## Slices
-Each slice is one Sonnet session (build order: see Build order above): `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR,
-`/handoff`. "You do" marks steps only the owner can take (accounts, purchases, secrets). Each slice has a
-GitHub issue; its PR says `Closes #<issue>`.
+One Sonnet session each: `/slice`, build on `feat/<slice>`, verify at 375px and 1280px, PR, `/handoff`. "You do" marks owner-only steps
+(accounts, purchases, secrets). Each slice has a GitHub issue; its PR says `Closes #<issue>`.
 
 ### Foundation
 | # | Slice | Goal | Status | Issue |
