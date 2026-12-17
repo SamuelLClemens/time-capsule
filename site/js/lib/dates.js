@@ -35,6 +35,23 @@ export function joinDate(parts) {
 }
 
 /**
+ * Which box of the date is wrong, so the message can name it and stand next to it.
+ * @param {DateParts} parts
+ * @returns {'year' | 'month' | 'day' | null}  The first wrong box, or null when the date is usable.
+ */
+export function dateProblem(parts) {
+  const year = Number(parts.y);
+  if (!/^\d{4}$/.test(parts.y.trim()) || year < 1800 || year > new Date().getFullYear() + 1) return 'year';
+  if (!parts.m) return null;
+  const month = Number(parts.m);
+  if (!Number.isInteger(month) || month < 1 || month > 12) return 'month';
+  if (!parts.d) return null;
+  const day = Number(parts.d);
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  return !Number.isInteger(day) || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day ? 'day' : null;
+}
+
+/**
  * @param {Date} when  A moment.
  * @returns {string}  Its day as YYYY-MM-DD in the device's own time zone.
  */

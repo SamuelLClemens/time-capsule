@@ -4,7 +4,7 @@
  * Errors arrive as a short code in the hash (#signin?error=not_allowed), never as an email.
  */
 import { t } from '../lib/i18n.js';
-import { el } from '../lib/ui.js';
+import { el, screen } from '../lib/ui.js';
 import { clearPersonalData, syncDrafts, unsentDrafts } from '../lib/store.js';
 
 const ERRORS = ['not_allowed', 'failed', 'unavailable'];
@@ -25,6 +25,20 @@ async function whoAmI() {
 }
 
 /**
+ * Ask the server whether sign-in is switched on. Unknown (an old server, no answer) counts as on, so a working
+ * sign-in is never hidden by a failed question.
+ * @returns {Promise<boolean>}  False only when the server says sign-in is off.
+ */
+async function signInAvailable() {
+  try {
+    const res = await fetch('/api/auth/status', { headers: { Accept: 'application/json' } });
+    return !(res.ok && (await res.json()).available === false);
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Draw the sign-in screen.
  * @param {HTMLElement} root  The element that holds the screen.
  * @returns {Promise<void>}
@@ -32,8 +46,11 @@ async function whoAmI() {
 export async function render(root) {
   const user = await whoAmI();
   const code = new URLSearchParams(location.hash.split('?')[1] || '').get('error');
+  // While sign-in is off the page promises nothing and offers no button that leads nowhere.
+  const off = user === null && (code === 'unavailable' || !(await signInAvailable()));
   const status = el('p', { class: 'status', role: 'status' });
   if (user === undefined) status.textContent = t('signin.unreachable');
+  else if (off) status.textContent = t('signin.off');
   else if (code && ERRORS.includes(code)) status.textContent = t(`signin.error.${code}`);
 
   /** @type {HTMLElement[]} */
@@ -82,7 +99,7 @@ export async function render(root) {
       }
     });
     stage.push(el('p', { class: 'signin__who' }, [t('signin.as'), ' ', el('bdi', {}, [user.email])]), out, el('a', { class: 'btn', href: '#account' }, [t('signin.data')]));
-  } else if (user === null) {
+  } else if (user === null && !off) {
     stage.push(
       el('p', { class: 'signin__why' }, [t('signin.why')]),
       el('a', { class: 'btn btn--primary', href: '/api/auth/login' }, [t('signin.in')]),
@@ -90,16 +107,5 @@ export async function render(root) {
   }
   stage.push(status, el('a', { class: 'btn', href: '#home' }, [t('signin.back')]));
 
-  root.replaceChildren(
-    el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
-    el('div', { class: 'page' }, [
-      el('div', { class: 'frame' }, [
-        el('div', { class: 'frame__inner' }, [
-          el('header', { class: 'masthead' }, [el('h1', { class: 'masthead__title' }, [t('signin.title')])]),
-          el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, stage),
-        ]),
-      ]),
-    ]),
-  );
+  screen(root, t('signin.title'), stage, { skip: t('nav.skip') });
 }

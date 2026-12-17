@@ -1,4 +1,5 @@
 /** Small DOM helpers shared by the screens. Text is always set as text, never as HTML. */
+import { t } from './i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -166,6 +167,21 @@ export function stripeArc() {
 }
 
 /**
+ * A screen has just opened: give the tab its own title and move the keyboard focus (and so the screen reader) to
+ * the screen's heading. A screen that puts the focus somewhere better, such as the writing area, does so after this.
+ * @param {string} title  The screen's heading, already translated.
+ * @returns {void}
+ */
+export function arrive(title) {
+  const app = t('app.name');
+  document.title = title === app ? app : `${title} - ${app}`;
+  const heading = document.querySelector('h1');
+  if (!heading) return;
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+}
+
+/**
  * The poster page every screen shares: skip link, frame, title, stripe band and the main part.
  * @param {HTMLElement} root  The element that holds the screen.
  * @param {string} title  The screen's heading, already translated.
@@ -186,6 +202,7 @@ export function screen(root, title, stage, options) {
       ]),
     ]),
   );
+  arrive(title);
 }
 
 /**

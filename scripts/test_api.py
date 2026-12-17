@@ -692,6 +692,8 @@ def main():
 
         check("login without a configured provider redirects to the sign-in screen",
               anon.call("GET", "/api/auth/login")[0] == 302)
+        check("the sign-in status says off while no provider is set (B4-CLEAR-ERRORS)",
+              anon.call("GET", "/api/auth/status") == (200, {"available": False}))
         check("an unknown auth route is 404", anon.call("GET", "/api/auth/nothing")[0] == 404)
         check("the callback without a code does not sign in",
               anon.call("GET", "/api/auth/callback")[0] == 302 and anon.call("GET", "/api/me")[0] == 401)

@@ -43,7 +43,7 @@ Score 4.8 of 10, evidence and ten ranked fixes in `AUDIT-2026-12-17.md`. Sonnet,
 1. **B4-DESKTOP-FIX**: built 2026-12-17 (`site/css/app.css`; CI check `scripts/screens/first_view_test.py`, 61 of 121 before, 121 of 121 after).
    Any change to the Home header or its tools must keep that check green. Live re-check: `HANDOFF.md`.
 2. **B4-TWO-STORIES**: built 2026-12-17 (`entry.js`, `store.js`). `story_flow.py` proves it signed out and offline; keep it green.
-3. **B4-CLEAR-ERRORS** (next). Done when: each wrong date has its own message tied to its field, every screen has its own title and
+3. **B4-CLEAR-ERRORS**: built 2026-12-17 (`entry.js`, `signin.js`, `ui.js`, `GET /api/auth/status`; CI check `scripts/screens/clear_errors_flow.py`, 7 of 40 before, 40 of 40 after). Done when: each wrong date has its own message tied to its field, every screen has its own title and
    takes focus, and the sign-in page promises nothing while sign-in is off, and refused storage never says "saved"; tests for each.
 
 ## Earlier audits

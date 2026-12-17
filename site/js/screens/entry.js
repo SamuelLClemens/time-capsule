@@ -5,10 +5,10 @@
  * Photos are in entry-photos.js. The microphone and the read-aloud speaker are lib/voice-ui.js.
  */
 import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
-import { formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
+import { dateProblem, formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
 import { validQuestion } from '../lib/ask.js';
 import { getLanguage, t } from '../lib/i18n.js';
-import { getDraft, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { getDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { photosSection } from './entry-photos.js';
@@ -74,20 +74,52 @@ export async function render(root) {
   month.select.value = parts.m;
   const day = choice('day', t('entry.day'), Array.from({ length: 31 }, (_, i) => String(i + 1)), t('entry.notSure'));
   day.select.value = parts.d;
+  /** One message line under each date box; it is shown only while that box is wrong. */
+  const errors = { year: el('p', { class: 'field__error', id: 'year-error', role: 'alert', hidden: '' }), month: el('p', { class: 'field__error', id: 'month-error', role: 'alert', hidden: '' }), day: el('p', { class: 'field__error', id: 'day-error', role: 'alert', hidden: '' }) };
+  /** @type {Record<string, HTMLElement>} */
+  const boxes = { year, month: month.select, day: day.select };
+  month.box.append(errors.month);
+  day.box.append(errors.day);
+  /** Take every date message away (the person is changing the date). */
+  const clearProblems = () => {
+    for (const [kind, line] of Object.entries(errors)) {
+      line.hidden = true;
+      line.textContent = '';
+      boxes[kind].removeAttribute('aria-invalid');
+      boxes[kind].removeAttribute('aria-describedby');
+    }
+  };
+  /**
+   * Say which box of the date is wrong, next to that box, and move the keyboard there.
+   * @param {'year'|'month'|'day'} kind
+   */
+  const showProblem = (kind) => {
+    clearProblems();
+    const line = errors[kind];
+    line.textContent = t(`entry.bad${kind[0].toUpperCase()}${kind.slice(1)}`);
+    line.hidden = false;
+    boxes[kind].setAttribute('aria-invalid', 'true');
+    boxes[kind].setAttribute('aria-describedby', line.id);
+    boxes[kind].focus();
+  };
   const area = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input story-input', id: 'story', rows: '10', 'aria-describedby': 'story-hint' }));
   area.value = text;
   /** Days can be chosen only once a month is chosen. */
   const syncDay = () => { day.select.disabled = !month.select.value; if (!month.select.value) day.select.value = ''; };
   syncDay();
 
+  /** The hint under the writing area tells the truth about whether this device keeps the words. */
+  const hint = el('p', { class: 'field__hint', id: 'story-hint' }, [t(isDurable() ? 'entry.storyHint' : 'entry.storyHintVolatile')]);
   /** @returns {string | null} The date the boxes give, or null when the year is not usable. */
   const readDate = () => joinDate({ y: year.value, m: month.select.value, d: day.select.value });
   /** Keep the words on this device. Called on every change; a date that is not usable yet keeps the last good one. */
   const keep = () => {
     syncDay();
+    clearProblems();
     date = readDate() ?? date;
     if (!area.value.trim() && !onServer) { removeDraft(id); return; }
     saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    hint.textContent = t(isDurable() ? 'entry.storyHint' : 'entry.storyHintVolatile');
   };
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
@@ -134,7 +166,9 @@ export async function render(root) {
    */
   const persist = async () => {
     const when = readDate();
-    if (!when) { status.textContent = t('entry.badDate'); year.focus(); return 'invalid'; }
+    const parts = { y: year.value, m: month.select.value, d: day.select.value };
+    const problem = dateProblem(parts);
+    if (!when || problem) { status.textContent = ''; showProblem(problem ?? 'year'); return 'invalid'; }
     if (!area.value.trim()) { status.textContent = t('entry.empty'); area.focus(); return 'invalid'; }
     date = when;
     saved = true;
@@ -158,10 +192,12 @@ export async function render(root) {
     save.disabled = true;
     const result = await persist();
     const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: 'entry.savedSignedOut', error: 'entry.saveError', invalid: '' }[result];
-    if (words) status.textContent = t(words);
+    // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
+    const lost = result !== 'saved' && result !== 'invalid' && !isDurable();
+    if (words) status.textContent = t(lost ? 'entry.notKept' : words);
     signin.hidden = result !== 'signedout';
     // After a save the one filled button names the next step.
-    if (result === 'saved' || result === 'offline' || result === 'signedout') { another.hidden = false; save.classList.remove('btn--primary'); }
+    if (!lost && (result === 'saved' || result === 'offline' || result === 'signedout')) { another.hidden = false; save.classList.remove('btn--primary'); }
     if (result === 'saved') { notice = ''; await showVersions(); }
     save.disabled = false;
   });
@@ -206,18 +242,19 @@ export async function render(root) {
   const when = el('fieldset', { class: 'when' }, [
     el('legend', { class: 'field__label' }, [t('entry.when')]),
     el('p', { class: 'field__hint' }, [t('entry.whenHint')]),
-    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year]), month.box, day.box]),
+    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year, errors.year]), month.box, day.box]),
   ]);
   const asking = asked ? null : validQuestion(new URLSearchParams(location.hash.split('?')[1] || '').get('ask'));
   const story = el('div', { class: 'field' }, [
     ...(asking ? [el('p', { class: 'ask__text', id: 'ask-line' }, [`${t('ask.title')}: ${t(`ask.q${asking}`)}`]), speakerFor(() => t(`ask.q${asking}`), status)] : []),
     el('label', { class: 'field__label', for: 'story' }, [t('entry.story')]),
-    el('p', { class: 'field__hint', id: 'story-hint' }, [t('entry.storyHint')]),
+    hint,
     area,
     micFor(area, status),
     speakerFor(() => area.value, status),
   ]);
   if (notice) status.textContent = notice;
+
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
   screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, helper.node, photos.node, del, versions, back], { wide: true, skip: t('nav.skip') });
   if (!asked) area.focus();

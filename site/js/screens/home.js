@@ -1,6 +1,6 @@
 /** Home: the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
-import { el, emblem } from '../lib/ui.js';
+import { arrive, el, emblem } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { unsentDrafts } from '../lib/store.js';
 import { interviewStatus } from '../lib/api.js';
@@ -72,6 +72,7 @@ export async function render(root, options = {}) {
       ]),
     ]),
   );
+  arrive(t('app.name'));
   // "Talk with me" appears only when the interviewer is switched on and the person is signed in.
   interviewStatus().then((res) => {
     if (res.ok && res.data.available && !document.getElementById('talk')) document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]), document.querySelector('#main .ask'));
