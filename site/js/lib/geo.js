@@ -32,12 +32,14 @@ export function setPlaceOn(on) {
 }
 
 /**
- * One reading of where the device is. Call it only from a tap.
+ * One reading of where the device is. Call it only from a tap. The device's own 20 seconds start only once the person
+ * has answered its permission question, so a question left open ends here after a minute, without a place.
  * @returns {Promise<{ lat: number, lng: number } | null>}  The place, or null when it is not available or refused.
  */
 export function currentPlace() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) { resolve(null); return; }
+    setTimeout(() => resolve(null), 60000);
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => resolve(null),

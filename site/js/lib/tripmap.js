@@ -31,15 +31,18 @@ function node(tag, attrs, children = []) {
 export function project(points) {
   const lat0 = points.reduce((sum, p) => sum + p.lat, 0) / points.length;
   const kx = Math.max(Math.cos((lat0 * Math.PI) / 180), 0.05);
-  const xs = points.map((p) => p.lng * kx);
+  // A trip across the 180 degree line (Fiji to Samoa) is drawn the short way round, not across the whole world.
+  const east = points.map((p) => p.lng);
+  const wraps = Math.max(...east) - Math.min(...east) > 180;
+  const xs = east.map((lng) => (wraps && lng < 0 ? lng + 360 : lng) * kx);
   const ys = points.map((p) => -p.lat);
   const lo = (/** @type {number[]} */ a) => Math.min(...a);
   const hi = (/** @type {number[]} */ a) => Math.max(...a);
   const spanX = Math.max(hi(xs) - lo(xs), MIN_SPAN * kx);
   const spanY = Math.max(hi(ys) - lo(ys), MIN_SPAN);
   const scale = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
-  const offX = (W - spanX * scale) / 2 - lo(xs) * scale;
-  const offY = (H - spanY * scale) / 2 - lo(ys) * scale;
+  const offX = W / 2 - ((lo(xs) + hi(xs)) / 2) * scale;
+  const offY = H / 2 - ((lo(ys) + hi(ys)) / 2) * scale;
   return points.map((p, i) => ({ x: Math.round((xs[i] * scale + offX) * 10) / 10, y: Math.round((ys[i] * scale + offY) * 10) / 10 }));
 }
 
@@ -57,7 +60,7 @@ export function tripMap(points, label) {
   const route = spots.length > 1 ? [node('polyline', { class: 'tripmap__route', points: spots.map((s) => `${s.x},${s.y}`).join(' ') })] : [];
   const dots = spots.flatMap((s, i) => [
     node('circle', { class: i === spots.length - 1 ? 'tripmap__dot tripmap__dot--last' : 'tripmap__dot', cx: String(s.x), cy: String(s.y), r: '13' }),
-    node('text', { class: 'tripmap__num', x: String(s.x), y: String(s.y + 5), 'text-anchor': 'middle' }, [String(i + 1)]),
+    node('text', { class: i === spots.length - 1 ? 'tripmap__num tripmap__num--last' : 'tripmap__num', x: String(s.x), y: String(s.y + 5), 'text-anchor': 'middle' }, [String(i + 1)]),
   ]);
   const north = node('path', { class: 'tripmap__north', d: `M${W - 22} 34V12M${W - 22} 12l-5 8M${W - 22} 12l5 8` });
   return node('svg', { class: 'tripmap', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label, focusable: 'false' }, [

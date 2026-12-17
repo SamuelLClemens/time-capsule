@@ -35,11 +35,18 @@ export function joinDate(parts) {
 }
 
 /**
+ * @param {Date} when  A moment.
+ * @returns {string}  Its day as YYYY-MM-DD in the device's own time zone.
+ */
+export function dayOf(when) {
+  return `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')}`;
+}
+
+/**
  * @returns {string}  Today as YYYY-MM-DD in the device's own time zone.
  */
 export function today() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return dayOf(new Date());
 }
 
 /**

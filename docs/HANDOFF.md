@@ -1,20 +1,24 @@
-# Handoff: 2026-12-16 (be4now, evening)
+# Handoff: 2026-12-17 (be4now, B4-AUDIT-1217, B4-DESKTOP-FIX, slice 12 part 1)
 
-## Shipped (squash-merged on `main`, CI green)
-- a1 #131 f0405f8: signed-out `GET /api/interviews` is 200 `{available:false}`; `/api/health` answers HEAD. Live after deploy: `live_check` 24 of 24, headers 9 of 9, console errors 0 (run it with `/usr/bin/python3`: python 3.13 lacks CA certs).
-- a9 #132 2b140c2: audit F1 (200% text overflow on Tell a story) and F2 (text size buttons in the Home footer, `lib/textsize-control.js`).
-- a13 code part #133 f07c5a8: export now holds `suggestions`; account delete removes them explicitly (11 statements); end-to-end completeness test in `test_api.py`.
-- a9b #134 ad1e843: audit P3 F3 (equal voice button widths), F5 ("page is not here" line, `nav.notHere`), F6 (no duplicate collection heading).
-- Earlier today: slice 11 part 2 #130; slices 8 to 11, audit #125, backlog #128.
+## Shipped
+- **Slice 12 part 1** (trips, places, collections): begun by master 3, taken over and finished by master 4. State, limits and part 2:
+  `docs/plan/slices/12-collections-and-trips.md`. It does not work live until the migrations below are applied.
+- **B4-DESKTOP-FIX**: the desktop Home is repaired. Title and tools sit side by side only when the frame has room at the chosen text size
+  (a container query in rem), otherwise the phone layout. New CI check `scripts/screens/first_view_test.py` (375 to 1920 px, en and he,
+  signed out and in, 100% and 200% text): 61 of 121 on the old CSS, 121 of 121 now. It imports `Handler`, `STATE`, `check`, `set_env` and
+  `wait_ready` from `run.py`. Live and checked on 2026-12-17: version `3c3b2bae92dd`, Home at 375, 768, 1280 and 1440 px in en and he,
+  `live_check.py` 24 of 24. Small side effect, not measured: other framed screens have 1rem less space after the title.
+- Docs only: `AUDIT-2026-12-17.md` (16 scores, 4.8 of 10, ten ranked fixes), 19 shots, three slices at the top of `PLAN.md`.
+- Before it, 2026-12-16: PRs 130 to 135 (slice 11 part 2, a1, a9, a9b, a13 code part).
 
-## Verified
-- Before every push: `check.py` 12 of 12, `test_api.py` 229, `screens/run.py` 694, axe 155, story flow 23, voice flow 20. 200% text at 375 px: width 375 on Home, Tell a story, My stories, Sign in, English and Hebrew.
-- A loaded Mac can make axe flake (one 154 of 155 run passed on rerun). Wait for load to drop.
+## Found, live now
+- **"Tell another story" does nothing after a device-only save, and the next save replaces the first story.** B4-TWO-STORIES.
+- Run `live_check.py` with `/usr/bin/python3`. A loaded Mac makes the browser suites stall or fail: wait for the load to drop.
 
 ## Not done / known issues
 - **F4 (backlog, keep):** desktop 1440 layout is a 910 px framed column; header tools mid-row; a two-column story and timeline is the fix. Larger design task.
 - Not live: migrations 0003 to 0008, the purge Worker, provider removal, the AI key (owner desk). Live schema 0002.
-- Control room order still open: a3 slice 12, a10 photo Undo and timeline, a4 slice 17, a5 slice 19 code, a6 slice 23, a8 slice 18 retry, a7 slice 16 draft files, a12 B4-BACKUP-BUILD code, a11 B4-M1 cleanup last.
+- Control room order still open: a10 photo Undo and timeline, a4 slice 17, a5 slice 19 code, a6 slice 23, a8 slice 18 retry, a7 slice 16 draft files, a12 B4-BACKUP-BUILD code, a11 B4-M1 cleanup last.
 - a13 owner part: continuity statement, privacy texts (Omer Hanegbi or Omri Siri), VoiceOver walkthrough.
 
 ## Open decisions (need the owner)
@@ -23,10 +27,8 @@
 3. AI key and model; new name from five (recommended TellBeacon); Auth0 Management keys.
 
 ## Next session prompt
-> Model: Sonnet. Effort: medium.
-> Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md and docs/HANDOFF.md, then `/slice` for slice 12 (collections and trips), part 1, no migration needed (`collections.type` already has `trip`; `entries` has `lat`, `lng`, `place`):
-> server: `POST /api/collections` (title, type; owned profile only), entries list filter by collection, `createEntry` accepts opt-in lat and lng and a collection id (already accepted); tests in `test_api.py`.
-> browser: `screens/collections.js`, `collection.js`, `trip.js`, `lib/geo.js` (watch only after a tap or when permission is already granted); the trip "Now" button adds a note with time and, only if the person turned location on, the place; five points drawn as an SVG plot at 375 and 1280; with location off no coordinates are stored (database query proves it). i18n en and he, add screens to `scripts/screens/run.py` and axe.
-> Then a10 (photo Undo, photos on the timeline), a4 slice 17, a5, a6, a8, a7, a12, a11 in the control-room order. One PR each, local guards first, one push, merge on green, report PR number and merge commit to control room 2 (`local_c0b7bb5f-b7e7-492b-a2bb-cb2c9840aeda`).
-> Done when: each row's check passes locally and at 375 px (Hebrew too). Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
+> Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
+> Read CLAUDE.md, docs/HANDOFF.md and the "Audit of 2026-12-17" part of docs/PLAN.md. Build B4-TWO-STORIES only
+> (`site/js/screens/entry.js`; keep the trip fields that `carry` passes along). Done when: its criterion in PLAN.md holds on the real screen
+> and live. Then B4-CLEAR-ERRORS. Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
+> The control-room order above (a10, a4, a5, a6, a8, a7, a12, a11) continues after these two, one PR each.

@@ -12,8 +12,10 @@
 .tripmap__grid { stroke: var(--hairline); stroke-width: 1; }
 .tripmap__route { fill: none; stroke: var(--stripe-teal); stroke-width: 3; stroke-dasharray: 8 5; stroke-linejoin: round; stroke-linecap: round; }
 .tripmap__dot { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2.5; }
-.tripmap__dot--last { fill: var(--action-fill); }
-.tripmap__num { fill: var(--ink); font: 700 15px var(--font-ui); }
+/* The newest place is the filled dot: ink with a light number (7:1 and more), because orange means an action. */
+.tripmap__dot--last { fill: var(--ink); }
+.tripmap__num { fill: var(--ink); font-family: var(--font-ui); font-size: var(--plot-number); font-weight: var(--weight-bold); }
+.tripmap__num--last { fill: var(--surface); }
 .tripmap__north { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .trip-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); max-inline-size: var(--measure-story); }

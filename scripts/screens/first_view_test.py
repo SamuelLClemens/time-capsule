@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""First-view test (B4-DESKTOP-FIX): the top of Home, as a person first sees it.
+
+On 2026-12-16 a change squeezed the Home title to one letter per line from 768 px up, and every other check
+passed: nothing looked at the height of the header or at what is above the fold. This test does, at phone, tablet
+and desktop widths, in English and Hebrew, signed out and in:
+  - the title is one line and not clipped;
+  - no two parts of the header overlap, and nothing leaves the window sideways;
+  - at the normal text size, "Tell a story" is wholly inside the first screen (900 px tall, 812 px on a phone).
+The largest text size is measured too, without the first-screen rule (bigger text needs more room).
+
+The self-test puts the old fault back and must see it. Server and data: the stub in run.py (invented data).
+Python 3.9, standard library only. Exit 1 on any failure. Usage: python3 -I scripts/screens/first_view_test.py
+"""
+import http.server
+import json
+import mimetypes
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run  # noqa: E402
+from cdp import start_chrome, stop_chrome  # noqa: E402
+
+WIDTHS = (375, 768, 1024, 1280, 1440, 1920)
+# A planted style sheet with the effect of the old fault (no room left for the title), whatever the layout is today.
+OLD_FAULT = """(() => { const s = new CSSStyleSheet();
+  s.replaceSync('.masthead{inline-size:0 !important;padding-inline:0 !important;overflow-wrap:anywhere !important}');
+  document.adoptedStyleSheets = [s]; return true; })()"""
+MEASURE = """(() => {
+  const box = (q) => { const r = document.querySelector(q).getBoundingClientRect();
+    return {l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY}; };
+  const title = document.querySelector('.masthead__title');
+  const range = document.createRange(); range.selectNodeContents(title);
+  const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  const parts = ['.masthead__title', '.masthead__tagline', ...[...document.querySelectorAll('.foot > *')]
+    .map((n, i) => { n.dataset.part = i; return `.foot > [data-part="${i}"]`; })]
+    .filter((q) => document.querySelector(q).getClientRects().length);
+  const overlaps = [];
+  parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { const x = box(a), y = box(b);
+    if (Math.min(x.r, y.r) - Math.max(x.l, y.l) > 1 && Math.min(x.b, y.b) - Math.max(x.t, y.t) > 1) overlaps.push(a + ' and ' + b); }));
+  const start = box('#main .emblem');
+  return {lines, clipped: title.scrollWidth > title.clientWidth + 1, overlaps, start: Math.round(start.t), end: Math.round(start.b),
+    sideways: document.documentElement.scrollWidth - innerWidth, height: innerHeight, width: Math.round(title.getBoundingClientRect().width)};
+})()"""
+
+
+def open_home(cdp, base, width, lang, size):
+    """Open Home fresh at one width, language and text size."""
+    run.set_env(cdp, width, "light", False)
+    if 700 < width < 800:  # run.py gives a tablet the height of a phone; the rule here is a 900 px screen
+        cdp.call("Emulation.setDeviceMetricsOverride", width=width, height=900, deviceScaleFactor=2, mobile=True)
+    cdp.call("Page.navigate", url="about:blank")
+    cdp.sleep(100)
+    cdp.call("Page.navigate", url=f"{base}/?lang={lang}#home")
+    run.wait_ready(cdp, base)
+    cdp.value(f"document.querySelectorAll('.foot .textsize button')[{size}].click()")  # remembered, so set it every time
+    cdp.sleep(300)
+
+
+def flow(cdp, base):
+    """Measure every combination."""
+    for signed in (False, True):
+        run.STATE["signed_in"] = signed
+        for width in WIDTHS:
+            for lang in ("en", "he"):
+                for size in (0, 2):
+                    open_home(cdp, base, width, lang, size)
+                    m = cdp.value(MEASURE)
+                    tag = f"Home {'in' if signed else 'out'} {width}px {lang}{' largest text' if size else ''}"
+                    seen = json.dumps(m)[:400]
+                    run.check(f"{tag}: title is one whole line", m["lines"] == 1 and not m["clipped"], seen)
+                    run.check(f"{tag}: header parts do not overlap", not m["overlaps"] and m["sideways"] <= 0, seen)
+                    if not size:
+                        run.check(f"{tag}: Tell a story is in the first screen", m["end"] <= m["height"], seen)
+
+
+def self_test(cdp, base):
+    """The old fault, planted, must be seen."""
+    run.STATE["signed_in"] = False
+    open_home(cdp, base, 1440, "en", 0)
+    cdp.value(OLD_FAULT)
+    m = cdp.value(MEASURE)
+    run.check("self-test: the one-letter title of PR 132 is seen", m["lines"] > 1 and m["end"] > m["height"], json.dumps(m)[:400])
+
+
+def main():
+    """Run the test; return the exit code."""
+    mimetypes.add_type("application/javascript", ".js")
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), run.Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    proc, profile, cdp = start_chrome()
+    try:
+        for d in ("Page", "Runtime"):
+            cdp.call(d + ".enable")
+        self_test(cdp, base)
+        flow(cdp, base)
+    finally:
+        stop_chrome(proc, profile)
+        srv.shutdown()
+    print(f"\n{sum(1 for _, ok in run.ROWS if ok)} of {len(run.ROWS)} checks passed")
+    return 1 if run.FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

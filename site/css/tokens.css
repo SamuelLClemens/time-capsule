@@ -73,6 +73,7 @@
   --page-max: 60rem;
   --frame: 0.125rem;              /* thin poster frame */
   --stripe-height: 0.5rem;
+  --plot-number: 15px;            /* numbers on the trip plot, in the drawing's own units (it scales as a picture) */
 
   /* Motion and focus */
   --motion: 200ms;

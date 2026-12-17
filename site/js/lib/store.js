@@ -161,11 +161,12 @@ export function removeDraft(id) {
 }
 
 /**
- * The newest new-entry draft still being typed (so a reload brings the words back).
+ * The newest new-entry draft still being typed (so a reload brings the words back). Words typed on a trip go back
+ * to that trip's own box, never into a new story.
  * @returns {Draft | undefined}
  */
 export function openNewDraft() {
-  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open');
+  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open' && !d.collection);
 }
 
 /**
