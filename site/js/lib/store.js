@@ -16,6 +16,10 @@ import { createEntry, updateEntry } from './api.js';
  * @property {string} text
  * @property {string} date  YYYY, YYYY-MM or YYYY-MM-DD.
  * @property {string} language
+ * @property {string} [collection]  A trip (or other collection) the note belongs to; the default collection when absent.
+ * @property {number} [lat]  The place, only when the person turned it on for a trip note.
+ * @property {number} [lng]
+ * @property {number} [notedAt]  Seconds since 1970 when the note was made, so a note made offline keeps its time.
  * @property {'open'|'pending'} state  'open' is still being typed; 'pending' waits for upload.
  * @property {string} [error]  Set when the server refused this draft; it is kept, never discarded.
  * @property {number} rev  Counts changes, so an upload never removes words typed after it began.
@@ -157,11 +161,12 @@ export function removeDraft(id) {
 }
 
 /**
- * The newest new-entry draft still being typed (so a reload brings the words back).
+ * The newest new-entry draft still being typed (so a reload brings the words back). Words typed on a trip go back
+ * to that trip's own box, never into a new story.
  * @returns {Draft | undefined}
  */
 export function openNewDraft() {
-  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open');
+  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open' && !d.collection);
 }
 
 /**
@@ -171,7 +176,12 @@ export function openNewDraft() {
  */
 async function upload(draft) {
   const res = draft.kind === 'new'
-    ? await createEntry({ id: draft.id, text: draft.text, occurred_at: draft.date, language: draft.language })
+    ? await createEntry({
+      id: draft.id, text: draft.text, occurred_at: draft.date, language: draft.language,
+      ...(draft.collection ? { collection_id: draft.collection } : {}),
+      ...(draft.lat !== undefined && draft.lng !== undefined ? { lat: draft.lat, lng: draft.lng } : {}),
+      ...(draft.notedAt ? { noted_at: draft.notedAt } : {}),
+    })
     : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
   if (res.ok) {
     const now = getDraft(draft.id);
@@ -249,6 +259,7 @@ export async function clearPersonalData() {
     localStorage.removeItem(SCHEMA_KEY);
     localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
     localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
+    localStorage.removeItem('tc.place'); // the choice to keep the place on trip notes (the next person starts with it off)
   } catch {
     /* storage blocked: nothing was written there, memory is already empty */
   }

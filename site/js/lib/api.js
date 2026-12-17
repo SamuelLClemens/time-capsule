@@ -21,6 +21,10 @@
  * @property {string} id
  * @property {string} occurred_at
  * @property {string} excerpt  The first 300 characters of the text.
+ * @property {string} collection_id
+ * @property {number | null} lat  Present only when the person kept the place for this note.
+ * @property {number | null} lng
+ * @property {string | null} place
  * @property {number} created_at
  */
 
@@ -96,12 +100,13 @@ export function getMe() {
 
 /**
  * The timeline: entries newest event first, each with an excerpt.
- * @param {{ profile?: string, limit?: number, offset?: number }} [options]
+ * @param {{ profile?: string, collection?: string, limit?: number, offset?: number }} [options]  `collection` limits the list to one collection (a trip).
  * @returns {Promise<ApiResult<{ entries: EntrySummary[] }>>}
  */
 export function listEntries(options = {}) {
   const query = new URLSearchParams();
   if (options.profile) query.set('profile', options.profile);
+  if (options.collection) query.set('collection', options.collection);
   query.set('limit', String(options.limit ?? 50));
   query.set('offset', String(options.offset ?? 0));
   return call('GET', `/api/entries?${query}`);
@@ -117,7 +122,7 @@ export function getEntry(id) {
 
 /**
  * Create an entry. The id is chosen here, so sending it again after a lost answer changes nothing.
- * @param {{ id: string, text: string, occurred_at: string, language: string, profile_id?: string }} entry
+ * @param {{ id: string, text: string, occurred_at: string, language: string, profile_id?: string, collection_id?: string, lat?: number, lng?: number, noted_at?: number }} entry  lat and lng are sent only when the person turned the place on; noted_at (seconds) is when a note made offline was written.
  * @returns {Promise<ApiResult<Entry>>}
  */
 export function createEntry(entry) {
@@ -174,6 +179,15 @@ export function restoreVersion(id, n) {
  */
 export function listCollections(profile) {
   return call('GET', `/api/collections${profile ? `?profile=${encodeURIComponent(profile)}` : ''}`);
+}
+
+/**
+ * Start a trip (or another collection). The id is chosen here, so sending it again changes nothing.
+ * @param {{ id: string, title: string, type: 'trip' | 'journal' | 'custom', profile_id?: string }} collection
+ * @returns {Promise<ApiResult<Collection>>}
+ */
+export function createCollection(collection) {
+  return call('POST', '/api/collections', collection);
 }
 
 /**

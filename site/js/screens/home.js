@@ -58,7 +58,7 @@ export async function render(root, options = {}) {
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), card]),
+          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), el('a', { class: 'btn', href: '#collections' }, [t('home.trips')]), card]),
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,

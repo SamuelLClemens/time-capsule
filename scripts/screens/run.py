@@ -25,11 +25,13 @@ from cdp import start_chrome, stop_chrome  # noqa: E402
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 SCREENS = ["home", "signin", "entry", "interview", "entry?id=ENTRY1", "timeline", "timeline?undo=aaaaaaaaaaaaaaaaaaaaaa",
-           "account", "account-delete", "gallery"]
+           "account", "account-delete", "gallery", "collections", "trip?id=TRIP1AAAAAAAAAAAAAAAA"]
 # Every name below is invented.
 USER = {"user": {"id": "u1", "email": "test@example.invalid", "locale": "en"}, "profiles": [{"id": "p1", "kind": "self", "name": "Test"}]}
 ENTRY = {"id": "ENTRY1", "profile_id": "p1", "collection_id": "c1", "occurred_at": "1990-05", "text": "A made-up story about a trip.",
          "language": "en", "created_at": 1, "updated_at": 2}
+TRIP_NOTES = [{"id": f"TRIPNOTE{i}AAAAAAAAAAAAAA", "collection_id": "TRIP1AAAAAAAAAAAAAAAA", "occurred_at": "2026-12-01", "excerpt": f"Stop number {i}, a made-up note.",
+               "lat": 38.70 + i * 0.006, "lng": -9.15 + (i % 3) * 0.008, "place": None, "created_at": 1790000000 + i * 3600} for i in range(1, 6)]
 STATE = {"signed_in": False, "sw_rev": 0, "empty": False}
 
 
@@ -82,13 +84,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not STATE["signed_in"]:
             return self.send(401, {"error": "signed out"})
         if path == "/api/entries":
+            if "collection=TRIP1" in self.path:
+                return self.send(200, {"entries": TRIP_NOTES})
             if STATE["empty"]:
                 return self.send(200, {"entries": []})
             return self.send(200, {"entries": [{"id": "ENTRY1", "occurred_at": "1990-05", "excerpt": ENTRY["text"], "created_at": 1}]})
         if path == "/api/interviews":
             return self.send(200, {"available": True})
         if path == "/api/collections":
-            return self.send(200, {"collections": [{"id": "c1", "type": "life_story", "title": "My story"}]})
+            return self.send(200, {"collections": [{"id": "c1", "type": "life_story", "title": "My story"},
+                                                   {"id": "TRIP1AAAAAAAAAAAAAAAA", "type": "trip", "title": "Lisbon in the spring"}]})
         if path.endswith("/versions"):
             return self.send(200, {"versions": [{"n": 1, "text": ENTRY["text"], "made_by": "person", "created_at": 1}]})
         if path.startswith("/api/entries/"):

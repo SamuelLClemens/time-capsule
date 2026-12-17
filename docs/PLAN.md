@@ -80,11 +80,11 @@ One Sonnet session each: `/slice`, build on `feat/<slice>`, verify at 375px and 
 | # | Slice | Goal | Status | Issue |
 |---|---|---|---|---|
 | 7 | [Entries](plan/slices/07-entries.md) | write, date, edit and delete entries, with every version kept; see them on a Today timeline. | built (PRs 82 and the screens PR); open: the owner applies migration 0003 to production | [#14](https://github.com/SamuelLClemens/time-capsule/issues/14) |
-| 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | built (browser half) | [#15](https://github.com/SamuelLClemens/time-capsule/issues/15) |
+| 8 | [Voice both ways](plan/slices/08-voice-both-ways.md) | speak into any text box and hear any text read aloud. | built (browser) | [#15](https://github.com/SamuelLClemens/time-capsule/issues/15) |
 | 9 | [Photos](plan/slices/09-photos.md) | add photos privately, with dates and optional places. | built (9a, 9b) | [#16](https://github.com/SamuelLClemens/time-capsule/issues/16) |
 | 10 | [Interview](plan/slices/10-interview.md) | "Talk with me", a warm AI interview, one question at a time, by voice or typed, that never presses. | built, model off; Refs #17 | [#17](https://github.com/SamuelLClemens/time-capsule/issues/17) |
 | 11 | [Story writer and editing](plan/slices/11-story-writer.md) | entries and interviews become a story in the person's own words, which the person changes by typing, by telling the AI, or by confirming its questions. | built, model off | [#18](https://github.com/SamuelLClemens/time-capsule/issues/18) |
-| 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | planned | [#19](https://github.com/SamuelLClemens/time-capsule/issues/19) |
+| 12 | [Collections and trips](plan/slices/12-collections-and-trips.md) | organise entries into collections and record a trip as it happens. | part 1 built | [#19](https://github.com/SamuelLClemens/time-capsule/issues/19) |
 | 13 | [Family and kid mode](plan/slices/13-family-and-kid-mode.md) | a child keeps a picture journal under a parent's account. | planned | [#20](https://github.com/SamuelLClemens/time-capsule/issues/20) |
 
 ### Keepsakes

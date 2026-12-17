@@ -1,6 +1,6 @@
-/** GET /api/entries?profile=ID&limit=&offset= (the timeline) and POST /api/entries (create). */
+/** GET /api/entries?profile=ID&collection=ID&limit=&offset= (the timeline, or one collection) and POST /api/entries (create). */
 import { accessibleProfiles, notFound } from '../../_lib/access.js';
-import { cleanDate, cleanId, cleanText, createEntry, listEntries } from '../../_lib/entries.js';
+import { cleanCoords, cleanDate, cleanId, cleanNotedAt, cleanPlace, cleanText, createEntry, listEntries } from '../../_lib/entries.js';
 import { checkOrigin, json, requireUser } from '../../_lib/session.js';
 
 /**
@@ -16,7 +16,10 @@ export async function onRequestGet({ request, env }) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) return json({ error: 'bad_input' }, 400);
   const profileId = url.searchParams.get('profile') || (await accessibleProfiles(env, user))[0]?.id;
   if (!profileId) return notFound();
-  const entries = await listEntries(env, user, profileId, limit, offset);
+  const asked = url.searchParams.get('collection');
+  const collection = asked === null ? null : cleanId(asked);
+  if (asked !== null && !collection) return json({ error: 'bad_input' }, 400);
+  const entries = await listEntries(env, user, profileId, limit, offset, collection);
   return entries ? json({ entries }) : notFound();
 }
 
@@ -36,8 +39,14 @@ export async function onRequestPost({ request, env }) {
   const collection = body.collection_id == null ? null : cleanId(body.collection_id);
   const profile = body.profile_id == null ? (await accessibleProfiles(env, user))[0]?.id : body.profile_id;
   const language = typeof body.language === 'string' && /^[a-z]{2,3}$/.test(body.language) ? body.language : user.locale;
-  if (!id || text === null || !occurredAt || (body.collection_id != null && !collection) || typeof profile !== 'string') return json({ error: 'bad_input' }, 400);
-  const result = await createEntry(env, user, { id, profileId: profile, collectionId: collection, occurredAt, text, language });
+  const coords = cleanCoords(body.lat, body.lng);
+  const place = cleanPlace(body.place);
+  if (!id || text === null || !occurredAt || (body.collection_id != null && !collection) || typeof profile !== 'string' || coords === false || place === false) return json({ error: 'bad_input' }, 400);
+  // A place name without coordinates is allowed (typed by the person); neither is stored unless the person sent it.
+  const result = await createEntry(env, user, {
+    id, profileId: profile, collectionId: collection, occurredAt, text, language,
+    lat: coords ? coords.lat : null, lng: coords ? coords.lng : null, place, notedAt: cleanNotedAt(body.noted_at, Math.floor(Date.now() / 1000)),
+  });
   if (!result.ok) return result.error === 'conflict' ? json({ error: 'conflict' }, 409) : notFound();
   return json(result.entry, result.created ? 201 : 200);
 }

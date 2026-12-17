@@ -35,11 +35,18 @@ export function joinDate(parts) {
 }
 
 /**
+ * @param {Date} when  A moment.
+ * @returns {string}  Its day as YYYY-MM-DD in the device's own time zone.
+ */
+export function dayOf(when) {
+  return `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')}`;
+}
+
+/**
  * @returns {string}  Today as YYYY-MM-DD in the device's own time zone.
  */
 export function today() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return dayOf(new Date());
 }
 
 /**
@@ -90,4 +97,17 @@ export function monthNames(lang) {
     }
   }
   return names;
+}
+
+/**
+ * @param {number} seconds  Seconds since 1970.
+ * @param {string} lang  A language code.
+ * @returns {string}  The time of day in the device's time zone, for example "14:32".
+ */
+export function formatTime(seconds, lang) {
+  try {
+    return new Intl.DateTimeFormat(lang, { timeStyle: 'short' }).format(new Date(seconds * 1000));
+  } catch {
+    return new Date(seconds * 1000).toISOString().slice(11, 16);
+  }
 }

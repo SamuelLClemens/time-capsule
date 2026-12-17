@@ -12,7 +12,8 @@
     "signin": "Sign in",
     "mine": "My stories",
     "continue": "Continue your story",
-    "talk": "Talk with me"
+    "talk": "Talk with me",
+    "trips": "My trips"
   },
   "foot": {
     "textsize": "Text size",
@@ -328,5 +329,51 @@
     "undo": "Undo, bring the note back",
     "restored": "The note is back.",
     "failed": "We could not change the note. Please try again."
+  },
+  "collections": {
+    "title": "My trips",
+    "loading": "Loading your trips...",
+    "signedOut": "Sign in to start a trip and keep it on every device.",
+    "offline": "We could not reach the server. Please try again.",
+    "story": "My story",
+    "trip": "Trip",
+    "empty": "There are no trips yet. Start the first one below.",
+    "newTitle": "Start a trip",
+    "name": "Name of the trip",
+    "nameHint": "For example: Lisbon in the spring.",
+    "start": "Start the trip",
+    "needName": "Please give the trip a name first.",
+    "failed": "We could not start the trip. Please try again.",
+    "back": "Back to home"
+  },
+  "trip": {
+    "loading": "Loading the trip...",
+    "missing": "This trip is not here.",
+    "signedOut": "Sign in to see this trip.",
+    "offline": "We could not reach the server. Please try again.",
+    "noteLabel": "A note about this moment",
+    "noteHint": "You can leave it empty. The time is kept with the note.",
+    "now": "Now",
+    "defaultNote": "A moment on the trip.",
+    "finding": "Finding where you are...",
+    "placeOn": "Keep my place on notes: On",
+    "placeOff": "Keep my place on notes: Off",
+    "placeHint": "When this is On, Now keeps where you are with the note. It stays private to you. When it is Off, no place is kept.",
+    "savedPlace": "Saved with your place.",
+    "savedNoPlace": "Saved. No place was kept.",
+    "savedNoFix": "Saved without a place: we could not find where you are.",
+    "savedHere": "Saved on this device. It will be sent when the connection returns.",
+    "saveError": "We could not save the note online. It is kept on this device. Open it below to try again.",
+    "signedOutSave": "Saved on this device. Sign in to keep it online.",
+    "mapTitle": "Where you were",
+    "mapLabel": "A plain plot of the places on this trip, joined in the order of the notes.",
+    "mapHelp": "A plain plot with no map behind it. North is up. Numbers follow the notes below. The filled dot is the last one.",
+    "mapEmpty": "The plot shows notes that kept a place. Turn on Keep my place and press Now.",
+    "pointsTitle": "Notes on this trip",
+    "empty": "There are no notes yet. Press Now to add the first one.",
+    "withPlace": "Place kept",
+    "noPlace": "No place kept",
+    "waiting": "Waiting to be saved online",
+    "back": "Back to trips"
   }
 }
