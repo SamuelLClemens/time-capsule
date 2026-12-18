@@ -7,6 +7,7 @@
 import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
 import { dateProblem, formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
 import { validQuestion } from '../lib/ask.js';
+import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { getDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
@@ -191,11 +192,13 @@ export async function render(root) {
   save.addEventListener('click', async () => {
     save.disabled = true;
     const result = await persist();
-    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: 'entry.savedSignedOut', error: 'entry.saveError', invalid: '' }[result];
+    // Signed out: the invitation to sign in is made only while sign-in is switched on.
+    const canSignIn = result === 'signedout' ? await signInAvailable() : true;
+    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', invalid: '' }[result];
     // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
     const lost = result !== 'saved' && result !== 'invalid' && !isDurable();
     if (words) status.textContent = t(lost ? 'entry.notKept' : words);
-    signin.hidden = result !== 'signedout';
+    signin.hidden = result !== 'signedout' || !canSignIn;
     // After a save the one filled button names the next step.
     if (!lost && (result === 'saved' || result === 'offline' || result === 'signedout')) { another.hidden = false; save.classList.remove('btn--primary'); }
     if (result === 'saved') { notice = ''; await showVersions(); }

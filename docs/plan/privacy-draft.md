@@ -1,7 +1,8 @@
 # Privacy page: DRAFT, hidden, not for publication
 
-Status: DRAFT (B4-TERMS, 2026-12-08). Not linked and not part of `site/`, so not reachable in production (the public
-server answers 404). It says only what the code on `main` does today. `[PRODUCT]` is the product name: the later rename is
+Status: DRAFT (B4-TERMS, 2026-12-08). A short code-backed version is on the site (B4-D1, `#privacy`, keys `legal.privacy.*` in
+`site/data/i18n`) marked "Draft, pending review"; this file keeps the fuller text and the owner fill-ins. The site version
+makes no legal commitment and is for review by Omer Hanegbi or Omri Siri before it is made final. It says only what the code on `main` does today. `[PRODUCT]` is the product name: the later rename is
 one search and replace. Square brackets mark facts the owner must fill in. Legal item, owner decision, not
 reviewed by a lawyer. Drafts, not legal advice. Counsel: Omer Hanegbi or Omri Siri. The owner reads and OKs it.
 To read it as a screen: serve the project folder with `python3 -m http.server 8470`, then open

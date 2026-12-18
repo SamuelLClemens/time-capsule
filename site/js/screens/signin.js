@@ -5,6 +5,7 @@
  */
 import { t } from '../lib/i18n.js';
 import { el, screen } from '../lib/ui.js';
+import { signInAvailable } from '../lib/availability.js';
 import { clearPersonalData, syncDrafts, unsentDrafts } from '../lib/store.js';
 
 const ERRORS = ['not_allowed', 'failed', 'unavailable'];
@@ -21,20 +22,6 @@ async function whoAmI() {
     return (await res.json()).user;
   } catch {
     return undefined;
-  }
-}
-
-/**
- * Ask the server whether sign-in is switched on. Unknown (an old server, no answer) counts as on, so a working
- * sign-in is never hidden by a failed question.
- * @returns {Promise<boolean>}  False only when the server says sign-in is off.
- */
-async function signInAvailable() {
-  try {
-    const res = await fetch('/api/auth/status', { headers: { Accept: 'application/json' } });
-    return !(res.ok && (await res.json()).available === false);
-  } catch {
-    return true;
   }
 }
 

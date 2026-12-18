@@ -3,7 +3,8 @@ import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { arrive, el, emblem } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { unsentDrafts } from '../lib/store.js';
-import { interviewStatus } from '../lib/api.js';
+import { getMe, interviewStatus } from '../lib/api.js';
+import { signInAvailable } from '../lib/availability.js';
 import { textSizeControl } from '../lib/textsize-control.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
@@ -40,6 +41,12 @@ export async function render(root, options = {}) {
     await render(root, { focusLanguage: true });
   });
 
+  const legal = el('nav', { class: 'legal-links', 'aria-label': t('legal.about.title') }, [
+    el('a', { class: 'btn', href: '#about' }, [t('foot.about')]),
+    el('a', { class: 'btn', href: '#privacy' }, [t('foot.privacy')]),
+    el('a', { class: 'btn', href: '#terms' }, [t('foot.terms')]),
+  ]);
+
   const version = el('p', { class: 'foot__version' });
   getVersion().then((v) => { if (v) version.textContent = `${t('foot.version')} ${v}`; });
 
@@ -58,13 +65,13 @@ export async function render(root, options = {}) {
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), el('a', { class: 'btn', href: '#collections' }, [t('home.trips')]), card]),
+          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), card, legal]),
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
             el('p', { class: 'foot__label foot__textsize' }, [t('foot.textsize')]),
             textSizeControl(t('foot.textsize')),
-            el('a', { class: 'btn foot__signin', href: '#signin' }, [t('home.signin')]),
+            el('a', { class: 'btn foot__signin', id: 'signin-link', href: '#signin', hidden: '' }, [t('home.signin')]),
             version,
             update,
           ]),
@@ -73,6 +80,17 @@ export async function render(root, options = {}) {
     ]),
   );
   arrive(t('app.name'));
+  // Nothing is offered that cannot work: Sign in only while sign-in is switched on, My trips only once signed in
+  // (a trip lives on the server), and a signed-out visitor is told plainly that stories stay on this device.
+  Promise.all([signInAvailable(), getMe()]).then(([canSignIn, me]) => {
+    const link = /** @type {HTMLElement} */ (document.getElementById('signin-link'));
+    link.hidden = !me.ok && !canSignIn; // signed in, the link leads to Sign out and Your data
+    if (me.ok) {
+      document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'trips', href: '#collections' }, [t('home.trips')]), document.querySelector('#main .ask'));
+      return;
+    }
+    if (me.status === 401) legal.before(el('p', { class: 'status', id: 'device-note' }, [t(canSignIn ? 'home.deviceOnly' : 'home.deviceOnlyOff')]));
+  });
   // "Talk with me" appears only when the interviewer is switched on and the person is signed in.
   interviewStatus().then((res) => {
     if (res.ok && res.data.available && !document.getElementById('talk')) document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]), document.querySelector('#main .ask'));
