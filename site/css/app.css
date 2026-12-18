@@ -159,6 +159,7 @@ body {
 .foot__version { flex-basis: 100%; margin: 0; font-size: var(--text-s); color: var(--ink-soft); min-block-size: calc(var(--text-s) * var(--leading-body)); } /* reserved: the line fills in late, so nothing below moves (CLS) */
 .foot__textsize { flex-basis: 100%; margin: 0; }
 .foot__update { flex-basis: 100%; }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 .foot__update[hidden] { display: none; }
 .foot__select {
   min-block-size: var(--tap);

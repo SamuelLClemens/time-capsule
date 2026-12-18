@@ -18,7 +18,7 @@ Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI l
   No `.ts` files and no build step; `typescript` is a pinned development dependency; its configs stay
   outside `site/`.
 - Cloudflare Pages: `site/` is the only published folder; `functions/` is the API (Pages Functions);
-  D1 (database), R2 (photos, voice clips, PDFs), Workers AI. The Claude API is called only from Functions.
+  D1 (database), R2 (photos, PDFs), Workers AI. Voice becomes text in the browser; no voice clip is stored. The Claude API is called only from Functions.
 - Scripts are Python 3.9 (the macOS system python3): no 3.10+ syntax. There is no Homebrew on this Mac.
 - Node is not on the PATH: a portable copy for wrangler and the type checker lives in
   `~/Library/Caches/be4now-node/node/bin` (the scripts add it themselves). `jsc -m FILE` parse-checks one JS file.

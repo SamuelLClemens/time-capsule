@@ -15,6 +15,9 @@ const ROUTES = {
   trip: () => import('./screens/trip.js'),
   account: () => import('./screens/account.js'),
   'account-delete': () => import('./screens/account-delete.js'),
+  about: () => import('./screens/legal.js').then((m) => ({ render: (root) => m.render(root, 'about') })),
+  privacy: () => import('./screens/legal.js').then((m) => ({ render: (root) => m.render(root, 'privacy') })),
+  terms: () => import('./screens/legal.js').then((m) => ({ render: (root) => m.render(root, 'terms') })),
 };
 
 // The component gallery is for development: it exists only on a local address.

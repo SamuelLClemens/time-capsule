@@ -13,12 +13,17 @@
     "mine": "My stories",
     "continue": "Continue your story",
     "talk": "Talk with me",
-    "trips": "My trips"
+    "trips": "My trips",
+    "deviceOnly": "Your stories are saved on this device only. Sign in to keep them online.",
+    "deviceOnlyOff": "Your stories are saved on this device only. Online accounts are not open yet."
   },
   "foot": {
     "textsize": "Text size",
     "version": "Version",
-    "update": "Update ready. Tap to use the new version."
+    "update": "Update ready. Tap to use the new version.",
+    "about": "About",
+    "privacy": "Privacy (draft)",
+    "terms": "Terms (draft)"
   },
   "language": {
     "label": "Language"
@@ -48,7 +53,7 @@
   },
   "signin": {
     "title": "Sign in",
-    "why": "Sign in to keep your stories safe and see them on every device. You will pick an email code or Google on the next page.",
+    "why": "Sign in to keep your stories in your account and see them on every device. You will pick an email code or Google on the next page.",
     "in": "Sign in",
     "out": "Sign out",
     "as": "Signed in as",
@@ -122,7 +127,8 @@
     "restored": "Brought back as a new version, from version",
     "restoreFailed": "We could not bring that version back. Please try again.",
     "saveFirst": "Your latest words could not be saved yet, so nothing was changed.",
-    "another": "Tell another story"
+    "another": "Tell another story",
+    "savedDeviceOnly": "Saved on this device only. Online accounts are not open yet."
   },
   "account": {
     "title": "Your data",
@@ -380,5 +386,48 @@
     "noPlace": "No place kept",
     "waiting": "Waiting to be saved online",
     "back": "Back to trips"
+  },
+  "legal": {
+    "draft": "Draft, pending review. This text may change before it is final.",
+    "back": "Back to start",
+    "about": {
+      "title": "About be4now",
+      "h1": "What it is",
+      "p1": "be4now is a place to write down the stories that matter to you and keep them. You can type or speak a story, give it a date, and come back to it later.",
+      "h2": "What it does today",
+      "p2": "Every save is kept as a version, so nothing is lost when you change a story. A story you delete can be brought back until you delete it for good. Stories are kept on this device first and go online once you are signed in. You can download everything or delete your account at any time.",
+      "h3": "An early version",
+      "p3": "be4now is new. Only the parts that work today are shown. Others will appear when they are ready."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "h1": "What is stored when you have an account",
+      "p1": "The email address you signed in with, the name and identifier the sign-in provider sent, your language and the date you joined. Your profiles (a name, and a year of birth for a child profile). Your stories: the text, the date you gave, the language and every saved version. Photos and places you choose to add to a trip or story. For sign-in, a random code in a cookie, of which only a one-way fingerprint is kept, and a short-lived one-way fingerprint of your network address to limit repeated attempts.",
+      "h2": "What stays on this device",
+      "p2": "Words you typed that have not reached your account yet, your language and your text size. Signing out or deleting your account clears the unsent words from this device. Two cookies are used, both only to sign in: one lasts 30 days, the other 10 minutes.",
+      "h3": "Where it is kept and who is involved",
+      "p3": "The app is hosted on Cloudflare, which also holds the database and the private file storage. You sign in on the sign-in provider's own page; we never see a password. Our pages load no outside scripts, fonts or images and add no advertising. Where the interviewer is switched on, your answers are sent to an AI service only after you say yes.",
+      "h4": "Who can read your stories",
+      "p4": "Through the app, only you, and the parent who owns a child's profile. Stories are stored as plain text, so the people who run and host the service are able to read what is stored.",
+      "h5": "Your choices",
+      "p5": "Download everything in one file. Delete one story for good, or delete your account: your account, profiles, stories, versions, files and sign-ins are removed from the live service at once. A story you delete but not for good stays stored until you delete it for good. Your record at the sign-in provider is separate and is not removed by this.",
+      "h6": "Not yet written",
+      "p6": "This draft does not yet say where the data is held, how long backup copies last, which AI service is used, who runs the service, or how to contact them. It will be completed before it is final."
+    },
+    "terms": {
+      "title": "Terms",
+      "h1": "What this is",
+      "p1": "be4now is a place to write down your stories and keep them. You use it with an account, or on this device without one.",
+      "h2": "Your account",
+      "p2": "You sign in with an email code or with Google, on the sign-in provider's page. Keep your sign-in safe, and sign out on a shared device. Child profiles are made and owned by a parent.",
+      "h3": "What you can do at any time",
+      "p3": "Download everything in one file. Delete one story for good, or delete your account.",
+      "h4": "What we ask",
+      "p4": "Do not use be4now to break the law, to harm someone, to sign in as another person, or to reach anyone else's stories. Take care with what you write about other people.",
+      "h5": "An early version",
+      "p5": "be4now is new and may have faults or be unavailable. Download your stories now and then.",
+      "h6": "Not yet written",
+      "p6": "This draft does not yet cover the limits of our responsibility, the law that applies, how changes are announced, or who to contact. It will be completed before it is final."
+    }
   }
 }

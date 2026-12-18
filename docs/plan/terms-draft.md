@@ -1,6 +1,8 @@
 # Terms: DRAFT, hidden, not for publication
 
-Status: DRAFT (B4-TERMS, 2026-12-08). Not in `site/`, not linked, not reachable by the public. `[PRODUCT]` is the
+Status: DRAFT (B4-TERMS, 2026-12-08). A short code-backed version is on the site (B4-D1, `#terms`, keys `legal.terms.*` in
+`site/data/i18n`), marked "Draft, pending review", for review by Omer Hanegbi or Omri Siri before it is final. This file keeps
+the fuller text and the owner fill-ins. `[PRODUCT]` is the
 product name (one change at the rename). Legal item, owner decision, not reviewed by a lawyer. Drafts, not legal
 advice. Counsel: Omer Hanegbi or Omri Siri. The owner reads and OKs it. Every sentence below is backed by the code on
 `main` or by an owner answer of 2026-12-08 (`decisions.md`, `legal-answers.md`); the last part lists what is not.

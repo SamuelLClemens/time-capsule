@@ -25,7 +25,7 @@ from cdp import start_chrome, stop_chrome  # noqa: E402
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 SCREENS = ["home", "signin", "entry", "interview", "entry?id=ENTRY1", "timeline", "timeline?undo=aaaaaaaaaaaaaaaaaaaaaa",
-           "account", "account-delete", "gallery", "collections", "trip?id=TRIP1AAAAAAAAAAAAAAAA"]
+           "account", "account-delete", "gallery", "collections", "trip?id=TRIP1AAAAAAAAAAAAAAAA", "about", "privacy", "terms"]
 # Every name below is invented.
 USER = {"user": {"id": "u1", "email": "test@example.invalid", "locale": "en"}, "profiles": [{"id": "p1", "kind": "self", "name": "Test"}]}
 ENTRY = {"id": "ENTRY1", "profile_id": "p1", "collection_id": "c1", "occurred_at": "1990-05", "text": "A made-up story about a trip.",
