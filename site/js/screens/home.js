@@ -1,6 +1,6 @@
-/** Home: the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
+/** Home: the logo and the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
-import { arrive, el, emblem } from '../lib/ui.js';
+import { arrive, el, emblem, logoMark } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { unsentDrafts } from '../lib/store.js';
 import { getMe, interviewStatus } from '../lib/api.js';
@@ -61,7 +61,7 @@ export async function render(root, options = {}) {
       el('div', { class: 'frame' }, [
         el('div', { class: 'frame__inner' }, [
           el('header', { class: 'masthead' }, [
-            el('h1', { class: 'masthead__title' }, [t('app.name')]),
+            el('h1', { class: 'masthead__title masthead__title--logo' }, [el('span', { class: 'masthead__mark' }, [logoMark()]), t('app.name')]),
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),

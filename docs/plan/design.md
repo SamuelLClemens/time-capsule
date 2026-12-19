@@ -10,8 +10,8 @@ only: never commit, publish or embed it.
 - **Stripes:** rust, teal, mustard and sage, never orange. Mekong measured the poster's orange stripe at
   dE00 5.3 from the action colour, so it would read as a button.
 - **Very nostalgic, so more of the poster than Mekong uses:**
-  - the main button is a round emblem (a sun disc in a ring, with the stripe arc behind it and
-    four-point stars);
+  - the main button shows the emblem (an open book of three stripe pages with the sun rising above it,
+    and four-point stars); the logo is the same book and sun, beside the name;
   - a thin inset poster frame on Home and on keepsake covers;
   - stripe bands under headers and on dividers and empty states;
   - poster-style keepsake covers;

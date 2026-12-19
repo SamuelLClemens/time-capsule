@@ -1,5 +1,8 @@
 /** Small DOM helpers shared by the screens. Text is always set as text, never as HTML. */
 import { t } from './i18n.js';
+import { HOME_ART, LOGO } from './mark.js';
+
+/** @typedef {import('./mark.js').Shape} Shape */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -44,19 +47,29 @@ function star(x, y, s) {
 }
 
 /**
- * The placeholder emblem: a sun disc in a ring, with the four-stripe arc behind it and four stars.
+ * Draw one of the mark's pictures. Hidden from assistive technology: the text beside it names it.
+ * @param {{ viewBox: string, shapes: Shape[] }} art
+ * @returns {SVGElement}
+ */
+function drawing(art) {
+  return svg('svg', { viewBox: art.viewBox, 'aria-hidden': 'true', focusable: 'false' }, art.shapes.map(([tag, attrs]) => svg(tag, attrs)));
+}
+
+/**
+ * The picture on the main "Tell a story" button (and the empty states): the open book with the sun rising above it.
  * Colours come from CSS classes (tokens).
  * @returns {SVGElement}
  */
 export function emblem() {
-  /** @param {number} r @param {string} tone */
-  const arc = (r, tone) => svg('path', { class: `art-arc art-arc--${tone}`, d: `M${100 - r} 118A${r} ${r} 0 0 1 ${100 + r} 118` });
-  return svg('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true', focusable: 'false' }, [
-    svg('circle', { class: 'art-ring', cx: '100', cy: '100', r: '92' }),
-    arc(68, 'rust'), arc(60, 'teal'), arc(52, 'mustard'), arc(44, 'sage'),
-    svg('circle', { class: 'art-sun', cx: '100', cy: '118', r: '34' }),
-    star(50, 54, 9), star(150, 54, 9), star(52, 158, 8), star(148, 158, 8),
-  ]);
+  return drawing(HOME_ART);
+}
+
+/**
+ * The small logo that sits beside the app's name in the masthead.
+ * @returns {SVGElement}
+ */
+export function logoMark() {
+  return drawing(LOGO);
 }
 
 /**
