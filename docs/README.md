@@ -6,6 +6,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 
 ## Start here
 - `HANDOFF.md`: where the last session stopped, the open decisions, and the prompt for the next session.
+- `PLAYBOOK.md`: the project's working tool, loaded every session: read map, checks, release, traps and the keep list.
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
 - `update-delivery.md`: how an update reaches a phone, what keeps saved data safe, which test proves what, start addresses ever shipped.
 - `OWNER-STEPS.md`: the walkthrough for every open owner step (analytics off, cache, database migration, sign-in, idle worktrees).

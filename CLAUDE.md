@@ -1,5 +1,5 @@
 # Time Capsule (working title)
-
+@docs/PLAYBOOK.md
 An accessible app for every age to document anything (life stories, trips, a child's picture journal) by AI
 interview, speech, writing, photos and optional location, then turn it into keepsakes such as books.
 Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI languages at launch.
