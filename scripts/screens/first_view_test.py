@@ -32,7 +32,7 @@ MEASURE = """(() => {
   const box = (q) => { const r = document.querySelector(q).getBoundingClientRect();
     return {l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY}; };
   const title = document.querySelector('.masthead__title');
-  const range = document.createRange(); range.selectNodeContents(title);
+  const range = document.createRange(); range.selectNodeContents(title.lastChild); // the name only: the logo beside it sits at its own height
   const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
   const parts = ['.masthead__title', '.masthead__tagline', ...[...document.querySelectorAll('.foot > *')]
     .map((n, i) => { n.dataset.part = i; return `.foot > [data-part="${i}"]`; })]

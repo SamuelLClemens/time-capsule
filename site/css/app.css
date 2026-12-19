@@ -74,7 +74,7 @@ body {
   line-height: var(--leading-heading);
   color: var(--ink);
 }
-.masthead__title--logo { display: flex; align-items: center; gap: var(--space-3); }
+.masthead__title--logo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .masthead__mark { flex: none; inline-size: 1.5em; block-size: 1.5em; }
 .masthead__mark svg { display: block; inline-size: 100%; block-size: 100%; }
 .masthead__tagline {
