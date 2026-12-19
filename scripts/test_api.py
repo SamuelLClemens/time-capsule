@@ -14,6 +14,7 @@
   scripts/test_account_r2.mjs proves the storage prefixes with a fake bucket;
 - B4-P15: foreign, missing and own ids on every endpoint that takes an id; sign-in rotates the session;
   scripts/test_session.mjs proves the 7-day idle and 30-day absolute limits and rotation;
+- B4-D5: the limiter fails closed on auth and open elsewhere, the export zip is a valid archive (scripts/test_d5.mjs);
 - sign-out removes tc.drafts and tc.schema and nothing brings them back (scripts/test_signout.mjs).
 
 The test sign-in is the localhost-only bypass behind DEV_TEST_SIGNIN, passed as a throwaway binding; no secret
@@ -737,6 +738,9 @@ def main():
         purge = subprocess.run(["node", "--no-warnings", "scripts/test_purge.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(purge.stdout.rstrip())
         check("the 30-day purge job (scripts/test_purge.mjs) all passes", purge.returncode == 0, purge.stderr[-300:])
+        d5 = subprocess.run(["node", "--no-warnings", "scripts/test_d5.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        print(d5.stdout.rstrip())
+        check("rate limiter modes and the export zip structure (scripts/test_d5.mjs) all pass", d5.returncode == 0, d5.stderr[-300:])
         out = subprocess.run(["node", "scripts/test_signout.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(out.stdout.rstrip())
         media = subprocess.run(["node", "--no-warnings", "scripts/test_media.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)

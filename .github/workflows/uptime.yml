@@ -1,0 +1,22 @@
+name: uptime
+# B4-D5: a read-only daily check of the live site (GET and HEAD only, no write, no sign-in, no analytics host).
+# Once a day is the most often this runs. A failed run emails the repository owner through GitHub's own notice.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Live check (status, headers, not-found, redirects, health), no browser
+        run: python3 -I scripts/live_check.py www.be4now.com --no-chrome

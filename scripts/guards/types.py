@@ -16,10 +16,12 @@ OWNER_NODE = Path.home() / "Library" / "Caches" / "be4now-node" / "node" / "bin"
 def run():
     tsc = ROOT / "node_modules" / ".bin" / "tsc"
     if not tsc.exists():
-        if os.environ.get("CI"):
-            return ["node_modules is missing; run npm ci before the guards"]
-        print("      types: skipped (run npm ci to enable the type check locally)", file=sys.stderr)
-        return []
+        # B4-D5: missing types fail the check (and so the pre-commit hook) everywhere, never a quiet skip.
+        # BE4NOW_SKIP_TYPES=1 is an explicit, visible opt-out for a machine that cannot install (never set in CI).
+        if os.environ.get("BE4NOW_SKIP_TYPES") == "1" and not os.environ.get("CI"):
+            print("      types: SKIPPED by BE4NOW_SKIP_TYPES=1", file=sys.stderr)
+            return []
+        return ["node_modules/.bin/tsc is missing; run npm ci (the type check is required, it is not skipped)"]
     env = dict(os.environ)
     if not shutil.which("node") and OWNER_NODE.exists():
         env["PATH"] = f"{OWNER_NODE}{os.pathsep}{env.get('PATH', '')}"

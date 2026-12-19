@@ -47,6 +47,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `SUBSESSIONS.md`: one sub-session per remaining slice: model, branch, files, dependencies, parallel rules, briefs.
 - `sessions.md`: session idle and absolute limits, rotation, and the 404 rule for ids (B4-P15).
 - `privacy-design.md`: B4-PRIVACY design: what we hold, storage options, "Writer decides", owner questions.
+- `ai-provider-facts.md`: which AI provider and region the code calls (facts only; B4-D5).
 - `privacy-signal.md`: what Signal does that applies, where it does not fit, recovery, outside helpers.
 - `privacy-sources.md`: every source link for the privacy design, with ids.
 - `plan/legal-answers.md`: the owner's answers to the legal topics (2026-12-02), product positions only.

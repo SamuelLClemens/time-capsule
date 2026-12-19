@@ -39,6 +39,10 @@ jobs:
       - name: Migrations apply cleanly
         if: ${{ !cancelled() }}
         run: python3 -I scripts/test_migrations.py
+      # B4-D5: migrations applied one at a time over invented seed rows; no row may be lost, changed or orphaned.
+      - name: Migrations keep seeded data
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/test_migrations_seed.py
       # The destructive-migration guard: a clean file passes, each destructive statement fails, a marked one passes.
       - name: migrations-safe guard test
         if: ${{ !cancelled() }}

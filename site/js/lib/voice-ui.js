@@ -5,8 +5,8 @@
  */
 import { getLanguage, t } from './i18n.js';
 import { speak, stopSpeaking, canSpeak } from './speak.js';
-import { canDictate, createDictation, joinSpoken } from './voice.js';
-import { micButton, speakerButton, el } from './ui.js';
+import { canDictate, createDictation, joinSpoken, setTypedOnly, typedOnly } from './voice.js';
+import { button as plainButton, micButton, speakerButton, el } from './ui.js';
 
 /** The reset of the read-aloud button that is playing now, so starting another one resets the first. */
 let resetPlaying = () => {};
@@ -20,7 +20,15 @@ let resetPlaying = () => {};
 export function micFor(box, status) {
   const label = () => t('voice.speak');
   const button = micButton(label());
-  const note = el('p', { class: 'field__hint voice__note' }, [t('voice.privacy')]);
+  const note = el('p', { class: 'field__hint voice__note' }, [t('voice.privacy'), ' ', t('voice.typedOnlyWarn')]);
+  const typed = plainButton(t(typedOnly() ? 'voice.typedOnlyOn' : 'voice.typedOnlyOff'));
+  typed.setAttribute('aria-pressed', String(typedOnly()));
+  typed.addEventListener('click', () => {
+    setTypedOnly(!typedOnly());
+    typed.textContent = t(typedOnly() ? 'voice.typedOnlyOn' : 'voice.typedOnlyOff');
+    typed.setAttribute('aria-pressed', String(typedOnly()));
+    status.textContent = t(typedOnly() ? 'voice.typedOnlyNow' : 'voice.typedOnlyEnded');
+  });
   let dictation = /** @type {ReturnType<typeof createDictation> | null} */ (null);
   const show = (/** @type {boolean} */ listening) => {
     button.replaceChildren(button.querySelector('svg') ?? '', listening ? t('voice.done') : label());
@@ -28,6 +36,7 @@ export function micFor(box, status) {
     button.classList.toggle('voice__btn--on', listening);
   };
   button.addEventListener('click', () => {
+    if (typedOnly()) { status.textContent = t('voice.typedOnlyNow'); return; }
     if (!canDictate()) { status.textContent = t('voice.noDictation'); return; }
     if (dictation && dictation.active()) { dictation.stop(); status.textContent = t('voice.stopped'); return; }
     stopSpeaking();
@@ -44,7 +53,7 @@ export function micFor(box, status) {
   });
   // Leaving the screen ends listening.
   window.addEventListener('hashchange', () => dictation?.stop(), { once: true });
-  return el('div', { class: 'voice' }, [button, note]);
+  return el('div', { class: 'voice' }, [button, typed, note]);
 }
 
 /**

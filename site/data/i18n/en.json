@@ -225,7 +225,12 @@
     "noSpeech": "This device cannot read aloud. You can read the text on the screen.",
     "nothing": "There is nothing to read yet.",
     "denied": "The microphone is not allowed. Allow it in the browser settings, or type your story instead.",
-    "failed": "Listening stopped. Your words so far are kept. Press Speak to go on, or type."
+    "failed": "Listening stopped. Your words so far are kept. Press Speak to go on, or type.",
+    "typedOnlyOff": "Type only: off",
+    "typedOnlyOn": "Type only: on",
+    "typedOnlyNow": "Type only is on. This device will not listen. Turn it off to dictate.",
+    "typedOnlyEnded": "Type only is off. You can dictate again.",
+    "typedOnlyWarn": "If you dictate, your voice may leave this device. Choose Type only to keep it here."
   },
   "interview": {
     "title": "Talk with me",
