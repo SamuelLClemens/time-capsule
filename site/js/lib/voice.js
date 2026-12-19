@@ -56,6 +56,28 @@ export function canDictate(win = globalThis) {
   return !!recognitionClass(win);
 }
 
+const TYPED_ONLY_KEY = 'be4now.typedOnly';
+
+/**
+ * Typed-only mode (B4-D5): when on, this device never starts dictation, so no voice reaches a browser speech service.
+ * It is a device choice kept in storage, like the language; blocked storage means the choice lasts until the page closes.
+ * @returns {boolean}
+ */
+export function typedOnly() {
+  try { return localStorage.getItem(TYPED_ONLY_KEY) === '1'; } catch { return typedOnlyMemory; }
+}
+
+let typedOnlyMemory = false;
+
+/**
+ * @param {boolean} on  True to turn typed-only mode on.
+ * @returns {void}
+ */
+export function setTypedOnly(on) {
+  typedOnlyMemory = on;
+  try { if (on) localStorage.setItem(TYPED_ONLY_KEY, '1'); else localStorage.removeItem(TYPED_ONLY_KEY); } catch { /* kept in memory */ }
+}
+
 /**
  * A dictation session for one box. Create it on the tap, call start, call stop on Done.
  * @param {string} lang  Two-letter page language.

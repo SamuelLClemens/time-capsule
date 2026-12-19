@@ -51,6 +51,7 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
 - The parent folder is the Nomadic Almanac repo: never run git for this project from the parent.
 - Start a geolocation watch only when permission is already 'granted' or after a tap.
 - The service worker keeps media in its own cache that a deploy never deletes (slice 18).
+- 2026-12-20: the types guard now FAILS when `node_modules/.bin/tsc` is missing (run `npm ci`; `BE4NOW_SKIP_TYPES=1` is a visible local opt-out, never in CI). The limiter fails closed on `auth` (503), open elsewhere. Provider and region facts: `docs/ai-provider-facts.md`.
 - Scripts are Python 3.9: no 3.10+ syntax. No Homebrew on this Mac. Markdown files stay at or under 12,000 bytes.
 
 ## 8. Needs the owner

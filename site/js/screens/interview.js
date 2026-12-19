@@ -14,7 +14,7 @@ import { createPauseWatcher, heardCommand } from '../lib/listen.js';
 import { speak, stopSpeaking, canSpeak } from '../lib/speak.js';
 import { newEntryId } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
-import { canDictate, createDictation, joinSpoken } from '../lib/voice.js';
+import { canDictate, createDictation, joinSpoken, typedOnly } from '../lib/voice.js';
 import { speakerFor } from '../lib/voice-ui.js';
 import { activeId, choice, endPanel, helpPanel, messagePanel, pauseOptions, pausePanel, readDraft, readPrefs, setActiveId, startPanel, writeDraft, writePrefs } from './interview-panels.js';
 import { cleanPause } from '../lib/listen.js';
@@ -75,7 +75,7 @@ function fixedQuestion(index) {
 function session(root, id, turns, resumed) {
   const lang = getLanguage();
   const prefs = readPrefs();
-  let talking = prefs.talk === null ? canDictate() : prefs.talk && canDictate();
+  let talking = !typedOnly() && (prefs.talk === null ? canDictate() : prefs.talk && canDictate());
   let busy = false;
   let paused = false;
   let asked = 0;
@@ -294,6 +294,7 @@ function session(root, id, turns, resumed) {
 
   const modeButton = button(t(talking ? 'interview.typeInstead' : 'interview.handsFree'));
   modeButton.addEventListener('click', () => {
+    if (!talking && typedOnly()) { status.textContent = t('voice.typedOnlyNow'); return; }
     talking = !talking && canDictate();
     writePrefs({ talk: talking });
     modeButton.textContent = t(talking ? 'interview.typeInstead' : 'interview.handsFree');
