@@ -41,7 +41,8 @@ MEASURE = """(() => {
   parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { const x = box(a), y = box(b);
     if (Math.min(x.r, y.r) - Math.max(x.l, y.l) > 1 && Math.min(x.b, y.b) - Math.max(x.t, y.t) > 1) overlaps.push(a + ' and ' + b); }));
   const start = box('#main .emblem');
-  return {lines, clipped: title.scrollWidth > title.clientWidth + 1, overlaps, start: Math.round(start.t), end: Math.round(start.b),
+  const q = box('#main .ask a.btn'), acct = document.querySelector('.account__state').getBoundingClientRect();
+  return {askEnd: Math.round(q.b), acctVisible: acct.height > 0 && acct.top < innerHeight, lines, clipped: title.scrollWidth > title.clientWidth + 1, overlaps, start: Math.round(start.t), end: Math.round(start.b),
     sideways: document.documentElement.scrollWidth - innerWidth, height: innerHeight, width: Math.round(title.getBoundingClientRect().width)};
 })()"""
 
@@ -73,6 +74,9 @@ def flow(cdp, base):
                     run.check(f"{tag}: title is one whole line", m["lines"] == 1 and not m["clipped"], seen)
                     run.check(f"{tag}: header parts do not overlap", not m["overlaps"] and m["sideways"] <= 0, seen)
                     if not size:
+                        run.check(f"{tag}: account state is in the first screen", m["acctVisible"], seen)
+                        if width == 375:  # today's question, with its button, on the first phone screen
+                            run.check(f"{tag}: today's question is in the first screen", m["askEnd"] <= m["height"], seen)
                         run.check(f"{tag}: Tell a story is in the first screen", m["end"] <= m["height"], seen)
 
 
