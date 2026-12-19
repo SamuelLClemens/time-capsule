@@ -33,7 +33,7 @@ Sources: `docs/plan/design.md` (tokens and direction), `docs/DESIGN.md` (style g
 - Grounds: cream poster paper by day, navy night poster at night. Night follows the device; no manual switch (by design).
 - One sun orange (`#E8632A`) is the only action colour. Red means danger only. Stripes are rust, teal, mustard, sage and never orange
   (Mekong measured the poster orange stripe at dE00 5.3 from the action colour, so it would read as a button).
-- Intensity B: stripes, round emblem (sun disc in a ring, stripe arc behind, four-point stars), thin inset frame, bands under headers.
+- Intensity B: stripes, emblem (the open book of three stripe pages with the sun rising above it, four-point stars on the button), thin inset frame, bands under headers.
   A (stripes only) and C (full poster with grain, heavy frame) were seen and not picked.
 - Optional paper grain, never behind body text. Keepsake covers use poster style.
 - Exclusion: never imitate NASA's logotype, insignia or artwork. The app has its own emblem. The poster image is personal reference only:

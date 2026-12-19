@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <clipPath id="d"><circle cx="256" cy="256" r="214"/></clipPath>
-  <circle cx="256" cy="256" r="214" fill="#1C2541"/>
-  <g clip-path="url(#d)">
-    <g fill="none" stroke-width="22"><path d="M66 300A190 190 0 0 1 446 300" stroke="#D89683"/><path d="M96 300A160 160 0 0 1 416 300" stroke="#40A8AF"/><path d="M126 300A130 130 0 0 1 386 300" stroke="#F5C26F"/><path d="M156 300A100 100 0 0 1 356 300" stroke="#95A430"/></g>
-    <circle cx="256" cy="300" r="74" fill="#E8632A"/>
-    <rect x="0" y="300" width="512" height="212" fill="#131A2E"/>
-    <g fill="none" stroke="#F3E8D2" stroke-width="6" opacity=".55"><path d="M60 330H452M90 354H422M130 378H382"/></g>
-    <g fill="#F2B544"><path d="M142 152Q142 170 160 170Q142 170 142 188Q142 170 124 170Q142 170 142 152Z"/><path d="M370 152Q370 170 388 170Q370 170 370 188Q370 170 352 170Q370 170 370 152Z"/><path d="M150 382Q150 396 164 396Q150 396 150 410Q150 396 136 396Q150 396 150 382Z"/><path d="M362 382Q362 396 376 396Q362 396 362 410Q362 396 348 396Q362 396 362 382Z"/><path d="M256 100Q256 112 268 112Q256 112 256 124Q256 112 244 112Q256 112 256 100Z"/></g>
-  </g>
-  <circle cx="256" cy="256" r="214" fill="none" stroke="#F3E8D2" stroke-width="12"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>.a{fill:#AC7C19}.b{fill:#006E79}.c{fill:#6C8C5D}@media (prefers-color-scheme:dark){.a{fill:#F5C26F}.b{fill:#40A8AF}.c{fill:#95A430}}</style><circle cx="16" cy="5.5" r="4.5" fill="#E8632A"/><path class="a" d="M2 12L14.5 14V18L2 16ZM30 12L17.5 14V18L30 16Z"/><path class="b" d="M2 18L14.5 20V24L2 22ZM30 18L17.5 20V24L30 22Z"/><path class="c" d="M2 24L14.5 26V30L2 28ZM30 24L17.5 26V30L30 28Z"/></svg>

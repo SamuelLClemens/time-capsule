@@ -74,6 +74,9 @@ body {
   line-height: var(--leading-heading);
   color: var(--ink);
 }
+.masthead__title--logo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.masthead__mark { flex: none; inline-size: 1.5em; block-size: 1.5em; }
+.masthead__mark svg { display: block; inline-size: 100%; block-size: 100%; }
 .masthead__tagline {
   margin: var(--space-2) 0 0;
   color: var(--ink-soft);
@@ -171,15 +174,20 @@ body {
   font: inherit;
 }
 
-/* Star shapes and the sun in the emblem take their colour from tokens */
-.art-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 5; }
-.art-sun { fill: var(--sun); }
+/* Star shapes and the stripe arc of the decorations take their colour from tokens */
 .art-star { fill: var(--star); }
 .art-arc { fill: none; stroke-width: 6; }
 .art-arc--rust { stroke: var(--stripe-rust); }
 .art-arc--teal { stroke: var(--stripe-teal); }
 .art-arc--mustard { stroke: var(--stripe-mustard); }
 .art-arc--sage { stroke: var(--stripe-sage); }
+
+/* The be4now mark (site/js/lib/mark.js): its parts take their colour from tokens */
+.mark-sun { fill: var(--sun); }
+.mark-star { fill: var(--star); }
+.mark-page-1 { fill: var(--stripe-mustard); }
+.mark-page-2 { fill: var(--stripe-teal); }
+.mark-page-3 { fill: var(--stripe-sage); }
 
 @media (min-width: 48em) {
   .page { padding: var(--space-6); }

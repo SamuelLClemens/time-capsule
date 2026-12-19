@@ -13,7 +13,7 @@ Status: closed. The owner picked intensity B with a geometric sans (O4, 2026-12-
 
 ## The three intensities
 - A: stripes only. Quietest; no emblem, frame or stars.
-- B: stripes, the round emblem, a thin frame and four-point stars.
+- B: stripes, the emblem, a thin frame and four-point stars.
 - C: the full poster: B plus paper grain and a heavier frame, with the 1970s display face.
 - Seen on the sheets: A, B and C are clearly distinct at 375px in day and night, with the sun-orange action
   button unchanged in all three. Titles in all 11 launch scripts fit the C poster at 375px without clipping.
