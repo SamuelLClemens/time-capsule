@@ -1,12 +1,81 @@
-/** Home: the logo and the app name, the main emblem (it opens a new story), a link to the stories and the language picker. */
+/**
+ * Home: the logo and the app name with the account state and Sign in, the main emblem (it opens a new story), today's
+ * question, the story count with a cover (an example until there is a story), a three-step first-run explainer, and
+ * the language picker. Everything shown is true today: stories are kept on this device, and online only when signed in.
+ */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { arrive, el, emblem, logoMark } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
-import { unsentDrafts } from '../lib/store.js';
-import { getMe, interviewStatus } from '../lib/api.js';
+import { listDrafts, unsentDrafts } from '../lib/store.js';
+import { getMe, interviewStatus, listEntries } from '../lib/api.js';
+import { formatDate } from '../lib/dates.js';
 import { signInAvailable } from '../lib/availability.js';
 import { textSizeControl } from '../lib/textsize-control.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
+
+/**
+ * A book-cover card: a spine of the four stripe colours beside a kicker, a title and an optional line.
+ * @param {{ kicker: string, title: string, line?: string, example?: boolean }} cover
+ * @returns {HTMLElement}
+ */
+function coverCard(cover) {
+  const spine = el('span', { class: 'cover__spine', 'aria-hidden': 'true' }, ['rust', 'teal', 'mustard', 'sage'].map((c) => el('span', { class: `cover__stripe cover__stripe--${c}` })));
+  const body = el('div', { class: 'cover__body' }, [
+    el('p', { class: 'cover__kicker' }, [cover.kicker]),
+    el('p', { class: 'cover__title' }, [cover.title]),
+    ...(cover.line ? [el('p', { class: 'cover__line' }, [cover.line])] : []),
+  ]);
+  return el('div', { class: `cover${cover.example ? ' cover--example' : ''}` }, [spine, body]);
+}
+
+/**
+ * First words of a story as a cover title: up to the first full stop or line, cut at a word.
+ * @param {string} text
+ * @returns {string}
+ */
+function firstWords(text) {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const stop = clean.search(/[.!?\u2026]\s|[.!?\u2026]$/);
+  const one = stop > 0 ? clean.slice(0, stop + 1) : clean;
+  return one.length <= 70 ? one : `${one.slice(0, 70).replace(/\s+\S*$/, '')}\u2026`;
+}
+
+/**
+ * Fill the shelf: the story count and the newest story as a cover, or an example cover while there are none.
+ * @param {HTMLElement} shelf
+ * @param {{ count: number, more?: boolean, date: string, text: string } | null} latest  Null when there is no story yet.
+ * @returns {void}
+ */
+function fillShelf(shelf, latest) {
+  if (!latest) {
+    shelf.replaceChildren(
+      coverCard({ kicker: t('home.example'), title: t('home.exampleTitle'), line: t('home.exampleLine'), example: true }),
+      el('p', { class: 'shelf__note' }, [t('home.exampleNote')]),
+    );
+    shelf.dataset.state = 'empty';
+    return;
+  }
+  shelf.replaceChildren(
+    coverCard({ kicker: formatDate(latest.date, getLanguage()), title: firstWords(latest.text) }),
+    el('p', { class: 'shelf__count' }, [t('home.progress'), ' ', el('strong', {}, [`${latest.count}${latest.more ? '+' : ''}`])]),
+    el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]),
+  );
+  shelf.dataset.state = 'has';
+}
+
+/**
+ * The three first steps, drawn only while there is no story yet. The last step is told truthfully for the account state.
+ * @returns {{ node: HTMLElement, third: HTMLElement }}
+ */
+function explainer() {
+  const third = el('span', { class: 'steps__text' }, [t('home.explain.s3Open')]);
+  const step = (/** @type {HTMLElement | string} */ body, /** @type {number} */ n) => el('li', { class: 'steps__item' }, [el('span', { class: 'steps__num', 'aria-hidden': 'true' }, [String(n)]), typeof body === 'string' ? el('span', { class: 'steps__text' }, [body]) : body]);
+  const node = el('section', { class: 'explain', 'aria-labelledby': 'explain-title' }, [
+    el('h2', { class: 'explain__title', id: 'explain-title' }, [t('home.explain.title')]),
+    el('ol', { class: 'steps' }, [step(t('home.explain.s1'), 1), step(t('home.explain.s2'), 2), step(third, 3)]),
+  ]);
+  return { node, third };
+}
 
 /**
  * Draw Home into the page. Called again after a language change, so it keeps the keyboard focus where it was.
@@ -47,6 +116,21 @@ export async function render(root, options = {}) {
     el('a', { class: 'btn', href: '#terms' }, [t('foot.terms')]),
   ]);
 
+  // Account state, always in view: who is signed in, or that stories stay on this device. Sign in only while it is switched on.
+  const state = el('p', { class: 'account__state', id: 'account-state' }, [t('home.stateDevice')]);
+  const signin = el('a', { class: 'btn account__btn', id: 'signin-link', href: '#signin', hidden: '' }, [t('home.signin')]);
+  const account = el('div', { class: 'account' }, [state, signin]);
+
+  // The story count with a cover (an example until there is a story) and, only until the first story, the three steps.
+  const shelf = el('section', { class: 'shelf', id: 'shelf', 'aria-label': t('home.progress') });
+  const first = explainer();
+  const device = listDrafts().filter((d) => d.kind === 'new' && d.text.trim() !== '');
+  const showShelf = (/** @type {{ count: number, more?: boolean, date: string, text: string } | null} */ latest) => {
+    fillShelf(shelf, latest);
+    first.node.hidden = !!latest;
+  };
+  showShelf(device.length ? { count: device.length, date: device[0].date, text: device[0].text } : null);
+
   const version = el('p', { class: 'foot__version' });
   getVersion().then((v) => { if (v) version.textContent = `${t('foot.version')} ${v}`; });
 
@@ -63,15 +147,15 @@ export async function render(root, options = {}) {
           el('header', { class: 'masthead' }, [
             el('h1', { class: 'masthead__title masthead__title--logo' }, [el('span', { class: 'masthead__mark' }, [logoMark()]), t('app.name')]),
             el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
+            account,
           ]),
           el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage' }, [start, ...(keep ? [keep] : []), el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]), card, legal]),
+          el('main', { id: 'main', class: 'stage stage--home' }, [start, ...(keep ? [keep] : []), card, shelf, first.node, legal]),
           el('footer', { class: 'foot' }, [
             el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
             picker,
             el('p', { class: 'foot__label foot__textsize' }, [t('foot.textsize')]),
             textSizeControl(t('foot.textsize')),
-            el('a', { class: 'btn foot__signin', id: 'signin-link', href: '#signin', hidden: '' }, [t('home.signin')]),
             version,
             update,
           ]),
@@ -82,18 +166,26 @@ export async function render(root, options = {}) {
   arrive(t('app.name'));
   // Nothing is offered that cannot work: Sign in only while sign-in is switched on, My trips only once signed in
   // (a trip lives on the server), and a signed-out visitor is told plainly that stories stay on this device.
-  Promise.all([signInAvailable(), getMe()]).then(([canSignIn, me]) => {
-    const link = /** @type {HTMLElement} */ (document.getElementById('signin-link'));
-    link.hidden = !me.ok && !canSignIn; // signed in, the link leads to Sign out and Your data
+  Promise.all([signInAvailable(), getMe()]).then(async ([canSignIn, me]) => {
+    signin.hidden = !me.ok && !canSignIn; // signed in, the link leads to Sign out and Your data
     if (me.ok) {
-      document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'trips', href: '#collections' }, [t('home.trips')]), document.querySelector('#main .ask'));
+      state.replaceChildren(t('signin.as'), ' ', el('bdi', {}, [me.data.user.email]));
+      signin.textContent = t('home.account');
+      first.third.textContent = t('home.explain.s3In');
+      card.after(el('a', { class: 'btn', id: 'trips', href: '#collections' }, [t('home.trips')]));
+      const list = await listEntries({ profile: me.data.profiles[0]?.id, limit: 100 });
+      if (list.ok) {
+        const found = list.data.entries;
+        showShelf(found.length ? { count: found.length, more: found.length >= 100, date: found[0].occurred_at, text: found[0].excerpt } : null);
+      }
       return;
     }
-    if (me.status === 401) legal.before(el('p', { class: 'status', id: 'device-note' }, [t(canSignIn ? 'home.deviceOnly' : 'home.deviceOnlyOff')]));
+    if (!canSignIn) first.third.textContent = t('home.explain.s3Off');
+    if (me.status === 401 && first.node.hidden) legal.before(el('p', { class: 'status', id: 'device-note' }, [t(canSignIn ? 'home.deviceOnly' : 'home.deviceOnlyOff')]));
   });
   // "Talk with me" appears only when the interviewer is switched on and the person is signed in.
   interviewStatus().then((res) => {
-    if (res.ok && res.data.available && !document.getElementById('talk')) document.getElementById('main')?.insertBefore(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]), document.querySelector('#main .ask'));
+    if (res.ok && res.data.available && !document.getElementById('talk')) card.after(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]));
   });
   if (options.focusLanguage) picker.focus();
 }

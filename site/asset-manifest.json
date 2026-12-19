@@ -1,13 +1,13 @@
 {
  "files": {
-  "css/app.css": "15e6017983e8",
+  "css/app.css": "ccb0831c86e6",
   "css/components.css": "15741726479a",
   "css/entries.css": "ede2fc3cc0cd",
   "css/interview.css": "0f71c821d478",
   "css/tokens.css": "0244472e8fb4",
   "css/trips.css": "981086e848ac",
-  "data/i18n/en.json": "406053c6bb02",
-  "data/i18n/he.json": "7a71fa4fab85",
+  "data/i18n/en.json": "04f02ed8c7e7",
+  "data/i18n/he.json": "fafe9d5b1916",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "icons/apple-touch-icon.png": "01a1c79627cb",
@@ -41,7 +41,7 @@
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "668d56eca621",
   "js/screens/entry.js": "2eb245394332",
-  "js/screens/home.js": "d6632746dc7a",
+  "js/screens/home.js": "cfd5283c9856",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "74beafc14d0b",
   "js/screens/interview.js": "d1bb20d77755",
@@ -54,5 +54,5 @@
   "manifest.webmanifest": "cf7afee92c15",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "bdbc64e2e033"
+ "version": "78f09d6fde8d"
 }

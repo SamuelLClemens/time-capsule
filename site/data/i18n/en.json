@@ -15,7 +15,22 @@
     "talk": "Talk with me",
     "trips": "My trips",
     "deviceOnly": "Your stories are saved on this device only. Sign in to keep them online.",
-    "deviceOnlyOff": "Your stories are saved on this device only. Online accounts are not open yet."
+    "deviceOnlyOff": "Your stories are saved on this device only. Online accounts are not open yet.",
+    "stateDevice": "Stories stay on this device",
+    "account": "Account",
+    "progress": "Stories so far",
+    "example": "Example",
+    "exampleTitle": "The summer we drove to the sea",
+    "exampleLine": "We left before sunrise, and Dad let me hold the map.",
+    "exampleNote": "This is an example, not a real story. Your stories will appear here.",
+    "explain": {
+      "title": "How it works",
+      "s1": "Tap Tell a story.",
+      "s2": "Type your story, or tap the microphone and say it.",
+      "s3Open": "It is saved on this device. Sign in to keep it online.",
+      "s3Off": "It is saved on this device. Online accounts are not open yet.",
+      "s3In": "It is saved on this device and in your account."
+    }
   },
   "foot": {
     "textsize": "Text size",
