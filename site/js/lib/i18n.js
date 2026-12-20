@@ -47,13 +47,13 @@ function readSaved() {
 
 /**
  * Pick the first supported language from: the ?lang= link, the saved choice, then the device languages.
- * @param {string[]} supported
+ * @param {string[] | null} supported  The offered codes; null guesses without them (the first candidate).
  * @returns {string}
  */
 function chooseLanguage(supported) {
   const asked = new URLSearchParams(location.search).get('lang');
   const device = (navigator.languages || [navigator.language]).map((l) => String(l).toLowerCase().split('-')[0]);
-  const found = [asked, readSaved(), ...device].find((c) => c && supported.includes(c));
+  const found = [asked, readSaved(), ...device].find((c) => c && (supported ? supported.includes(c) : /^[a-z]{2}$/.test(c)));
   return found || DEFAULT;
 }
 
@@ -97,11 +97,12 @@ export function getLanguage() {
  * Switch language: load its strings, then set lang, dir and the page title.
  * @param {string} code  A code from listLanguages().
  * @param {boolean} [remember]  Save the choice for next time (true when the person picked it).
+ * @param {Record<string, any> | null} [early]  The strings of this language when they were already fetched.
  * @returns {Promise<void>}
  */
-export async function setLanguage(code, remember = false) {
+export async function setLanguage(code, remember = false, early = null) {
   const lang = languages.find((l) => l.code === code) || languages[0];
-  strings = await fetchJson(`/data/i18n/${lang.code}.json`);
+  strings = lang.code === DEFAULT && Object.keys(fallback).length ? fallback : (early ?? await fetchJson(`/data/i18n/${lang.code}.json`));
   current = lang.code;
   const root = document.documentElement;
   root.lang = lang.code;
@@ -121,7 +122,13 @@ export async function setLanguage(code, remember = false) {
  * @returns {Promise<void>}
  */
 export async function initLanguage() {
-  languages = await fetchJson('/data/languages.json');
-  fallback = await fetchJson(`/data/i18n/${DEFAULT}.json`);
-  await setLanguage(chooseLanguage(languages.map((l) => l.code)));
+  // The three files are asked for together (not one after the other). The wanted language is guessed from the same
+  // places chooseLanguage reads; a wrong guess only costs one extra request, never a wrong language.
+  const guess = chooseLanguage(null);
+  const wanted = guess !== DEFAULT ? fetchJson(`/data/i18n/${guess}.json`).catch(() => null) : Promise.resolve(null);
+  const [list, base, early] = await Promise.all([fetchJson('/data/languages.json'), fetchJson(`/data/i18n/${DEFAULT}.json`), wanted]);
+  languages = list;
+  fallback = base;
+  const code = chooseLanguage(languages.map((l) => l.code));
+  await setLanguage(code, false, code === guess ? early : null);
 }

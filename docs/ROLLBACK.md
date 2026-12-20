@@ -32,6 +32,11 @@ Omer Hanegbi or Omri Siri, never here.
 - **Variables and secrets.** They stay as they are; a wrong value is corrected in the dashboard and redeployed.
 - **Files in R2.** They have no copy of their own (`docs/backup-plan.md`).
 
+## Offline worker kill switch
+If a release of the offline worker misbehaves on devices, set `site/sw-kill.json` to `{ "off": true }` and deploy. On
+the next open each device removes the worker and its shell caches (`be4now-shell-*`) and reloads from the network.
+Drafts, the media cache and queued photos are never touched. Set it back to `false` and deploy to switch it on again.
+
 ## Only if data was damaged (separate, needs the owner's yes)
 Time Travel restores the database to a minute in the last 7 days (Workers Free) or 30 days (Workers Paid). It
 overwrites the live data and returns a bookmark that can undo the restore. It is a live database command, so it

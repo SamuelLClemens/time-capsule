@@ -1,6 +1,6 @@
 /* Service worker: the offline app shell (slice 18). Media and queued captures arrive with their slices.
    VERSION is stamped by scripts/build-manifest.py; a changed file changes it, so the worker updates. */
-const VERSION = "536edea601f8";
+const VERSION = "0d586d1b4427";
 const SHELL_PREFIX = 'be4now-shell-';
 const SHELL = SHELL_PREFIX + VERSION;
 // Media (voice clips, photos) will live in a cache named 'be4now-media'. A deploy never deletes it:
@@ -16,7 +16,27 @@ async function precache() {
   // asset-manifest.json is cached too, so the version line names the files this page is running, not the newest.
   const urls = ['/', '/asset-manifest.json', ...Object.keys(files).filter((f) => f !== 'index.html').map((f) => '/' + f)];
   const cache = await caches.open(SHELL);
-  await Promise.all(urls.map((u) => cache.add(new Request(u, { cache: 'reload' }))));
+  await Promise.all(urls.map((u) => addWithRetry(cache, u)));
+}
+
+/**
+ * Add one file to the cache, trying again after a short wait when the fetch fails (a weak connection must not
+ * leave the install half done). A file that still fails after three tries fails the install, so the old
+ * worker keeps running and the next visit tries again; a half-filled cache is never used.
+ * @param {Cache} cache
+ * @param {string} url
+ * @returns {Promise<void>}
+ */
+async function addWithRetry(cache, url) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await cache.add(new Request(url, { cache: 'reload' }));
+      return;
+    } catch (err) {
+      if (attempt >= 2) throw err;
+      await new Promise((done) => setTimeout(done, 800 * (attempt + 1)));
+    }
+  }
 }
 
 self.addEventListener('install', (event) => {

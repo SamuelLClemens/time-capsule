@@ -26,6 +26,18 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) ROUTES.gallery = () 
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 
 /**
+ * Mark the link to the screen that is open as the current page, in every navigation on it.
+ * @returns {void}
+ */
+function markCurrent() {
+  const here = location.hash.split('?')[0] || '#home';
+  for (const a of document.querySelectorAll('nav a[href]')) {
+    if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+
+/**
  * Show the screen named by the hash; an unknown name shows Home.
  * @returns {Promise<void>}
  */
@@ -34,6 +46,7 @@ async function show() {
   const known = name in ROUTES;
   const screen = await ROUTES[known ? name : 'home']();
   await screen.render(root);
+  markCurrent();
   if (name && !known) {
     // A mistyped or old link shows Home, so say so: a short line at the top of the main part.
     const line = document.createElement('p');

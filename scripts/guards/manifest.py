@@ -14,7 +14,7 @@ SW = SITE / "sw.js"
 # development component gallery (routed only on localhost, so visitors never need it offline), and the 404
 # page (an error answer, never cached as a shell file).
 EXCLUDE = {"sw.js", "asset-manifest.json", "_headers", "icons/icon-source.svg", "fonts/jost-OFL.txt",
-           "js/screens/gallery.js", "404.html"}
+           "js/screens/gallery.js", "404.html", "sw-kill.json"}
 
 
 def shell_files():

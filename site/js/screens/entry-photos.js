@@ -5,6 +5,7 @@
  * (lib/photos.js). The place is sent only when the person ticks the box, which is off by default, and the box is
  * absent for a child's profile. A failed upload says so plainly and keeps nothing half done: choose the photo again.
  */
+import { queuePhoto, waitingPhotos } from '../lib/photo-queue.js';
 import { deletePhoto, getEntry, getMe, listPhotos, uploadPhoto } from '../lib/api.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { preparePhoto } from '../lib/photos.js';
@@ -47,9 +48,12 @@ export function photosSection(entryId, status) {
       if (!prepared) { status.textContent = t('photos.unreadable'); failed = true; continue; }
       const { facts } = prepared;
       const place = allowPlace && tick.checked && facts.lat !== null && facts.lng !== null ? { lat: facts.lat, lng: facts.lng } : null;
-      const res = await uploadPhoto({ id: newEntryId(), entryId, blob: prepared.blob, takenAt: facts.takenAt, place });
+      const photoId = newEntryId();
+      const res = await uploadPhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place });
       if (res.ok) known += 1;
-      else { status.textContent = t('photos.failed'); failed = true; }
+      else if ((res.status === 0 || res.status >= 500) && await queuePhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place })) {
+        status.textContent = t('photos.queued'); failed = true; // kept on this device, uploaded when the connection returns
+      } else { status.textContent = t('photos.failed'); failed = true; }
     }
     if (!failed) status.textContent = t('photos.added');
     await show();
@@ -59,7 +63,9 @@ export function photosSection(entryId, status) {
   /** Draw the photos the server holds for this story. */
   const show = async () => {
     const res = await listPhotos(entryId);
+    const waiting = (await waitingPhotos(entryId)).length;
     grid.replaceChildren();
+    if (waiting) grid.append(el('li', {}, [el('p', { class: 'field__hint', role: 'status' }, [`${t('photos.waiting')} ${waiting}`])]));
     if (!res.ok) { grid.append(el('li', {}, [el('p', { class: 'field__hint' }, [t('photos.listFailed')])])); return; }
     known = res.data.photos.length;
     if (!known) grid.append(el('li', {}, [el('p', { class: 'field__hint' }, [t('photos.none')])]));
@@ -76,6 +82,8 @@ export function photosSection(entryId, status) {
       grid.append(el('li', { class: 'photo' }, [img, ...(when ? [el('p', { class: 'photo__when' }, [when])] : []), drop]));
     });
   };
+
+  window.addEventListener('tc:photos-synced', () => { if (node.isConnected) show(); });
 
   /**
    * Show the right state: a hint before the first save, the photos after it.
