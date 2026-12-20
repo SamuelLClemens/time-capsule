@@ -47,6 +47,32 @@ export function applyUpdate() {
  */
 export function initOffline() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  killSwitch().then((off) => { if (!off) register(); });
+}
+
+/**
+ * The kill switch: /sw-kill.json holds {"off": true} when the offline worker must be removed from every device
+ * (a faulty release). The worker and its shell caches go; the media cache, drafts and queued photos stay.
+ * A missing or unreadable file means "on" (a person offline keeps the offline app).
+ * @returns {Promise<boolean>}  True when the worker was switched off here.
+ */
+async function killSwitch() {
+  try {
+    const res = await fetch('/sw-kill.json', { cache: 'no-store' });
+    if (!res.ok || (await res.json()).off !== true) return false;
+    for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
+    for (const key of await caches.keys()) if (key.startsWith('be4now-shell-')) await caches.delete(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Register the worker and watch for updates.
+ * @returns {void}
+ */
+function register() {
   navigator.serviceWorker.register('/sw.js').then((reg) => {
     watchForUpdate(reg);
     document.addEventListener('visibilitychange', () => {

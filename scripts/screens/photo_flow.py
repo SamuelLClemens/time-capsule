@@ -27,6 +27,7 @@ import run  # noqa: E402
 import story_flow  # noqa: E402
 from cdp import start_chrome, stop_chrome  # noqa: E402
 
+OFFLINE = {"on": False}  # while on, the media upload answers 503 (the server cannot be reached)
 PHOTOS = {}      # id -> {"fields": {...}, "bytes": b"..."}
 STORIES = story_flow.STORIES
 
@@ -72,6 +73,9 @@ class Flow(story_flow.Flow):
     def api(self, path):
         if path == "/api/media" and self.command == "POST":
             n = int(self.headers.get("Content-Length") or 0)
+            if OFFLINE["on"]:
+                self.rfile.read(n)
+                return self.send(503, {"error": "unavailable"})
             fields, blob = parse_multipart(self.rfile.read(n), self.headers.get("Content-Type", ""))
             PHOTOS[fields["id"]] = {"fields": fields, "bytes": blob}
             return self.send(200, {"photo": self.row(fields["id"])})
@@ -166,6 +170,25 @@ def flow(cdp, base):
     story_flow.tap(cdp, ".photo button")
     cdp.sleep(600)
     run.check("remove: one photo is gone and the list shows one", len(PHOTOS) == 1 and cdp.value("document.querySelectorAll('.photo').length") == 1)
+    # Offline: the photo is kept in IndexedDB, said so plainly, and uploaded when the connection returns.
+    before = len(PHOTOS)
+    OFFLINE["on"] = True
+    cdp.value("document.getElementById('photo-place').checked && document.getElementById('photo-place').click()")
+    add_photo(cdp)
+    cdp.sleep(600)
+    idb = "new Promise((r) => { const q = indexedDB.open('be4now-outbox'); q.onsuccess = () => { const g = q.result.transaction('photos').objectStore('photos').count(); g.onsuccess = () => r(g.result); }; q.onerror = () => r(-1); })"
+    run.check("offline: the photo waits in IndexedDB and the server has no new one", cdp.value(idb, wait=True) == 1 and len(PHOTOS) == before, str(len(PHOTOS)))
+    run.check("offline: the person is told it is kept and will be added", "kept on this device" in (cdp.value("document.querySelector('.status').textContent") or ""))
+    run.check("offline: the list shows one photo waiting", "Photos waiting to upload: 1" in (cdp.value("document.querySelector('.photos__grid').textContent") or ""))
+    OFFLINE["on"] = False
+    cdp.value("window.dispatchEvent(new Event('online'))")
+    for _ in range(20):
+        cdp.sleep(250)
+        if len(PHOTOS) == before + 1:
+            break
+    run.check("online: the waiting photo is uploaded once and the queue is empty", len(PHOTOS) == before + 1 and cdp.value(idb, wait=True) == 0, str(len(PHOTOS)))
+    cdp.sleep(500)
+    run.check("online: the list now shows it and no waiting line", cdp.value("document.querySelectorAll('.photo').length") == before + 1 and "waiting" not in (cdp.value("document.querySelector('.photos__grid').textContent") or ""))
     run.USER["profiles"][0]["kind"] = "child"
     story_flow.open_page(cdp, base, f"entry?id={next(iter(STORIES))}")
     cdp.sleep(600)

@@ -8,6 +8,7 @@
  * (private mode, a full disk); then drafts live in memory for this visit and `isDurable()` says so.
  */
 import { createEntry, updateEntry } from './api.js';
+import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
 
 /**
  * @typedef {Object} Draft
@@ -271,6 +272,7 @@ export async function clearPersonalData() {
   } catch {
     /* storage blocked: nothing was written there, memory is already empty */
   }
+  await clearPhotoQueue(); // photos waiting for a connection belong to the person who signed out
   memory = null; // the next read starts clean (and rewrites the schema marker only when something is saved)
 }
 
@@ -282,6 +284,7 @@ export async function clearPersonalData() {
 export function initStore() {
   load();
   syncDrafts();
+  initPhotoQueue();
   window.addEventListener('online', () => { syncDrafts(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDrafts(); });
 }
