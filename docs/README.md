@@ -7,19 +7,13 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 ## Start here
 - `HANDOFF.md`: where the last session stopped, the open decisions, and the prompt for the next session.
 - `PLAYBOOK.md`: the project's working tool, loaded every session: read map, checks, release, traps and the keep list.
+- `audit-shots/*` and `audit-shots/2026-12-17/`: screen pictures of the design rounds and audits. The audit texts are in the owner's private folder (`PLAYBOOK.md`, section 9).
 - `PLAN.md`: the slice list with each slice's status, and links to every plan part.
 - `update-delivery.md`: how an update reaches a phone, what keeps saved data safe, which test proves what, start addresses ever shipped.
 - `OWNER-STEPS.md`: the walkthrough for every open owner step (analytics off, cache, database migration, sign-in, idle worktrees).
-- `audit-2026-12-05.md`: the full audit of 2026-12-05: scores, measured findings, fixes, and what needs the owner.
-- `AUDIT-2026-12-17.md`: the newest audit: 16 scores (4.8), five worst findings, leaders side by side, ten ranked fixes; numbers in `audit-2026-12-17-detail.md`; shots in `audit-shots/2026-12-17/`.
-- `DESIGN-AUDIT-2026-12-16.md`: scored design and UX audit with measured findings, leader comparison, emotional read; shots in `audit-shots/*` (44 small JPEGs).
-- `AUDIT-2026-12-09.md`: Score 1 (6.15 of 10), the 29-slice plan, the empty Build log and Score 2.
 - `plan/plan-to-9-2026-12-14.md`: the Fable plan to 9 on all 16 criteria, build order and owner list.
-- `SCORE-2026-12-14.md`: the 16-criteria score, the plan to 9 and the harvest items of 2026-12-14.
 - `MEASURE-2026-12-15.md`: first-run taps, dead code, duplicates and the live network log against the privacy draft.
 - `DESIGN-MASTER.md` (parts 2 to 4: `DESIGN-MASTER-2.md`, `DESIGN-MASTER-3.md`, `DESIGN-MASTER-4.md`): the one merged design master: brand, method, per-screen decisions, open findings, plan, owner decisions, source index.
-- `design-review-2026-12-14.md`: the ten-point design review at 375 px and what it fixed.
-- `audit-2026-12-09-detail.md`: part 2: evidence for re-scored categories, and each slice's goal, files and dependencies.
 
 ## Plan parts
 - `plan/interview.md`: the owner's answers, verbatim, rounds 1 to 7.

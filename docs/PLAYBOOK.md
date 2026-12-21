@@ -67,6 +67,7 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
   - 2026-12-08: live database rule above. 2026-12-08: B4-WRITER, "Writer decides" (`docs/plan/decisions.md`).
   - 2026-12-04: Claude squash-merges its own PR once CI is green.
   - The poster reference image is personal: never commit, publish or embed it.
+  - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/be4now/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
 - Open threads: none recorded yet.
 
 ## 10. End of session
