@@ -31,3 +31,19 @@ Recorded 2026-12-16 (week of 2026-12-14; each leaves this list only when it ship
 - B4-DESIGN-AUDIT-1 (PR 125) findings: 1 P1, 1 P2 and 4 P3 are listed in its report; each becomes a fix row.
 - Real-phone proof of updates, speed, photos and voice, and a rollback drill, are UNKNOWN until done (owner desk).
 - Desktop layout (audit F4, kept 2026-12-16): the 1440 px page is one 910 px framed column with the header tools mid-row; make Language and Sign in right-aligned and use the width for a two-column story and timeline. Larger design task, after slices 12 to 19.
+
+## Suggestions saved 2026-12-22 (not decisions)
+
+From a tool and idea review. None is planned. What other apps do, and what each tool sends over the network, is
+ESTIMATED. Nothing was installed. Check licence and fit again before using a tool.
+
+- Family recipe card with its story.
+- Letter that stays closed until a date (say on screen that this is not encryption).
+- "On this day".
+- "About 1970" rough dates, so an old memory needs no exact day.
+- Story starter picture cards: school, first job, wedding.
+- Memory slideshow: photos and captions, read aloud.
+- Tools: Paged.js (MIT, book pages for the PDF decision), perfect-freehand (MIT, child drawing), TimelineJS3 (MPL-2.0, local files only).
+- A plain "What leaves your device" table.
+- A "Report a wrong fact" button (to a dedicated address, never a personal one).
+- A "New since your last visit" line, stored only on the device.
