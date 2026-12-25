@@ -63,6 +63,8 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
 - Backlog: `docs/PLAN.md` plus `docs/plan/ideas.md` and GitHub issues labelled `idea`. Every idea the owner mentions is written
   there in the same turn. An entry leaves only when it ships (note the PR) or the owner drops it in words.
 - Decisions (date, decision):
+  - 2026-12-25: family first (sell later only if they keep using it); the whole plan, sign-in and saving first
+    (`docs/plan/sign-in-and-saving.md`); free tiers only; 3 to 5 family members try it when all is built.
   - 2026-12-19: every project has this playbook; the owner has the final say on every decision (global rules).
   - 2026-12-08: live database rule above. 2026-12-08: B4-WRITER, "Writer decides" (`docs/plan/decisions.md`).
   - 2026-12-04: Claude squash-merges its own PR once CI is green.

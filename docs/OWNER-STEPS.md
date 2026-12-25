@@ -37,39 +37,11 @@ Why: today the zone makes browsers keep JavaScript and CSS for 4 hours, so a vis
 | be4now.com, Caching, Configuration | Browser Cache TTL | Respect Existing Headers |
 | be4now.com, Caching, Configuration | Purge Cache | Purge Everything, once |
 
-## Part 3. Production database migration after slice 7
-Why: the entries screens work on the live site only after the entries tables exist in the real database.
-Until then the entries pages show a "could not save online" state and words stay on the device.
-This does not change existing data: it only adds tables (`0003_entries.sql`).
-
-1. Open the Terminal app on your Mac.
-2. Go to the project folder. Type this and press Return:
-
-```bash
-cd "/Users/zim/Claude Code/time-capsule"
-```
-
-3. Make sure you are on the latest main. Type this and press Return:
-
-```bash
-git checkout main && git pull --ff-only
-```
-
-4. Run the migration. This Mac has no global `wrangler`, so use the project copy. Type this as one line and
-   press Return. If a browser window opens asking you to sign in to Cloudflare, do that there (never in chat).
-
-```bash
-PATH="$HOME/Library/Caches/be4now-node/node/bin:$PATH" ./node_modules/.bin/wrangler d1 migrations apply be4now --remote
-```
-
-5. When it asks to confirm, read the list: it must name `0003_entries.sql` and nothing else. Type `y`.
-6. Tell Claude "done". Claude checks that the live entries address answers "sign in" (401), not an error (500).
-
-| What | Value |
-|---|---|
-| Database name | `be4now` |
-| Migration to apply | `0003_entries.sql` (and `0004` or later only if Claude says so) |
-| Flag | `--remote` (the real database) |
+## Part 3. Production database migrations
+Why: stories can be kept online only after the tables exist in the real database.
+**Nothing to run yet.** `wrangler d1 migrations apply --remote` applies every waiting file at once, which breaks
+the one-yes-for-each rule. `plan/sign-in-and-saving.md` (steps 2 and 3) prepares one file at a time; Claude
+gives you the exact command then, after your yes. They come before Part 4.
 
 ## Part 4. Sign-in provider steps (Auth0, EU)
 Why: live sign-in answers "unavailable" until these values exist. The full reasons are in
@@ -98,9 +70,12 @@ Why: live sign-in answers "unavailable" until these values exist. The full reaso
 6. Auth0's own sender is for tests only. Choose a real sender under **Branding**, then **Email Provider**
    (the choice is in `docs/research/email-providers.md`; tell Claude if you want help choosing).
 7. Open **Authentication**, then **Social**, then **Google**. Switch it on for be4now.
+   Auth0's Google test keys are not for production: it needs your own Google OAuth client. Claude walks you
+   through that when you get here.
 8. Open **Branding**, then **Universal Login**, and choose the **New** experience.
 9. In Cloudflare open **Workers & Pages**, the project `time-capsule`, then **Settings**, then
-   **Variables and Secrets**. Add these four, once under **Production** and once under **Preview**.
+   **Variables and Secrets**. Add these four under **Production** only.
+   Preview has no database of its own, so sign-in there would write to the live one.
 
 | Name | Type | Value comes from |
 |---|---|---|

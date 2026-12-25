@@ -1,5 +1,10 @@
 # Handoff: 2026-12-17 (be4now, B4-AUDIT-1217, B4-DESKTOP-FIX, slice 12 part 1, B4-TWO-STORIES)
 
+## 2026-12-25 (project manager)
+- The owner's decisions of 2026-12-25 are in `plan/decisions.md`; the order is in `plan/sign-in-and-saving.md`.
+- Found by reading, not run: a device draft has no owner and uploads to whoever signs in next (first slice).
+- The year-only date fix is written only in the main checkout's uncommitted `plan/ideas.md`. Keep that file.
+
 ## Shipped
 - **B4-TWO-STORIES**: after a save on this device only, "Tell another story" now opens an empty page and the first story stays. A saved
   story never comes back into a new page (`saved` on the draft). Also fixed: words added after a waiting story was uploaded in the background
@@ -36,6 +41,6 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md, docs/HANDOFF.md and the "Audit of 2026-12-17" part of docs/PLAN.md. Build B4-CLEAR-ERRORS only
-> (`site/js/screens/entry.js`, `signin.js`, `site/js/app.js`). Done when: its criterion in PLAN.md holds on the real screen and live. Out of scope: live database or R2 writes, deleting any branch or worktree, any rename.
-> The control-room order above (a10, a4, a5, a6, a8, a7, a12, a11) continues after it, one PR each.
+> Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Build B4-DRAFT-OWNER only, on `feat/b4-draft-owner`.
+> Done when: its five points in that file hold, with tests, shown at 375 px. Out of scope: live database or
+> account steps, deleting any branch or worktree. After it: B4-MIGRATE-ONE.
