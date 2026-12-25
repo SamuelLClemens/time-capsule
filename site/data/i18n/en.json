@@ -223,6 +223,7 @@
     "stopped": "Done listening. Your words are in the box.",
     "hearing": "Hearing:",
     "privacy": "Some browsers send your voice to the browser maker's speech service to turn it into words. Nothing is recorded or kept by us.",
+    "noAwake": "This device may turn its screen off while you talk. Touch the screen or move the mouse now and then so listening does not stop.",
     "noDictation": "This browser cannot turn speech into words. You can type your story instead.",
     "noSpeech": "This device cannot read aloud. You can read the text on the screen.",
     "nothing": "There is nothing to read yet.",

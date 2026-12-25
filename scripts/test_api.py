@@ -746,6 +746,8 @@ def main():
         owners = subprocess.run(["node", "--no-warnings", "scripts/test_draft_owner.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(owners.stdout.rstrip())
         check("one tab never writes over or sends another account's words (scripts/test_draft_owner.mjs)", owners.returncode == 0, owners.stderr[-300:])
+        voice = subprocess.run(["node", "--no-warnings", "scripts/test_voice.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
+        check("dictation keeps words through interruptions and the screen lock is taken and released (scripts/test_voice.mjs)", voice.returncode == 0, voice.stdout[-600:] + voice.stderr[-300:])
         media = subprocess.run(["node", "--no-warnings", "scripts/test_media.mjs"], cwd=ROOT, env=env, capture_output=True, text=True)
         print(media.stdout.rstrip())
         check("the photo checks (scripts/test_media.mjs) all pass", media.returncode == 0, media.stderr[-300:])

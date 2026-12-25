@@ -32,9 +32,20 @@ FAKES = r"""
     constructor() { window.__rec = this; }
     start() { window.__log.started += 1; window.__log.lang = this.lang; }
     stop() { window.__log.stopped += 1; setTimeout(() => this.onend && this.onend(), 0); }
+    abort() { window.__log.aborted = (window.__log.aborted || 0) + 1; setTimeout(() => this.onend && this.onend(), 0); }
     say(items) { this.onresult({ resultIndex: 0, results: items.map(([t, f]) => Object.assign([{ transcript: t }], { isFinal: f })) }); }
   }
   window.SpeechRecognition = Rec;
+  window.__lock = { asked: 0, released: 0, refuse: false };
+  Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+    window.__lock.asked += 1;
+    if (window.__lock.refuse) throw new Error('refused');
+    return { released: false, addEventListener() {}, async release() { this.released = true; window.__lock.released += 1; } };
+  } } });
+  window.__show = (state) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
     getVoices: () => [{ lang: 'en-US', localService: true, name: 'Fake' }],
@@ -44,6 +55,10 @@ FAKES = r"""
 })();
 """
 NONE = "delete window.SpeechRecognition; delete window.webkitSpeechRecognition; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance; window.speechSynthesis"
+
+
+WARN = ".voice__note[role=status]"
+WARN_HIDDEN = f"document.querySelector({json.dumps(WARN)}).hidden"
 
 
 def text(cdp, sel):
@@ -78,7 +93,7 @@ def flow(cdp, base, script_id):
     run.check("silence: the engine ending a round starts the next; still listening", cdp.value("window.__log.started") == 2 and "Done" in text(cdp, ".voice .btn"))
     cdp.value("window.__rec.say([['with my brother.', true]])")
     cdp.sleep(200)
-    run.check("speak: a second phrase is added after the first with one space", cdp.value("document.getElementById('story').value") == "we went to the sea with my brother.")
+    run.check("speak: the words a round ended on are kept, and the next phrase follows with one space", cdp.value("document.getElementById('story').value") == "we went to the sea and then with my brother.", cdp.value("document.getElementById('story').value"))
     story_flow.tap(cdp, ".voice .btn")
     cdp.sleep(200)
     run.check("done: tapping Done stops, and the button says Speak again", cdp.value("window.__log.stopped") >= 1 and "Speak" in text(cdp, ".voice .btn") and cdp.value("window.__log.started") == 2)
@@ -86,12 +101,34 @@ def flow(cdp, base, script_id):
     run.check("kept: the spoken words are kept on the device like typed ones", "with my brother." in kept or "with my brother." in (cdp.value("JSON.stringify(Object.entries(localStorage))") or ""))
     story_flow.tap(cdp, ".stage--wide > .field > .btn:last-of-type")
     spoken = json.loads(cdp.value("JSON.stringify(window.__log.spoken)") or "[]")
-    run.check("read aloud: the story is spoken with the English voice", spoken and spoken[0][0] == "we went to the sea with my brother." and spoken[0][1] == "en-US", json.dumps(spoken))
+    run.check("read aloud: the story is spoken with the English voice", spoken and spoken[0][0] == "we went to the sea and then with my brother." and spoken[0][1] == "en-US", json.dumps(spoken))
     run.check("read aloud: the button now says Stop reading", "Stop reading" in text(cdp, ".stage--wide > .field > .btn:last-of-type"))
     story_flow.tap(cdp, ".stage--wide > .field > .btn:last-of-type")
     run.check("read aloud: a second tap stops it", cdp.value("window.__log.cancelled") >= 1 and "Read aloud" in text(cdp, ".stage--wide > .field > .btn:last-of-type"))
     m = cdp.value(run.MEASURE)
     run.check("layout: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
+    # The screen stays on while listening, and an interruption keeps the words.
+    cdp.value("window.__log.started = 0; window.__lock.asked = 0; window.__lock.released = 0")
+    story_flow.tap(cdp, ".voice .btn")
+    cdp.sleep(200)
+    run.check("awake: listening asks for the screen to stay on, no warning line", cdp.value("window.__lock.asked") == 1 and cdp.value(WARN_HIDDEN) is True)
+    cdp.value("window.__rec.say([['cut off by a call', false]]); window.__show('hidden')")
+    cdp.sleep(200)
+    run.check("interrupted: words still being worked out are kept, once", cdp.value("document.getElementById('story').value.split('cut off by a call').length") == 2)
+    cdp.value("window.__show('visible')")
+    cdp.sleep(200)
+    run.check("interrupted: listening starts again on return, button still says Done", cdp.value("window.__log.started") == 2 and "Done" in text(cdp, ".voice .btn"))
+    story_flow.tap(cdp, ".voice .btn")
+    cdp.sleep(200)
+    run.check("awake: Done lets the screen lock go", cdp.value("window.__lock.released") >= 1)
+    cdp.value("window.__lock.refuse = true")
+    story_flow.tap(cdp, ".voice .btn")
+    cdp.sleep(200)
+    run.check("awake: a phone that refuses is told so in plain words", cdp.value(WARN_HIDDEN) is False and "screen off" in text(cdp, WARN))
+    m = cdp.value(run.MEASURE)
+    run.check("awake warning layout: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
+    story_flow.tap(cdp, ".voice .btn")
+    cdp.value("window.__lock.refuse = false")
     # Denied microphone.
     cdp.value("window.__log.started = 0")
     story_flow.tap(cdp, ".voice .btn")
@@ -115,6 +152,10 @@ def flow(cdp, base, script_id):
     cdp.sleep(600)
     run.check("hebrew: right-to-left page with Speak and Read aloud in Hebrew", cdp.value("document.documentElement.dir") == "rtl" and "דברו" in buttons(cdp) and "הקראה" in buttons(cdp), buttons(cdp))
     cdp.value("window.__rec.say([['שלום', true]])") if cdp.value("!!window.__rec") else None
+    cdp.value("window.__lock.refuse = true")
+    story_flow.tap(cdp, ".voice .btn")
+    cdp.sleep(200)
+    run.check("hebrew: the screen warning is shown in Hebrew", cdp.value(WARN_HIDDEN) is False and "המסך" in text(cdp, WARN))
     m = cdp.value(run.MEASURE)
     run.check("hebrew layout: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
     run.USER["profiles"][0]["kind"] = "self"

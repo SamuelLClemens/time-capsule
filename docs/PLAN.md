@@ -26,7 +26,7 @@ Read only the parts a task names. The map of every file is `docs/README.md`. Whe
 
 ## Now: sign-in and saving (owner, 2026-12-25)
 [The ordered plan](plan/sign-in-and-saving.md) comes before every other slice. First: **B4-DRAFT-OWNER**.
-Next after it: [**B4-SCREEN-AWAKE**](plan/screen-awake.md) (owner, 2026-12-25).
+[**B4-SCREEN-AWAKE**](plan/screen-awake.md): shipped, real-phone trial open. Next: **B4-MIGRATE-ONE**.
 
 ## Build order (reordered 2026-12-01)
 Numbers and file names do not change, only the order, so the lead feature (the interviewer that knows your

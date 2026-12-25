@@ -7,9 +7,25 @@ import { getLanguage, t } from './i18n.js';
 import { speak, stopSpeaking, canSpeak } from './speak.js';
 import { canDictate, createDictation, joinSpoken, setTypedOnly, typedOnly } from './voice.js';
 import { button as plainButton, micButton, speakerButton, el } from './ui.js';
+import { screenAwake } from './wake.js';
 
 /** The reset of the read-aloud button that is playing now, so starting another one resets the first. */
 let resetPlaying = () => {};
+
+/**
+ * The line that says this device may turn its screen off while it listens, and the way to hold the screen on.
+ * @returns {{ line: HTMLElement, hold: () => void, release: () => void }}
+ */
+export function awakeNotice() {
+  const who = {};
+  const line = el('p', { class: 'field__hint voice__note', role: 'status' }, [t('voice.noAwake')]);
+  line.hidden = true;
+  return {
+    line,
+    hold: () => screenAwake.hold(who, (blocked) => { line.hidden = !blocked; }),
+    release: () => screenAwake.release(who),
+  };
+}
 
 /**
  * A microphone for a writing box. Dictated words are added at the end of the box and kept like typed ones.
@@ -30,10 +46,12 @@ export function micFor(box, status) {
     status.textContent = t(typedOnly() ? 'voice.typedOnlyNow' : 'voice.typedOnlyEnded');
   });
   let dictation = /** @type {ReturnType<typeof createDictation> | null} */ (null);
+  const awake = awakeNotice();
   const show = (/** @type {boolean} */ listening) => {
     button.replaceChildren(button.querySelector('svg') ?? '', listening ? t('voice.done') : label());
     button.setAttribute('aria-pressed', String(listening));
     button.classList.toggle('voice__btn--on', listening);
+    if (listening) awake.hold(); else awake.release();
   };
   button.addEventListener('click', () => {
     if (typedOnly()) { status.textContent = t('voice.typedOnlyNow'); return; }
@@ -53,7 +71,7 @@ export function micFor(box, status) {
   });
   // Leaving the screen ends listening.
   window.addEventListener('hashchange', () => dictation?.stop(), { once: true });
-  return el('div', { class: 'voice' }, [button, typed, note]);
+  return el('div', { class: 'voice' }, [button, typed, note, awake.line]);
 }
 
 /**
