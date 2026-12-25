@@ -63,6 +63,10 @@ All browser suites, local API tests (248 of 248) and guards pass. Twice in two e
 screen before it had drawn (a different screen each time, under high load): if it recurs, fix `run.wait_ready`.
 
 ## Next session prompt
+> **First: design update** (owner, 2026-12-25). Read `docs/plan/design-update.md` and do steps 1 to 6. Opus high
+> for plan and critique, Sonnet helpers for captures. Done when: the owner has seen rendered options and picked one.
+> No production screen change before that. B4-MIGRATE-ONE (below) comes after.
+>
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
 > Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`.
 > Done when: a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name,
