@@ -197,6 +197,22 @@ def requests_to(prefix):
     return [(m, p) for m, p, _ in LOG if p.startswith(prefix) and not (m == "GET" and p == "/api/interviews")]
 
 
+def layout_checks(cdp, what):
+    """Two columns on a wide window with neither empty, one on a phone; night, Hebrew-free measures and axe."""
+    cols = "(() => { const c = [...document.querySelectorAll('.itv__col')].map(e => e.getBoundingClientRect()); return c.map(r => [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]); })()"
+    for name, width, theme in (("night", 375, "dark"), ("wide", 1280, "light"), ("day", 375, "light")):
+        run.set_env(cdp, width, theme, False)
+        cdp.sleep(300)
+        axe_clean(cdp, f"{what}, {name}")
+        m = cdp.value(run.MEASURE)
+        run.check(f"{what}, {name}: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
+        c = cdp.value(cols)
+        if width > 960:
+            run.check(f"{what}, {name}: two columns side by side, neither empty", len(c) == 2 and c[0][1] == c[1][1] and c[0][0] != c[1][0] and min(c[0][3], c[1][3]) > 100, json.dumps(c))
+        else:
+            run.check(f"{what}, {name}: one column", len(c) == 2 and c[0][0] == c[1][0] and c[1][1] > c[0][1], json.dumps(c))
+
+
 def flow(cdp, base):
     """The whole flow."""
     run.STATE["signed_in"] = True
@@ -228,6 +244,14 @@ def flow(cdp, base):
     run.check("echo: the microphone is NOT listening while the question is read", cdp.value("window.__log.started") == 0)
     finish_speaking(cdp)
     run.check("listening: starts only after the question was read", cdp.value("window.__log.started") == 1 and "Listening" in text(cdp, ".status"))
+    run.check("listening state: the sun and sea with 'Listening' are shown", cdp.value("(() => { const h = document.querySelector('.itv__hear'); return !!h && !!h.offsetParent && h.textContent.includes('Listening') && !!h.querySelector('.itv__sun'); })()") is True)
+    cdp.value("window.__rec.say([['we sang it', false]])")
+    cdp.sleep(200)
+    run.check("listening state: the words being heard show right above the answer box, outside any live region", cdp.value("(() => { const l = document.querySelector('.itv__live'); return !!l && l.textContent === 'we sang it' && !l.closest('[aria-live], [role=status]') && l.getBoundingClientRect().bottom <= document.getElementById('itv-answer').getBoundingClientRect().top; })()") is True)
+    look = cdp.value("(() => { const q = document.getElementById('itv-q'), h = document.querySelector('h1'), w = document.querySelector('.itv__word').getBoundingClientRect(); return { q: parseFloat(getComputedStyle(q).fontSize), h: parseFloat(getComputedStyle(h).fontSize), word: w.width <= 1 && w.height <= 1, boxes: [...document.querySelectorAll('.itv__say .btn')].map(b => !!b.querySelector('svg')) }; })()")
+    run.check("question: larger than the screen's title, and the word 'Question' is only for assistive technology", look["q"] > look["h"] and look["word"], json.dumps(look))
+    run.check("question: Read aloud and Type instead are a set of boxes with icons", look["boxes"] == [True, True], json.dumps(look))
+    layout_checks(cdp, "listening")
     # Talk, then a long silence.
     cdp.value("window.__rec.say([['we sang it on the porch', true]])")
     cdp.sleep(300)
@@ -300,6 +324,7 @@ def flow(cdp, base):
     # Pause button.
     run.check("pause: Pause tapped", btn(cdp, "Pause"))
     run.check("pause: says it is paused and the button now says Continue", "Paused" in text(cdp, ".status") and any(l.startswith("Continue") for l in cdp.value("[...document.querySelectorAll('button')].map(b => b.textContent.trim())")))
+    run.check("pause: the listening state is gone while paused", cdp.value("!document.querySelector('.itv__hear').offsetParent") is True)
     run.check("pause: Continue tapped", btn(cdp, "Continue"))
     # Painful answer.
     cdp.value("document.getElementById('itv-answer').focus()")
@@ -310,6 +335,8 @@ def flow(cdp, base):
     run.check("painful: a pause offer is shown, with two choices", "That sounds important" in text(cdp, "#itv-pause-panel") and "Pause here" in text(cdp, "#itv-pause-panel") and "something lighter" in text(cdp, "#itv-pause-panel"))
     run.check("painful: no new question was asked (no probing)", text(cdp, "#itv-q") != "" and spoken(cdp)[-1] != "" and len([t for t in TURNS[next(iter(TURNS))] if t["role"] == "ai"]) == ai_before, str(len(TURNS[next(iter(TURNS))])))
     axe_clean(cdp, "the pause offer")
+    loud = cdp.value("(() => { const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--seaside-action)'; const root = document.querySelector('.seaside'); root.appendChild(probe); const orange = getComputedStyle(probe).color; probe.remove(); return [...root.querySelectorAll('.btn')].filter(b => b.offsetParent && getComputedStyle(b).backgroundColor === orange).map(b => b.textContent.trim()); })()")
+    run.check("painful: no control presses the person to go on (no loud button on the screen)", loud == [], json.dumps(loud))
     m = cdp.value(run.MEASURE)
     run.check("painful panel: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
     run.check("painful: 'Go on with something lighter' tapped", btn(cdp, "Go on with something lighter"))
