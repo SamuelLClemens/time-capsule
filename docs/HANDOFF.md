@@ -12,6 +12,9 @@
 - Fresh critic: first screens match the pick; saved pages without a photo read plain, a bit like a form.
 - Phone trial of screen-awake: owner answered "Tested: it works" (only the screen staying on was asked).
 
+- Hebrew font (2026-12-25, CEO chat, relayed): "Yes (Recommended)": ship Rubik with its licence text, after the
+  licence file is checked. The proof pictures were shown; no separate answer on them was asked.
+
 ## Not done / known issues
 - Not tested: a real photo in the slot, Hebrew by a native reader, 1280 px, border contrast, a real older parent.
 - ChatGPT's design reply could not be read.
@@ -25,15 +28,14 @@
 - Section 9: the 2026-12-25 look decision.
 
 ## Open decisions (need the owner)
-1. May Rubik ship for Hebrew? Asked (`reports/questions/2026-12-25-be4now-hebrew-font.md`) | recommended: yes.
-2. One live-database yes per migration 0003 to 0008 and the purge Worker.
-3. Slice 12 map: plain SVG points (recommended). New name from five (recommended TellBeacon).
+1. One live-database yes per migration 0003 to 0008 and the purge Worker.
+2. Slice 12 map: plain SVG points (recommended). New name from five (recommended TellBeacon).
 
 ## Next session prompt
 > Model: Sonnet (plan and critique in Opus subagents). Effort: medium.
 > Open in: /Users/zim/Claude Code/time-capsule
 > Read CLAUDE.md, docs/HANDOFF.md and docs/plan/design-update.md (branch `design/update-options`).
 > Build seaside slice 1: tokens and buttons (day and night), inline styles moved to stylesheets for the CSP.
-> Then slice 2: home, listening, saved. Then the other screens. Hebrew font only after the owner's yes.
+> Then slice 2: home, listening, saved. Then the other screens. Hebrew font Rubik: owner said yes; check its licence file first.
 > Done when: slice 1 passes local guards, 375 px screenshots in en and he, fresh critic, PR merged on green CI.
 > Out of scope: database, accounts, new features.
