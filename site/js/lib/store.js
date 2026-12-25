@@ -2,12 +2,15 @@
  * The local store. What a person types is saved here first, on this device, and uploaded after; an upload that
  * fails is retried, so words are never lost to a lost connection, a reload or an update.
  *
- * Storage is written only when there is something to keep; sign-out removes it (clearPersonalData).
+ * Storage is written only when there is something to keep; sign-out removes this account's part (clearPersonalData).
+ * Every draft belongs to the account that was signed in when it was begun, or to nobody (written signed out). It is
+ * uploaded and shown only to that account; a draft of nobody is uploaded only after the person says yes.
  * Storage holds one JSON document under "tc.drafts" and its schema version under "tc.schema". A new version of
  * the shape adds a function to MIGRATIONS (additive: never drop what a person typed). Storage can throw
  * (private mode, a full disk); then drafts live in memory for this visit and `isDurable()` says so.
  */
-import { createEntry, updateEntry } from './api.js';
+import { accountId, checkAccount, forgetAccount, isStale, lastAccountId, writerId } from './account.js';
+import { createEntry, getEntry, updateEntry } from './api.js';
 import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
 
 /**
@@ -27,9 +30,11 @@ import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
  * @property {string} [error]  Set when the server refused this draft; it is kept, never discarded.
  * @property {number} rev  Counts changes, so an upload never removes words typed after it began.
  * @property {number} savedAt  Milliseconds since 1970.
+ * @property {string | null} [owner]  The account's id; null or absent for words written signed out.
+ * @property {string[]} [declined]  Accounts that answered "Not now" to adding these words.
  */
 
-/** @typedef {'saved'|'offline'|'signedout'|'error'} SyncResult */
+/** @typedef {'saved'|'offline'|'signedout'|'error'|'held'} SyncResult  'held' waits for the person's yes. */
 
 const KEY = 'tc.drafts';
 const SCHEMA_KEY = 'tc.schema';
@@ -40,11 +45,18 @@ const PERSIST_KEY = 'tc.persistAsked';
 const MIGRATIONS = [
   /** @param {any} doc  Version 0 (nothing stored) becomes version 1: a map of drafts by entry id. */
   (doc) => (doc && typeof doc === 'object' && doc.drafts ? doc : { drafts: {} }),
+  /** @param {any} doc  Version 1 becomes version 2: every draft names its owner; earlier ones have none. */
+  (doc) => {
+    for (const d of Object.values(doc.drafts)) if (!('owner' in /** @type {any} */ (d))) /** @type {any} */ (d).owner = null;
+    return doc;
+  },
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** @type {{ drafts: Record<string, Draft> } | null} */
 let memory = null;
+/** The stored text `memory` was read from or written as; another tab's change makes storage differ from it. */
+let seen = /** @type {string | null} */ (null);
 let durable = true;
 /** @type {Promise<unknown> | null} */
 let queue = null;
@@ -56,18 +68,20 @@ let retryTimer = null;
  * @returns {{ drafts: Record<string, Draft> }}  The stored document, migrated to the current schema.
  */
 function load() {
-  if (memory) return memory;
   /** @type {any} */
   let doc = null;
   let version = 0;
   let stored = false;
   try {
-    version = Number(localStorage.getItem(SCHEMA_KEY)) || 0;
     const raw = localStorage.getItem(KEY);
+    if (memory && raw === seen) return memory;
+    version = Number(localStorage.getItem(SCHEMA_KEY)) || 0;
+    seen = raw;
     doc = raw ? JSON.parse(raw) : null;
     stored = raw !== null;
   } catch {
     durable = false;
+    if (memory) return memory;
   }
   if (version > SCHEMA_VERSION) version = SCHEMA_VERSION; // written by a newer copy: read what we understand
   for (let v = version; v < SCHEMA_VERSION; v += 1) doc = MIGRATIONS[v](doc);
@@ -84,7 +98,9 @@ function load() {
  */
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(memory));
+    const text = JSON.stringify(memory);
+    localStorage.setItem(KEY, text);
+    seen = text;
     localStorage.setItem(SCHEMA_KEY, String(SCHEMA_VERSION));
   } catch {
     durable = false;
@@ -124,30 +140,72 @@ export function newEntryId() {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/**
- * @param {string} id  An entry id.
- * @returns {Draft | undefined}
- */
-export function getDraft(id) {
-  return load().drafts[id];
-}
-
-/**
- * @returns {Draft[]}  Every draft, newest first.
- */
-export function listDrafts() {
+/** @returns {Draft[]}  Every draft on the device, whoever's, newest first. Never for showing. */
+function allDrafts() {
   return Object.values(load().drafts).sort((a, b) => b.savedAt - a.savedAt);
 }
 
 /**
+ * @param {Draft} d
+ * @returns {boolean}  True when the person here may see it: their own, or words that belong to nobody.
+ */
+function visible(d) {
+  // An ownerless change to a story (from an earlier version) stays hidden until syncDrafts() finds whose it is.
+  return d.owner ? d.owner === accountId() : d.kind !== 'edit';
+}
+
+/**
+ * @param {string} id  An entry id.
+ * @returns {Draft | undefined}  The draft, unless it is another account's.
+ */
+export function getDraft(id) {
+  const d = load().drafts[id];
+  return d && visible(d) ? d : undefined;
+}
+
+/**
+ * The server has just given this story to the person here, so an unsent change from an earlier version is theirs.
+ * @param {string} id  An entry id.
+ * @returns {Draft | undefined}  That change, owned by this person.
+ */
+export function adoptDraft(id) {
+  const d = load().drafts[id];
+  const owner = lastAccountId();
+  // syncDrafts() may have found the owner while the story was loading: it is still this person's change.
+  if (!d || d.kind !== 'edit' || !owner || (d.owner && d.owner !== owner)) return undefined;
+  if (!d.owner) {
+    d.owner = owner;
+    persist();
+  }
+  return d;
+}
+
+/**
+ * For a screen that already has this story open: its draft, also when the session ended meanwhile.
+ * @param {string} id  An entry id.
+ * @returns {Draft | undefined}
+ */
+export function heldDraft(id) {
+  return load().drafts[id];
+}
+
+/**
+ * @returns {Draft[]}  Every draft the person here may see, newest first.
+ */
+export function listDrafts() {
+  return allDrafts().filter(visible);
+}
+
+/**
  * Keep the words on this device. Called on every change, so it is cheap and synchronous.
- * @param {Omit<Draft, 'rev'|'savedAt'>} draft
+ * @param {Omit<Draft, 'rev'|'savedAt'|'owner'|'declined'>} draft  The owner is set when a draft begins and then kept.
  * @returns {Draft}  The stored draft.
  */
 export function saveDraft(draft) {
   const doc = load();
   const old = doc.drafts[draft.id];
-  const stored = { ...draft, rev: (old?.rev ?? 0) + 1, savedAt: Date.now() };
+  const owner = old?.owner || (draft.kind === 'edit' ? lastAccountId() : old ? null : writerId());
+  const stored = { ...draft, owner, ...(old?.declined ? { declined: old.declined } : {}), rev: (old?.rev ?? 0) + 1, savedAt: Date.now() };
   doc.drafts[draft.id] = stored;
   persist();
   requestPersistence();
@@ -163,13 +221,63 @@ export function removeDraft(id) {
   persist();
 }
 
+/** @returns {Draft[]}  Words that belong to nobody, to be offered to the signed-in person. */
+export function ownerlessDrafts() {
+  return allDrafts().filter((d) => !d.owner && d.kind !== 'edit' && d.text.trim() !== '');
+}
+
+/**
+ * The person's yes: these words become this account's and are uploaded.
+ * @param {string[]} ids  Entry ids.
+ * @param {string} owner  The account the person was shown.
+ * @returns {Promise<Record<string, SyncResult>>}
+ */
+export function claimDrafts(ids, owner) {
+  const doc = load();
+  for (const id of ids) {
+    const d = doc.drafts[id];
+    if (!d || d.owner) continue;
+    delete d.error;
+    delete d.declined;
+    doc.drafts[id] = { ...d, owner, state: 'pending', saved: true };
+  }
+  persist();
+  return syncDrafts();
+}
+
+/**
+ * "Not now": the words stay on this device, and Home does not ask this account again.
+ * @param {string[]} ids  Entry ids.
+ * @param {string} account
+ * @returns {void}
+ */
+export function declineDrafts(ids, account) {
+  const doc = load();
+  for (const id of ids) {
+    const d = doc.drafts[id];
+    if (d && !d.owner) d.declined = [...new Set([...(d.declined ?? []), account])];
+  }
+  persist();
+}
+
+/** @returns {boolean}  True when nobody is signed in and words here wait for an account. */
+export function hasHiddenWords() {
+  return !accountId() && allDrafts().some((d) => d.owner && d.text.trim() !== '');
+}
+
+/** @returns {boolean}  True when some words here belong to an account. */
+export function hasOwnedDrafts() {
+  return allDrafts().some((d) => !!d.owner);
+}
+
 /**
  * The newest new-entry draft still being typed (so a reload brings the words back). Words typed on a trip go back
  * to that trip's own box, and a story the person already saved is opened from My stories; neither fills a new page.
  * @returns {Draft | undefined}
  */
 export function openNewDraft() {
-  return listDrafts().find((d) => d.kind === 'new' && d.state === 'open' && !d.saved && !d.collection);
+  // Signed in, only the person's own words fill a new page; signed out, only words of nobody.
+  return allDrafts().find((d) => (d.owner ?? null) === accountId() && d.kind === 'new' && d.state === 'open' && !d.saved && !d.collection);
 }
 
 /**
@@ -184,29 +292,44 @@ async function upload(draft) {
       ...(draft.collection ? { collection_id: draft.collection } : {}),
       ...(draft.lat !== undefined && draft.lng !== undefined ? { lat: draft.lat, lng: draft.lng } : {}),
       ...(draft.notedAt ? { noted_at: draft.notedAt } : {}),
-    })
-    : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+    }, draft.owner)
+    : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date }, draft.owner);
   if (draft.kind === 'new' && res.ok && res.status === 200 && typeof res.data.text === 'string'
     && (res.data.text !== draft.text || res.data.occurred_at !== draft.date)) {
     // An earlier upload of this story had already arrived, and creating it again changes nothing: send the newer words
     // as a change, or they would be dropped here as "saved".
-    res = await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+    res = await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date }, draft.owner);
   }
   if (res.ok) {
-    const now = getDraft(draft.id);
+    const now = heldDraft(draft.id);
     if (now && now.rev === draft.rev) removeDraft(draft.id);
     else if (now && now.kind === 'new') saveDraft({ ...now, kind: 'edit' }); // more words were typed meanwhile
     return 'saved';
   }
   if (res.status === 401) return 'signedout';
   if (res.status === 0 || res.status === 429 || res.status >= 500) return 'offline';
-  const now = getDraft(draft.id);
+  const now = heldDraft(draft.id);
   if (now && now.rev === draft.rev) {
     // Refused (bad input, not found, conflict): keep the words, flag them, stop retrying until the person saves again.
     load().drafts[draft.id] = { ...now, error: String(res.status) };
     persist();
   }
   return 'error';
+}
+
+/**
+ * An ownerless change to a story belongs to whoever can open that story. Only the owner can (functions/_lib/access.js);
+ * if stories are ever shared, compare the story's owner here instead.
+ * @returns {Promise<void>}
+ */
+async function adoptEdits() {
+  for (const { id } of allDrafts().filter((d) => !d.owner && d.kind === 'edit')) {
+    const who = await checkAccount();
+    if (who.status !== 'in' || !(await getEntry(id)).ok) continue;
+    const d = load().drafts[id];
+    if (d && !d.owner) d.owner = who.id;
+    persist();
+  }
 }
 
 /**
@@ -218,8 +341,16 @@ export function syncDrafts() {
   const run = /** @type {Promise<Record<string, SyncResult>>} */ ((queue ?? Promise.resolve()).then(async () => {
     /** @type {Record<string, SyncResult>} */
     const results = {};
-    const waiting = listDrafts().filter((d) => d.state === 'pending' && !d.error).reverse();
-    for (const draft of waiting) results[draft.id] = await upload(draft);
+    await adoptEdits();
+    const waiting = allDrafts().filter((d) => d.state === 'pending' && !d.error).reverse();
+    for (const { id } of waiting) {
+      // Asked before every upload: the account may have changed since the words were written.
+      const who = await checkAccount();
+      const draft = heldDraft(id);
+      if (!draft) continue;
+      if (who.status !== 'in') results[id] = who.status === 'out' ? 'signedout' : 'offline';
+      else results[id] = draft.owner === who.id ? await upload(draft) : 'held';
+    }
     if (Object.values(results).includes('saved')) window.dispatchEvent(new CustomEvent('tc:synced'));
     scheduleRetry(Object.values(results).includes('offline'));
     return results;
@@ -245,35 +376,56 @@ function scheduleRetry(needed) {
 }
 
 /**
- * @returns {Draft[]}  Drafts that still hold typed words and have not reached the server (open, pending or refused).
+ * @returns {Draft[]}  Drafts the person here may see that hold typed words and have not reached the server.
  */
 export function unsentDrafts() {
   return listDrafts().filter((d) => d.text.trim() !== '');
 }
 
 /**
- * Remove everything of the signed-in person from this device: the drafts, the schema marker and anything waiting
- * in memory. Call it after sign-out has succeeded, and only after the person has been told about unsent words.
- * Device preferences (language, text size) belong to the device, not the person, and stay.
+ * @returns {Draft[]}  Exactly the words that signing out would remove (also when the session has just ended).
+ */
+export function ownUnsentDrafts() {
+  const own = lastAccountId();
+  return allDrafts().filter((d) => own && d.owner === own && d.text.trim() !== '');
+}
+
+/**
+ * Remove everything of the signed-in person from this device: their drafts, photos and markers. Words of another
+ * account, and words of nobody, stay. Call it after sign-out has succeeded, and only after the person has been told
+ * about unsent words. Device preferences (language, text size) belong to the device, not the person, and stay.
  * @returns {Promise<void>}
  */
 export async function clearPersonalData() {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
   retryDelay = 15000;
+  const gone = lastAccountId();
+  const other = isStale();
   await (queue ?? Promise.resolve()); // an upload in flight finishes first, so it cannot write a draft back
-  memory = { drafts: {} };
+  const doc = load();
+  for (const d of Object.values(doc.drafts)) if (gone && d.owner === gone) delete doc.drafts[d.id];
+  const left = Object.keys(doc.drafts).length > 0;
+  if (left) persist();
   try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(SCHEMA_KEY);
-    localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
-    localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
-    localStorage.removeItem('tc.place'); // the choice to keep the place on trip notes (the next person starts with it off)
+    if (!left) {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(SCHEMA_KEY);
+    }
+    if (other) { // another account is here now: only this one's parked interview goes
+      localStorage.removeItem(`tc.interview.${gone}`);
+      localStorage.removeItem(`tc.interviewDraft.${gone}`);
+    } else {
+      localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
+      localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
+      localStorage.removeItem('tc.place'); // the choice to keep the place on trip notes (the next person starts with it off)
+    }
   } catch {
-    /* storage blocked: nothing was written there, memory is already empty */
+    /* storage blocked: nothing was written there */
   }
-  await clearPhotoQueue(); // photos waiting for a connection belong to the person who signed out
-  memory = null; // the next read starts clean (and rewrites the schema marker only when something is saved)
+  if (gone) await clearPhotoQueue(gone); // only this account's waiting photos
+  if (!other) forgetAccount();
+  if (!left) memory = null; // the next read starts clean (and rewrites the schema marker only when something is saved)
 }
 
 /**
@@ -286,5 +438,5 @@ export function initStore() {
   syncDrafts();
   initPhotoQueue();
   window.addEventListener('online', () => { syncDrafts(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDrafts(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkAccount(); syncDrafts(); } });
 }

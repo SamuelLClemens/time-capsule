@@ -4,12 +4,13 @@
  * the person presses Save, so nothing typed is lost to a reload, an update or a lost connection.
  * Photos are in entry-photos.js. The microphone and the read-aloud speaker are lib/voice-ui.js.
  */
-import { deleteEntry, getEntry, listVersions, restoreVersion } from '../lib/api.js';
+import { deleteEntry, getEntry, getMe, listVersions, restoreVersion } from '../lib/api.js';
 import { dateProblem, formatMoment, joinDate, monthNames, splitDate, today } from '../lib/dates.js';
 import { validQuestion } from '../lib/ask.js';
 import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
-import { getDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { claimPanel } from './signin.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { photosSection } from './entry-photos.js';
@@ -37,7 +38,7 @@ function choice(id, label, options, blank) {
  */
 export async function render(root) {
   const asked = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
-  const kept = asked ? getDraft(asked) : openNewDraft();
+  let kept = asked ? getDraft(asked) : openNewDraft();
   const id = kept ? kept.id : (asked && /^[A-Za-z0-9_-]{16,64}$/.test(asked) ? asked : newEntryId());
   const status = statusLine();
   const back = el('a', { class: 'btn', href: '#timeline' }, [t('entry.back')]);
@@ -54,10 +55,15 @@ export async function render(root) {
   let notice = kept ? t('entry.kept') : '';
 
   if (asked && !(kept && kept.kind === 'new')) {
+    // A change from an earlier version, copied now: it may be uploaded and removed while the story is still loading.
+    const found = kept ? undefined : heldDraft(id);
+    const unsent = found?.kind === 'edit' && !found.owner ? { ...found } : undefined;
     const res = await getEntry(id);
     if (res.ok) {
       onServer = true;
       serverText = res.data.text;
+      const earlier = kept ? undefined : adoptDraft(id) ?? unsent;
+      if (earlier) { kept = earlier; saved = true; date = earlier.date; text = earlier.text; notice = t('entry.kept'); }
       if (!kept) { date = res.data.occurred_at; text = res.data.text; }
     } else if (res.status === 401 && !kept) {
       screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')]), back], { skip: t('nav.skip') });
@@ -129,7 +135,7 @@ export async function render(root) {
   const signin = el('a', { class: 'btn', href: '#signin', hidden: '' }, [t('home.signin')]);
   another.addEventListener('click', () => {
     // Words typed since a save on this device: that save promised the story would go online, so they go with it.
-    if (onServer || getDraft(id)?.state !== 'open') return;
+    if (onServer || heldDraft(id)?.state !== 'open') return;
     saveDraft({ id, kind: 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
     syncDrafts();
   });
@@ -163,7 +169,7 @@ export async function render(root) {
 
   /**
    * Upload what is typed and say how it went.
-   * @returns {Promise<'saved'|'offline'|'signedout'|'error'|'invalid'>}
+   * @returns {Promise<'saved'|'offline'|'signedout'|'error'|'held'|'invalid'>}
    */
   const persist = async () => {
     const when = readDate();
@@ -178,7 +184,7 @@ export async function render(root) {
     history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     status.textContent = t('entry.saving');
     const results = await syncDrafts();
-    const result = results[id] ?? (getDraft(id) ? 'offline' : 'saved');
+    const result = results[id] ?? (heldDraft(id) ? 'offline' : 'saved');
     if (result === 'saved') {
       onServer = true;
       del.hidden = false;
@@ -194,16 +200,30 @@ export async function render(root) {
     const result = await persist();
     // Signed out: the invitation to sign in is made only while sign-in is switched on.
     const canSignIn = result === 'signedout' ? await signInAvailable() : true;
-    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', invalid: '' }[result];
+    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', held: 'claim.held', invalid: '' }[result];
     // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
     const lost = result !== 'saved' && result !== 'invalid' && !isDurable();
     if (words) status.textContent = t(lost ? 'entry.notKept' : words);
     signin.hidden = result !== 'signedout' || !canSignIn;
     // After a save the one filled button names the next step.
-    if (!lost && (result === 'saved' || result === 'offline' || result === 'signedout')) { another.hidden = false; save.classList.remove('btn--primary'); }
+    if (!lost && result !== 'error' && result !== 'invalid') { another.hidden = false; save.classList.remove('btn--primary'); }
     if (result === 'saved') { notice = ''; await showVersions(); }
+    if (result === 'held') await offer();
     save.disabled = false;
   });
+
+  /** Words written signed out are sent only after a yes: ask, under the status line. */
+  const offer = async () => {
+    const me = await getMe();
+    const draft = getDraft(id);
+    if (!me.ok || !draft || draft.owner) return;
+    root.querySelector('.claim')?.remove();
+    const ask = claimPanel(me.data.user, [draft], () => render(root));
+    if (!ask) return;
+    save.classList.remove('btn--primary');
+    another.classList.remove('btn--primary'); // one main action: the question
+    status.after(ask);
+  };
 
   /**
    * Bring an earlier version back as the newest one. Words typed since the last save are saved first.

@@ -20,7 +20,7 @@ are almost certainly no real users yet (UNKNOWN: the live tables were not read, 
 | Stories: text, date, optional place and coordinates (`0003_entries.sql`, `entries`) | D1 | as D1 | The app, the owner, Cloudflare. Plain text in the database |
 | Every version of a story (`entry_versions`) | D1 | as D1 | Same as stories |
 | Deleted stories | D1 | as D1 | A soft-deleted story stays readable until purged. B4-P8 (PR 96) added delete for good (`purgeEntry`) and account delete; backup copies follow `backup-plan.md` |
-| Drafts not yet sent | The person's browser (`localStorage`, `site/js/lib/store.js:57-79`) | The device | Anyone using that browser; cleared at sign-out (`store.js:221`, PR 93) |
+| Drafts not yet sent | The person's browser (`localStorage`, `site/js/lib/store.js:57-79`) | The device | Shown only to the account that wrote them, cleared when it signs out; words written signed out stay until added or deleted (`lib/store.js`) |
 | Sign-in rate counts (hash of address and route, `0004_rate_limits.sql`) | D1 | as D1 | Short-lived; the address itself is never stored (`docs/plan/security.md`) |
 | Photos, voice clips, PDFs | Planned: R2 bucket `be4now-media` (slices 8, 9, 14) | UNKNOWN. `wrangler.toml` has no `jurisdiction` line, so it is not an EU-pinned bucket unless the dashboard says so (not seen) | Planned: the app, the owner, Cloudflare. No upload code exists yet |
 | Email (weekly question) | Planned, slice 22; provider not chosen (decision 7) | UNKNOWN | The provider and the recipient's mail server |

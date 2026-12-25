@@ -66,12 +66,11 @@ Why: live sign-in answers "unavailable" until these values exist. The full reaso
 | Allowed Logout URLs | `https://www.be4now.com/` |
 | Allowed Web Origins | `https://www.be4now.com` |
 
-5. Open **Authentication**, then **Passwordless**, then **Email**. Switch it on and enable it for be4now.
-6. Auth0's own sender is for tests only. Choose a real sender under **Branding**, then **Email Provider**
-   (the choice is in `docs/research/email-providers.md`; tell Claude if you want help choosing).
-7. Open **Authentication**, then **Social**, then **Google**. Switch it on for be4now.
-   Auth0's Google test keys are not for production: it needs your own Google OAuth client. Claude walks you
-   through that when you get here.
+5. Sign-in is **Google only** (your answer of 2026-12-25). In **Authentication**, then **Database**, open each
+   connection and switch it off for be4now. Leave **Passwordless** off: no email sender is needed.
+6. Create your own Google OAuth client. Auth0's Google test keys are not for production. Claude walks you
+   through it when you get here.
+7. Open **Authentication**, then **Social**, then **Google**. Enter that client there and switch it on for be4now.
 8. Open **Branding**, then **Universal Login**, and choose the **New** experience.
 9. In Cloudflare open **Workers & Pages**, the project `time-capsule`, then **Settings**, then
    **Variables and Secrets**. Add these four under **Production** only.
@@ -87,7 +86,7 @@ Why: live sign-in answers "unavailable" until these values exist. The full reaso
 10. Do not create `DEV_TEST_SIGNIN` anywhere. It must never exist in Cloudflare.
 11. Redeploy so the new values apply: in the project open **Deployments**, then the latest one, then
     **Retry deployment**.
-12. Open https://www.be4now.com/#signin and press Sign in. Finish with the email code on your phone, then try
+12. Open https://www.be4now.com/#signin and press Sign in. Finish with Google on your phone, then try
     again on a desktop. Then try an email that is not on the list: the page must say so.
 13. Tell Claude "done". Claude then runs the accessibility scan on the sign-in page.
 

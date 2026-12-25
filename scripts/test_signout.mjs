@@ -9,13 +9,17 @@ globalThis.localStorage = {
   removeItem: (k) => { mem.delete(k); },
 };
 let online = false;
-globalThis.fetch = async () => (online
-  ? new Response(JSON.stringify({}), { status: 201, headers: { 'Content-Type': 'application/json' } })
-  : Promise.reject(new TypeError('offline')));
+const answer = (body, status) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+globalThis.fetch = async (path) => {
+  if (path === '/api/me') return answer({ user: { id: 'u1' } }, 200); // the signed-in account
+  if (!online) throw new TypeError('offline');
+  return answer({}, 201);
+};
 globalThis.window = new EventTarget();
 globalThis.document = new EventTarget();
 
 const store = await import('../site/js/lib/store.js');
+const { checkAccount } = await import('../site/js/lib/account.js');
 let failed = 0;
 const check = (name, ok) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}`); };
 
@@ -28,6 +32,7 @@ localStorage.setItem('tc.interviewDraft', '{"id":"interview-in-progress-id","tex
 store.initStore();
 check('reading an empty store creates no keys', !mem.has('tc.drafts') && !mem.has('tc.schema'));
 
+await checkAccount(); // signed in, so the words belong to this account
 store.saveDraft({ id: 'abc', kind: 'new', text: 'A private memory', date: '2026-12-01', language: 'en', state: 'pending' });
 check('a draft writes tc.drafts and tc.schema', mem.has('tc.drafts') && mem.has('tc.schema'));
 check('unsentDrafts reports the unsent words', store.unsentDrafts().length === 1);
@@ -46,10 +51,19 @@ check('device preferences stay', mem.get('tc.lang') === 'he' && mem.get('be4now.
 
 // A draft that uploads fine is removed from the store; sign-out then leaves no key at all.
 online = true;
+await checkAccount(); // signed in again
 store.saveDraft({ id: 'def', kind: 'new', text: 'Another', date: '2026-12-02', language: 'en', state: 'pending' });
 await store.syncDrafts();
 check('an uploaded draft leaves nothing unsent', store.unsentDrafts().length === 0);
 await store.clearPersonalData();
 check('keys are absent after sign-out with nothing unsent', !mem.has('tc.drafts') && !mem.has('tc.schema'));
+
+// Words of nobody are not this person's: sign-out keeps them.
+store.saveDraft({ id: 'ghi', kind: 'new', text: 'Written signed out', date: '2026-12-03', language: 'en', state: 'open' });
+await checkAccount();
+const doc = JSON.parse(mem.get('tc.drafts') || '{"drafts":{}}');
+check('words written signed out name no owner', doc.drafts.ghi?.owner === null);
+await store.clearPersonalData();
+check('sign-out keeps words that belong to nobody', JSON.parse(mem.get('tc.drafts')).drafts.ghi.text === 'Written signed out');
 
 process.exit(failed ? 1 : 0);

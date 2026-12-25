@@ -3,16 +3,48 @@
  * CSP's form-action 'self' would block the redirect to another site). Signed in, who you are and Sign out.
  * Errors arrive as a short code in the hash (#signin?error=not_allowed), never as an email.
  */
+import { isStale } from '../lib/account.js';
 import { t } from '../lib/i18n.js';
 import { el, screen } from '../lib/ui.js';
 import { signInAvailable } from '../lib/availability.js';
-import { clearPersonalData, syncDrafts, unsentDrafts } from '../lib/store.js';
+import { claimDrafts, clearPersonalData, declineDrafts, hasHiddenWords, ownerlessDrafts, ownUnsentDrafts, syncDrafts } from '../lib/store.js';
 
 const ERRORS = ['not_allowed', 'failed', 'unavailable'];
 
 /**
+ * The question about words written signed out: they are added to this account only on "yes". Shared with Home,
+ * My stories and the story screen.
+ * @param {{ id: string, email: string }} user  The signed-in person.
+ * @param {import('../lib/store.js').Draft[]} drafts  The words of nobody to offer.
+ * @param {() => unknown} done  Draws the screen again after either answer.
+ * @returns {HTMLElement | null}  Null when there is nothing to ask.
+ */
+export function claimPanel(user, drafts, done) {
+  if (!drafts.length) return null;
+  const ids = drafts.map((d) => d.id);
+  const yes = el('button', { class: 'btn btn--primary', type: 'button' }, [t('claim.yes')]);
+  const no = el('button', { class: 'btn', type: 'button' }, [t('claim.no')]);
+  yes.addEventListener('click', async () => {
+    yes.setAttribute('disabled', '');
+    await claimDrafts(ids, user.id);
+    await done();
+  });
+  no.addEventListener('click', async () => {
+    declineDrafts(ids, user.id);
+    await done();
+  });
+  return el('section', { class: 'claim', 'aria-labelledby': 'claim-title' }, [
+    el('h2', { class: 'claim__title', id: 'claim-title' }, [t('claim.title')]),
+    el('p', { class: 'claim__text' }, [t('claim.intro'), ' ', el('bdi', {}, [user.email])]),
+    el('ul', { class: 'claim__list' }, drafts.map((d) => el('li', { dir: 'auto' }, [d.text.length > 80 ? `${d.text.slice(0, 80)}\u2026` : d.text]))),
+    yes,
+    no,
+  ]);
+}
+
+/**
  * Ask the server who is signed in.
- * @returns {Promise<{ email: string } | null | undefined>}  The user, null when signed out, undefined when the API cannot be reached.
+ * @returns {Promise<{ id: string, email: string } | null | undefined>}  The user, null when signed out, undefined when the API cannot be reached.
  */
 async function whoAmI() {
   try {
@@ -50,6 +82,7 @@ export async function render(root) {
      * @returns {Promise<void>}
      */
     const finish = async () => {
+      if (isStale()) { location.reload(); return; } // the session here now is another account's: leave it alone
       const res = await fetch('/api/auth/logout', { method: 'POST' });
       if (!res.ok) throw new Error('logout');
       await clearPersonalData();
@@ -60,7 +93,7 @@ export async function render(root) {
       out.setAttribute('disabled', '');
       try {
         await syncDrafts(); // send what can be sent while still signed in
-        if (unsentDrafts().length === 0) {
+        if (ownUnsentDrafts().length === 0) {
           await finish();
           return;
         }
@@ -85,13 +118,16 @@ export async function render(root) {
         status.textContent = t('signin.unreachable');
       }
     });
-    stage.push(el('p', { class: 'signin__who' }, [t('signin.as'), ' ', el('bdi', {}, [user.email])]), out, el('a', { class: 'btn', href: '#account' }, [t('signin.data')]));
+    const ask = claimPanel(user, ownerlessDrafts().filter((d) => !d.declined?.includes(user.id)), () => render(root));
+    if (ask) out.classList.remove('btn--primary'); // one main action: the question
+    stage.push(el('p', { class: 'signin__who' }, [t('signin.as'), ' ', el('bdi', {}, [user.email])]), ...(ask ? [ask] : []), out, el('a', { class: 'btn', href: '#account' }, [t('signin.data')]));
   } else if (user === null && !off) {
     stage.push(
       el('p', { class: 'signin__why' }, [t('signin.why')]),
       el('a', { class: 'btn btn--primary', href: '/api/auth/login' }, [t('signin.in')]),
     );
   }
+  if (user === null && hasHiddenWords()) stage.push(el('p', { class: 'status' }, [t('claim.hidden')]));
   stage.push(status, el('a', { class: 'btn', href: '#home' }, [t('signin.back')]));
 
   screen(root, t('signin.title'), stage, { skip: t('nav.skip') });

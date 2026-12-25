@@ -2,9 +2,11 @@
  * Photos waiting for a connection. A photo chosen while offline (or while the server cannot be reached) is kept in
  * IndexedDB on this device, then uploaded when the connection returns. The photo id is chosen here, so an upload
  * that is sent twice changes nothing. Storage can be missing or throw (private mode): then nothing is queued and
- * the caller reports the failure as before. Sign-out empties the queue (clearPhotoQueue), like the drafts.
+ * the caller reports the failure as before. Each photo carries the account that chose it and is sent only under that
+ * account; sign-out removes that account's photos (clearPhotoQueue), like the drafts.
  */
-import { uploadPhoto } from './api.js';
+import { checkAccount, lastAccountId } from './account.js';
+import { getEntry, uploadPhoto } from './api.js';
 
 const DB_NAME = 'be4now-outbox';
 const STORE = 'photos';
@@ -17,6 +19,7 @@ const STORE = 'photos';
  * @property {string | null} takenAt
  * @property {{ lat: number, lng: number } | null} place
  * @property {number} queuedAt
+ * @property {string | null} [owner]  The account's id; absent on photos queued by an earlier version.
  */
 
 /** @type {Promise<IDBDatabase | null> | null} */
@@ -65,11 +68,12 @@ async function run(mode, make) {
 
 /**
  * Keep a photo on this device until it can be uploaded.
- * @param {Omit<QueuedPhoto, 'queuedAt'>} photo
+ * @param {Omit<QueuedPhoto, 'queuedAt'|'owner'>} photo
+ * @param {string | null} [owner]  The account that chose it.
  * @returns {Promise<boolean>}  True when it is kept.
  */
-export async function queuePhoto(photo) {
-  const done = await run('readwrite', (s) => s.put({ ...photo, queuedAt: Date.now() }));
+export async function queuePhoto(photo, owner = lastAccountId()) {
+  const done = await run('readwrite', (s) => s.put({ ...photo, owner, queuedAt: Date.now() }));
   if (done === null) return false;
   try { await navigator.storage?.persist?.(); } catch { /* a refusal changes nothing */ }
   return true;
@@ -96,7 +100,12 @@ export async function flushPhotos() {
   let sent = 0;
   try {
     for (const p of await waitingPhotos()) {
-      const res = await uploadPhoto({ id: p.id, entryId: p.entryId, blob: p.blob, takenAt: p.takenAt, place: p.place });
+      const who = await checkAccount();
+      if (who.status !== 'in') break;
+      if (p.owner && p.owner !== who.id) continue;
+      // A photo with no owner goes only to a story this account can open; otherwise it is kept.
+      if (!p.owner && !(await getEntry(p.entryId)).ok) continue;
+      const res = await uploadPhoto({ id: p.id, entryId: p.entryId, blob: p.blob, takenAt: p.takenAt, place: p.place }, p.owner || who.id);
       if (res.ok) sent += 1;
       else if (res.status === 0 || res.status === 401 || res.status === 429 || res.status >= 500) break;
       await run('readwrite', (s) => s.delete(p.id));
@@ -109,11 +118,12 @@ export async function flushPhotos() {
 }
 
 /**
- * Remove every waiting photo (sign-out: the next person on this device starts clean).
+ * Remove one account's waiting photos (sign-out). Another account's photos are never removed.
+ * @param {string} owner  The account's id.
  * @returns {Promise<void>}
  */
-export async function clearPhotoQueue() {
-  await run('readwrite', (s) => s.clear());
+export async function clearPhotoQueue(owner) {
+  for (const p of await waitingPhotos()) if (p.owner === owner) await run('readwrite', (s) => s.delete(p.id));
 }
 
 /**

@@ -5,6 +5,7 @@
  * (lib/photos.js). The place is sent only when the person ticks the box, which is off by default, and the box is
  * absent for a child's profile. A failed upload says so plainly and keeps nothing half done: choose the photo again.
  */
+import { lastAccountId } from '../lib/account.js';
 import { queuePhoto, waitingPhotos } from '../lib/photo-queue.js';
 import { deletePhoto, getEntry, getMe, listPhotos, uploadPhoto } from '../lib/api.js';
 import { getLanguage, t } from '../lib/i18n.js';
@@ -33,6 +34,7 @@ export function photosSection(entryId, status) {
   tickRow.hidden = true;
   let allowPlace = false;
   let known = 0;
+  const owner = lastAccountId(); // the story on screen belongs to this account
 
   add.addEventListener('click', () => file.click());
   file.addEventListener('change', async () => {
@@ -49,9 +51,9 @@ export function photosSection(entryId, status) {
       const { facts } = prepared;
       const place = allowPlace && tick.checked && facts.lat !== null && facts.lng !== null ? { lat: facts.lat, lng: facts.lng } : null;
       const photoId = newEntryId();
-      const res = await uploadPhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place });
+      const res = await uploadPhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place }, owner);
       if (res.ok) known += 1;
-      else if ((res.status === 0 || res.status >= 500) && await queuePhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place })) {
+      else if ((res.status === 0 || res.status >= 500) && await queuePhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place }, owner)) {
         status.textContent = t('photos.queued'); failed = true; // kept on this device, uploaded when the connection returns
       } else { status.textContent = t('photos.failed'); failed = true; }
     }

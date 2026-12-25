@@ -4,6 +4,7 @@
  * device first and uploaded after (lib/store.js), so a trip with no signal loses nothing. The places are drawn as
  * a plain SVG plot (lib/tripmap.js) with the notes listed below it.
  */
+import { accountId } from '../lib/account.js';
 import { getMe, listCollections, listEntries } from '../lib/api.js';
 import { dayOf, formatDate, formatTime, today } from '../lib/dates.js';
 import { currentPlace, placeOn, setPlaceOn } from '../lib/geo.js';
@@ -21,7 +22,7 @@ import { micFor, speakerFor } from '../lib/voice-ui.js';
  * @property {number} at  Seconds since 1970 when the note was made.
  * @property {number | null} lat
  * @property {number | null} lng
- * @property {'' | 'trip.waiting' | 'timeline.notSent'} waiting  What to say about a note that is still on this device only.
+ * @property {'' | 'trip.waiting' | 'timeline.notSent' | 'claim.local'} waiting  What to say about a note that is still on this device only.
  */
 
 const PAGE = 100;
@@ -67,7 +68,7 @@ export async function render(root) {
   const note = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input', id: 'trip-note', rows: '3', 'aria-describedby': 'trip-note-hint' }));
   // Words in the box are kept on this device as they are typed. A draft without a time is still in the box; one with
   // a time was already noted (and may be open on the entry screen).
-  const inBox = listDrafts().find((d) => d.collection === id && d.kind === 'new' && d.state === 'open' && d.notedAt === undefined);
+  const inBox = listDrafts().find((d) => (d.owner ?? null) === accountId() && d.collection === id && d.kind === 'new' && d.state === 'open' && d.notedAt === undefined);
   let boxId = inBox ? inBox.id : newEntryId();
   note.value = inBox ? inBox.text : '';
   note.addEventListener('input', () => {
@@ -128,7 +129,7 @@ export async function render(root) {
     const notes = new Map(known.map((n) => [n.id, n]));
     for (const d of listDrafts()) {
       if (d.collection !== id || d.id === boxId || notes.has(d.id)) continue;
-      notes.set(d.id, { id: d.id, text: d.text, date: d.date, at: d.notedAt ?? Math.floor(d.savedAt / 1000), lat: d.lat ?? null, lng: d.lng ?? null, waiting: d.error ? 'timeline.notSent' : 'trip.waiting' });
+      notes.set(d.id, { id: d.id, text: d.text, date: d.date, at: d.notedAt ?? Math.floor(d.savedAt / 1000), lat: d.lat ?? null, lng: d.lng ?? null, waiting: d.error ? 'timeline.notSent' : accountId() && !d.owner ? 'claim.local' : 'trip.waiting' });
     }
     const all = [...notes.values()].sort((a, b) => (a.date === b.date ? a.at - b.at : a.date < b.date ? -1 : 1));
     const located = all.filter((n) => n.lat !== null && n.lng !== null);
@@ -170,7 +171,7 @@ export async function render(root) {
     note.value = '';
     note.readOnly = false;
     const result = (await syncDrafts())[entryId];
-    const words = { saved: here ? 'trip.savedPlace' : wantPlace ? 'trip.savedNoFix' : 'trip.savedNoPlace', offline: 'trip.savedHere', signedout: 'trip.signedOutSave', error: 'trip.saveError' }[result ?? 'offline'];
+    const words = { saved: here ? 'trip.savedPlace' : wantPlace ? 'trip.savedNoFix' : 'trip.savedNoPlace', offline: 'trip.savedHere', signedout: 'trip.signedOutSave', error: 'trip.saveError', held: 'claim.held' }[result ?? 'offline'];
     status.textContent = t(words);
     await draw();
     now.disabled = false;

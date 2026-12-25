@@ -165,7 +165,7 @@
     "r1": "Your account and your sign-in on every device.",
     "r2": "Your profiles, including children's profiles.",
     "r3": "Every story, every saved version, and every photo or recording.",
-    "device": "The words saved on this device are removed too.",
+    "device": "Your account's words saved on this device are removed too.",
     "remains": "What may remain:",
     "m1": "Copies that the database provider keeps for recovery are not edited. They expire on their own schedule, set by that provider. We do not promise a length of time here.",
     "m2": "Your sign-in account with the sign-in provider is not removed by this. You can ask us to remove it.",
@@ -426,7 +426,7 @@
       "h1": "What is stored when you have an account",
       "p1": "The email address you signed in with, the name and identifier the sign-in provider sent, your language and the date you joined. Your profiles (a name, and a year of birth for a child profile). Your stories: the text, the date you gave, the language and every saved version. Photos and places you choose to add to a trip or story. For sign-in, a random code in a cookie, of which only a one-way fingerprint is kept, and a short-lived one-way fingerprint of your network address to limit repeated attempts.",
       "h2": "What stays on this device",
-      "p2": "Words you typed that have not reached your account yet, your language and your text size. Signing out or deleting your account clears the unsent words from this device. Two cookies are used, both only to sign in: one lasts 30 days, the other 10 minutes.",
+      "p2": "Words you typed that have not reached your account yet, which account is signed in, your language and your text size. Signing out or deleting your account clears that account's unsent words from this device. Words written while signed out stay on this device until you add them to an account. Two cookies are used, both only to sign in: one lasts 30 days, the other 10 minutes.",
       "h3": "Where it is kept and who is involved",
       "p3": "The app is hosted on Cloudflare, which also holds the database and the private file storage. You sign in on the sign-in provider's own page; we never see a password. Our pages load no outside scripts, fonts or images and add no advertising. Where the interviewer is switched on, your answers are sent to an AI service only after you say yes.",
       "h4": "Who can read your stories",
@@ -451,5 +451,14 @@
       "h6": "Not yet written",
       "p6": "This draft does not yet cover the limits of our responsibility, the law that applies, how changes are announced, or who to contact. It will be completed before it is final."
     }
+  },
+  "claim": {
+    "title": "Words written on this device",
+    "intro": "These were written while signed out. Add them to this account?",
+    "yes": "Add them to my account",
+    "no": "Not now",
+    "local": "Only on this device",
+    "held": "Saved on this device only. It goes online after you add it to your account.",
+    "hidden": "Some words on this device are waiting for their account. Sign in to see them."
   }
 }

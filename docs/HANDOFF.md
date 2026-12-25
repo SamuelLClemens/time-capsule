@@ -1,11 +1,22 @@
-# Handoff: 2026-12-17 (be4now, B4-AUDIT-1217, B4-DESKTOP-FIX, slice 12 part 1, B4-TWO-STORIES)
+# Handoff: 2026-12-25 (be4now, sign-in and saving plan, B4-DRAFT-OWNER)
 
 ## 2026-12-25 (project manager)
-- The owner's decisions of 2026-12-25 are in `plan/decisions.md`; the order is in `plan/sign-in-and-saving.md`.
-- Found by reading, not run: a device draft has no owner and uploads to whoever signs in next (first slice).
-- The year-only date fix is written only in the main checkout's uncommitted `plan/ideas.md`. Keep that file.
+- Owner decisions: `plan/decisions.md`; order: `plan/sign-in-and-saving.md` (PR 152). Sign-in: Google only.
+  One live-database yes per migration file (none given yet). AI off for now. $0.
+- **B4-DRAFT-OWNER** (this PR): words, photos and interview answers waiting on a device go only to the account
+  that made them. A tab left behind by a sign-out or account switch sends nothing and restarts; if the person
+  typed on it, it restarts when they leave the screen. The server refuses a write naming another account
+  (`X-Account`, 401 `wrong_account`). Proof: `scripts/test_draft_owner.mjs`, `scripts/screens/draft_owner_flow.py`.
+  Not tried: a real device, a live sign-in, real storage events between two real tabs.
+- Owner answer: words written signed out stay after sign-out; they upload only after someone says yes.
+- Bedtime stories: backlog only, `plan/bedtime-stories.md` (verdict: change, not now).
+- Old be4now chat (50965715), still open: "Sign in to keep it safe online" shows while sign-in is off; the fun and
+  psychology scores are not done; B4U-1 to B4U-6 are in the workspace `reports/owner-desk-2026-12-17.md`.
+- The three owner notes of 2026-12-20 to 23 (full translation; on-device speech dropped; year-only date rule, not built)
+  are now in `plan/ideas.md` (this PR). Keep the stash in the main checkout.
+- Playbook changes: none.
 
-## Shipped
+## Earlier (2026-12-17)
 - **B4-TWO-STORIES**: after a save on this device only, "Tell another story" now opens an empty page and the first story stays. A saved
   story never comes back into a new page (`saved` on the draft). Also fixed: words added after a waiting story was uploaded in the background
   were dropped on the next Save (`upload()` in `store.js` now sends them as a change). Proof: `scripts/screens/story_flow.py`.
@@ -35,12 +46,19 @@
 - a13 owner part: continuity statement, privacy texts (Omer Hanegbi or Omri Siri), VoiceOver walkthrough.
 
 ## Open decisions (need the owner)
-1. One live-database yes per migration 0003 to 0008 and the purge Worker | recommended: yes after counsel reads the 30-day text.
-2. Slice 12 map: no map library or basemap is vendored. | recommended: part 1 draws the trip points as a plain SVG plot (no tiles, no new host); a real basemap needs a licence and 3 sources.
-3. AI key and model; new name from five (recommended TellBeacon); Auth0 Management keys.
+1. One live-database yes per migration 0003 to 0008 and the purge Worker.
+2. Slice 12 map: plain SVG points for part 1 (recommended); a real basemap needs a licence and 3 sources.
+3. New name from five (recommended TellBeacon). AI key: waits (AI is off).
+
+## Checks before the push (2026-12-25)
+All browser suites, local API tests (248 of 248) and guards pass. Twice in two extra runs, `axe_test` audited a
+screen before it had drawn (a different screen each time, under high load): if it recurs, fix `run.wait_ready`.
 
 ## Next session prompt
+> First **B4-SCREEN-AWAKE** (`docs/plan/screen-awake.md`, owner request), then the prompt below.
+
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Build B4-DRAFT-OWNER only, on `feat/b4-draft-owner`.
-> Done when: its five points in that file hold, with tests, shown at 375 px. Out of scope: live database or
-> account steps, deleting any branch or worktree. After it: B4-MIGRATE-ONE.
+> Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`.
+> Done when: a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name,
+> and a second run adds nothing. Out of scope: any live database, account or deploy step without the owner's yes;
+> deleting any branch or worktree.
