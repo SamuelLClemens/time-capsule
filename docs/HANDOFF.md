@@ -8,7 +8,7 @@
   typed on it, it restarts when they leave the screen. The server refuses a write naming another account
   (`X-Account`, 401 `wrong_account`). Proof: `scripts/test_draft_owner.mjs`, `scripts/screens/draft_owner_flow.py`.
   Not tried: a real device, a live sign-in, real storage events between two real tabs.
-- Open question to the owner: should words written signed out stay after sign-out (recommended: yes)?
+- Owner answer: words written signed out stay after sign-out; they upload only after someone says yes.
 - Bedtime stories: backlog only, `plan/bedtime-stories.md` (verdict: change, not now).
 - Old be4now chat (50965715), still open: "Sign in to keep it safe online" shows while sign-in is off; the fun and
   psychology scores are not done; B4U-1 to B4U-6 are in the workspace `reports/owner-desk-2026-12-17.md`.
