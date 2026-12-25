@@ -50,6 +50,8 @@
 3. New name from five (recommended TellBeacon). AI key: waits (AI is off).
 
 ## Next session prompt
+> First **B4-SCREEN-AWAKE** (`docs/plan/screen-awake.md`, owner request), then the prompt below.
+
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
 > Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`.
 > Done when: a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name,
