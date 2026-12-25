@@ -17,6 +17,8 @@ let shown = /** @type {string | null} */ (null);
 let memory = null;
 /** True when this device refused to keep the value, so only `memory` is right. */
 let volatile = false;
+/** True once this page's session is known to have ended. */
+let ended = false;
 /** @type {Promise<{ status: 'in' | 'out' | 'unknown', id: string | null }> | null} */
 let asking = null;
 
@@ -51,7 +53,11 @@ export function lastAccountId() {
 /** @returns {string | null}  Who owns words begun on this page: nobody once it knows the session has ended. */
 export function writerId() {
   const now = read();
-  return now && now.id === shown && !now.in ? null : shown;
+  if (now && now.id === shown) {
+    ended = !now.in;
+    return ended ? null : shown;
+  }
+  return ended ? null : shown; // after an ended session, whoever types next may be the newcomer: ask them later
 }
 
 /** @returns {boolean}  True when another tab has since signed out or changed the account. */
@@ -112,6 +118,7 @@ export function checkAccount() {
     if (res.status === 401) {
       const before = read()?.id ?? null;
       if (before) write({ id: before, in: false });
+      if (before === shown) ended = true;
       return { status: /** @type {const} */ ('out'), id: null };
     }
     return { status: /** @type {const} */ ('unknown'), id: null };
@@ -143,6 +150,7 @@ export function forgetAccount() {
 /** @param {string | null} id */
 function show(id) {
   shown = id;
+  ended = read()?.in === false;
   actAs(id);
 }
 
@@ -164,5 +172,8 @@ function restart() {
 
 // Another tab signed in or out: this page still shows the earlier account's words.
 globalThis.window?.addEventListener('storage', (event) => {
-  if (/** @type {StorageEvent} */ (event).key === KEY && (read()?.id ?? null) !== shown) restart();
+  if (/** @type {StorageEvent} */ (event).key !== KEY) return;
+  const now = read();
+  if (now && now.id === shown && !now.in) ended = true;
+  if ((now?.id ?? null) !== shown) restart();
 });

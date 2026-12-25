@@ -99,4 +99,22 @@ await store.syncDrafts();
 store.removeDraft('nothing');
 check('words another tab saves while an upload is on its way survive', drafts().c1?.owner === 'C' && drafts().b2?.text === 'B waits');
 
+forgetAccount();
+user = 'A';
+await checkAccount();
+user = null;
+await checkAccount(); // A's session ended
+user = 'B';
+await checkAccount(); // B is here; A's page has not restarted
+store.saveDraft(draft('b9', 'new', 'B new note'));
+check('new words after an ended session and another sign-in belong to nobody', drafts().b9.owner === null);
+
+forgetAccount();
+user = 'A';
+await checkAccount();
+const old = JSON.parse(mem.get('tc.drafts'));
+old.drafts.v1 = { ...draft('v1', 'edit', 'unsent change'), owner: null, rev: 1, savedAt: 1 };
+otherTab('tc.drafts', JSON.stringify(old));
+check('an earlier unsent change is brought back when its story opens', store.adoptDraft('v1')?.text === 'unsent change' && drafts().v1.owner === 'A');
+
 process.exit(failed ? 1 : 0);

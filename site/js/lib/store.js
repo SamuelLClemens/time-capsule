@@ -164,6 +164,20 @@ export function getDraft(id) {
 }
 
 /**
+ * The server has just given this story to the person here, so an unsent change from an earlier version is theirs.
+ * @param {string} id  An entry id.
+ * @returns {Draft | undefined}  That change, now owned.
+ */
+export function adoptDraft(id) {
+  const d = load().drafts[id];
+  const owner = lastAccountId();
+  if (!d || d.owner || d.kind !== 'edit' || !owner) return undefined;
+  d.owner = owner;
+  persist();
+  return d;
+}
+
+/**
  * For a screen that already has this story open: its draft, also when the session ended meanwhile.
  * @param {string} id  An entry id.
  * @returns {Draft | undefined}

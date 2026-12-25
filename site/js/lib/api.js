@@ -221,7 +221,7 @@ export function purgeEntry(id) {
  */
 export async function exportAccount() {
   try {
-    const res = await fetch('/api/account/export', { method: 'POST', credentials: 'same-origin' });
+    const res = await fetch('/api/account/export', { method: 'POST', credentials: 'same-origin', headers: pageAccount ? { 'X-Account': pageAccount } : {} });
     return res.ok ? { ok: true, blob: await res.blob() } : { ok: false, status: res.status };
   } catch {
     return { ok: false, status: 0 };

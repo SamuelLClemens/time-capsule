@@ -9,7 +9,7 @@ import { dateProblem, formatMoment, joinDate, monthNames, splitDate, today } fro
 import { validQuestion } from '../lib/ask.js';
 import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
-import { getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
@@ -38,7 +38,7 @@ function choice(id, label, options, blank) {
  */
 export async function render(root) {
   const asked = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
-  const kept = asked ? getDraft(asked) : openNewDraft();
+  let kept = asked ? getDraft(asked) : openNewDraft();
   const id = kept ? kept.id : (asked && /^[A-Za-z0-9_-]{16,64}$/.test(asked) ? asked : newEntryId());
   const status = statusLine();
   const back = el('a', { class: 'btn', href: '#timeline' }, [t('entry.back')]);
@@ -59,6 +59,8 @@ export async function render(root) {
     if (res.ok) {
       onServer = true;
       serverText = res.data.text;
+      const earlier = kept ? undefined : adoptDraft(id);
+      if (earlier) { kept = earlier; saved = true; date = earlier.date; text = earlier.text; notice = t('entry.kept'); }
       if (!kept) { date = res.data.occurred_at; text = res.data.text; }
     } else if (res.status === 401 && !kept) {
       screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')]), back], { skip: t('nav.skip') });
