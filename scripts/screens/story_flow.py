@@ -160,10 +160,11 @@ def empty_page(cdp, name):
 def two_stories(cdp, base, signed_in):
     """Two stories in a row with no upload possible: signed out, or signed in with no connection."""
     who = "offline" if signed_in else "signed out"
-    run.STATE["signed_in"], NET["down"] = signed_in, True  # no connection until the last part's stories are cleared
+    run.STATE["signed_in"], NET["down"] = signed_in, False
     open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
     STORIES.clear()
+    open_page(cdp, base, "home")  # a signed-in device has seen its account at least once
     NET["down"] = signed_in
     open_page(cdp, base, "entry")
     typed(cdp, "Made-up story one.")
@@ -194,10 +195,12 @@ def two_stories(cdp, base, signed_in):
 
 def background_upload(cdp, base):
     """A story saved offline is uploaded while it is still open; words added afterwards must not be lost."""
-    run.STATE["signed_in"], NET["down"] = True, True
+    run.STATE["signed_in"], NET["down"] = True, False
     open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
     STORIES.clear()
+    open_page(cdp, base, "home")  # a signed-in device has seen its account at least once
+    NET["down"] = True
     open_page(cdp, base, "entry")
     typed(cdp, "Made-up story four.")
     save(cdp)

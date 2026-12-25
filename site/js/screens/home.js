@@ -6,7 +6,8 @@
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
 import { arrive, el, emblem, logoMark } from '../lib/ui.js';
 import { todaysQuestion } from '../lib/ask.js';
-import { listDrafts, unsentDrafts } from '../lib/store.js';
+import { hasHiddenWords, listDrafts, ownerlessDrafts, unsentDrafts } from '../lib/store.js';
+import { claimPanel } from './signin.js';
 import { getMe, interviewStatus, listEntries } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
 import { signInAvailable } from '../lib/availability.js';
@@ -173,6 +174,8 @@ export async function render(root, options = {}) {
       signin.textContent = t('home.account');
       first.third.textContent = t('home.explain.s3In');
       card.after(el('a', { class: 'btn', id: 'trips', href: '#collections' }, [t('home.trips')]));
+      const ask = claimPanel(me.data.user, ownerlessDrafts().filter((d) => !d.declined?.includes(me.data.user.id)), () => render(root));
+      if (ask && start.isConnected) start.before(ask);
       const list = await listEntries({ profile: me.data.profiles[0]?.id, limit: 100 });
       if (list.ok) {
         const found = list.data.entries;
@@ -181,6 +184,7 @@ export async function render(root, options = {}) {
       return;
     }
     if (!canSignIn) first.third.textContent = t('home.explain.s3Off');
+    if (me.status === 401 && hasHiddenWords()) legal.before(el('p', { class: 'status', id: 'hidden-words' }, [t('claim.hidden')]));
     if (me.status === 401 && first.node.hidden) legal.before(el('p', { class: 'status', id: 'device-note' }, [t(canSignIn ? 'home.deviceOnly' : 'home.deviceOnlyOff')]));
   });
   // "Talk with me" appears only when the interviewer is switched on and the person is signed in.

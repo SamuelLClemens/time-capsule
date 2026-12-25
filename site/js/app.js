@@ -2,7 +2,8 @@
 import { initLanguage, t } from './lib/i18n.js';
 import { initTextSize } from './lib/textsize.js';
 import { initOffline } from './lib/offline.js';
-import { initStore } from './lib/store.js';
+import { hasOwnedDrafts, initStore } from './lib/store.js';
+import { accountSettled } from './lib/account.js';
 
 /** @type {Record<string, () => Promise<{ render: (root: HTMLElement) => Promise<void> }>>} */
 const ROUTES = {
@@ -24,6 +25,8 @@ const ROUTES = {
 if (['localhost', '127.0.0.1'].includes(location.hostname)) ROUTES.gallery = () => import('./screens/gallery.js');
 
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
+/** True once a first screen is drawn. */
+let drawn = false;
 
 /**
  * Mark the link to the screen that is open as the current page, in every navigation on it.
@@ -45,6 +48,9 @@ async function show() {
   const name = location.hash.slice(1).split('?')[0];
   const known = name in ROUTES;
   const screen = await ROUTES[known ? name : 'home']();
+  // Know who is signed in before drawing words that belong to an account.
+  if (!drawn || hasOwnedDrafts()) await accountSettled();
+  drawn = true;
   await screen.render(root);
   markCurrent();
   if (name && !known) {

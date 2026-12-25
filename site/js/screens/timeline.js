@@ -6,7 +6,9 @@
 import { getMe, listCollections, listEntries, purgeEntry, undeleteEntry } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
 import { getLanguage, t } from '../lib/i18n.js';
-import { listDrafts, syncDrafts } from '../lib/store.js';
+import { hasHiddenWords, listDrafts, ownerlessDrafts, syncDrafts } from '../lib/store.js';
+import { claimPanel } from './signin.js';
+import { accountId } from '../lib/account.js';
 import { button, el, emblem, screen, statusLine } from '../lib/ui.js';
 
 const PAGE = 100;
@@ -92,7 +94,8 @@ export async function render(root) {
   const drafts = listDrafts().filter((d) => d.kind === 'new');
   const shown = new Set(drafts.map((d) => d.id));
   for (const d of drafts) {
-    list.append(row({ id: d.id, date: d.date, text: d.text, note: d.error ? t('timeline.notSent') : t('timeline.waiting') }));
+    const waits = accountId() && !d.owner ? t('claim.local') : t('timeline.waiting');
+    list.append(row({ id: d.id, date: d.date, text: d.text, note: d.error ? t('timeline.notSent') : waits }));
   }
 
   status.textContent = t('timeline.loading');
@@ -100,12 +103,19 @@ export async function render(root) {
   if (me.status === 401) {
     status.textContent = t('timeline.signedOut');
     status.after(el('a', { class: 'btn', href: '#signin' }, [t('home.signin')]));
+    if (hasHiddenWords()) status.after(el('p', { class: 'status' }, [t('claim.hidden')]));
     if (!drafts.length) heading.hidden = true;
     return;
   }
   if (!me.ok) {
     status.textContent = t('timeline.offline');
     return;
+  }
+  // Here the words of nobody are offered every time, so "Not now" can be changed later.
+  const ask = claimPanel(me.data.user, ownerlessDrafts(), () => render(root));
+  if (ask && write.isConnected) {
+    write.classList.remove('btn--primary'); // one main action: the question
+    write.before(ask);
   }
   const profile = me.data.profiles[0]?.id;
   const [collections, first] = await Promise.all([listCollections(profile), listEntries({ profile, limit: PAGE })]);
