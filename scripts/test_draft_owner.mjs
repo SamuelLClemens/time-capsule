@@ -12,17 +12,19 @@ globalThis.document = new EventTarget();
 globalThis.location = { reload: () => { reloads += 1; } };
 let user = 'A';
 const sent = [];
+let duringWrite = () => {};
 const answer = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 globalThis.fetch = async (path, init) => {
   if (path === '/api/me') return user ? answer(200, { user: { id: user } }) : answer(401, {});
   if (!user) return answer(401, {});
   if (init.method === 'GET') return path.endsWith(`/of-${user}`) ? answer(200, {}) : answer(404, {});
   sent.push({ method: init.method, as: init.headers['X-Account'], user });
+  duringWrite();
   return answer(503, {}); // the words stay on the device
 };
 
 const store = await import('../site/js/lib/store.js');
-const { checkAccount } = await import('../site/js/lib/account.js');
+const { checkAccount, forgetAccount, isStale, slotKey } = await import('../site/js/lib/account.js');
 let failed = 0;
 const check = (name, ok) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}`); };
 const drafts = () => JSON.parse(mem.get('tc.drafts')).drafts;
@@ -42,8 +44,24 @@ otherTab('tc.drafts', JSON.stringify(doc));
 store.saveDraft(draft('a1', 'new', 'A words, more'));
 check('a tab keeps the words another tab saved', drafts().b1?.text === 'B words');
 
+user = 'B'; // another account is signed in, before this tab has heard of it
+sent.length = 0;
+const stale = await checkAccount();
+check('a tab left behind never takes over the new account', stale.status === 'unknown' && reloads === 1 && isStale());
+store.saveDraft(draft('a3', 'new', 'typed on the stale page'));
+check('words typed on a stale page stay with its account', drafts().a3.owner === 'A');
+check('its interview words are kept apart', slotKey('tc.interviewDraft') === 'tc.interviewDraft.A');
+document.dispatchEvent(new Event('input'));
 otherTab('tc.account', JSON.stringify({ id: 'B', in: true }));
-check('a tab left behind by an account switch starts again', reloads === 1);
+check('a page the person typed on is not reloaded under their hands', reloads === 1);
+window.dispatchEvent(new Event('hashchange'));
+check('it reloads when they leave the screen', reloads === 2);
+
+mem.set('tc.interviewDraft', 'B answer');
+await store.clearPersonalData();
+check("signing out on a stale page leaves the other account's words and session",
+  drafts().b1?.text === 'B words' && !drafts().a1 && mem.get('tc.interviewDraft') === 'B answer' && mem.get('tc.account').includes('"B"'));
+forgetAccount(); // the reloaded page
 
 user = 'A';
 await checkAccount();
@@ -65,8 +83,20 @@ await store.syncDrafts();
 check('it stays without an owner while the story cannot be opened', drafts()['of-B'].owner === null);
 check('every write names the owner of the words', sent.length > 0 && sent.every((s) => s.as === 'A'));
 user = 'B';
+forgetAccount();
 await checkAccount();
 await store.syncDrafts();
 check('the account that can open the story gets its old change back', drafts()['of-B'].owner === 'B');
+
+store.saveDraft({ ...draft('b2', 'new', 'B waits'), state: 'pending' });
+duringWrite = () => {
+  const now = JSON.parse(mem.get('tc.drafts'));
+  now.drafts.c1 = { ...draft('c1', 'new', 'saved by another tab'), owner: 'C', rev: 1, savedAt: 1 };
+  otherTab('tc.drafts', JSON.stringify(now));
+  duringWrite = () => {};
+};
+await store.syncDrafts();
+store.removeDraft('nothing');
+check('words another tab saves while an upload is on its way survive', drafts().c1?.owner === 'C' && drafts().b2?.text === 'B waits');
 
 process.exit(failed ? 1 : 0);

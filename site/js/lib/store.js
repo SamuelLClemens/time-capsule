@@ -9,7 +9,7 @@
  * the shape adds a function to MIGRATIONS (additive: never drop what a person typed). Storage can throw
  * (private mode, a full disk); then drafts live in memory for this visit and `isDurable()` says so.
  */
-import { accountId, checkAccount, forgetAccount, lastAccountId } from './account.js';
+import { accountId, checkAccount, forgetAccount, isStale, lastAccountId, writerId } from './account.js';
 import { createEntry, getEntry, updateEntry } from './api.js';
 import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
 
@@ -55,6 +55,8 @@ export const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** @type {{ drafts: Record<string, Draft> } | null} */
 let memory = null;
+/** The stored text `memory` was read from or written as; another tab's change makes storage differ from it. */
+let seen = /** @type {string | null} */ (null);
 let durable = true;
 /** @type {Promise<unknown> | null} */
 let queue = null;
@@ -66,18 +68,20 @@ let retryTimer = null;
  * @returns {{ drafts: Record<string, Draft> }}  The stored document, migrated to the current schema.
  */
 function load() {
-  if (memory) return memory;
   /** @type {any} */
   let doc = null;
   let version = 0;
   let stored = false;
   try {
-    version = Number(localStorage.getItem(SCHEMA_KEY)) || 0;
     const raw = localStorage.getItem(KEY);
+    if (memory && raw === seen) return memory;
+    version = Number(localStorage.getItem(SCHEMA_KEY)) || 0;
+    seen = raw;
     doc = raw ? JSON.parse(raw) : null;
     stored = raw !== null;
   } catch {
     durable = false;
+    if (memory) return memory;
   }
   if (version > SCHEMA_VERSION) version = SCHEMA_VERSION; // written by a newer copy: read what we understand
   for (let v = version; v < SCHEMA_VERSION; v += 1) doc = MIGRATIONS[v](doc);
@@ -94,7 +98,9 @@ function load() {
  */
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(memory));
+    const text = JSON.stringify(memory);
+    localStorage.setItem(KEY, text);
+    seen = text;
     localStorage.setItem(SCHEMA_KEY, String(SCHEMA_VERSION));
   } catch {
     durable = false;
@@ -181,7 +187,7 @@ export function listDrafts() {
 export function saveDraft(draft) {
   const doc = load();
   const old = doc.drafts[draft.id];
-  const owner = old?.owner || (draft.kind === 'edit' ? lastAccountId() : old ? null : accountId());
+  const owner = old?.owner || (draft.kind === 'edit' ? lastAccountId() : old ? null : writerId());
   const stored = { ...draft, owner, ...(old?.declined ? { declined: old.declined } : {}), rev: (old?.rev ?? 0) + 1, savedAt: Date.now() };
   doc.drafts[draft.id] = stored;
   persist();
@@ -295,7 +301,8 @@ async function upload(draft) {
 }
 
 /**
- * An ownerless change to a story belongs to whoever can open that story.
+ * An ownerless change to a story belongs to whoever can open that story. Only the owner can (functions/_lib/access.js);
+ * if stories are ever shared, compare the story's owner here instead.
  * @returns {Promise<void>}
  */
 async function adoptEdits() {
@@ -377,6 +384,7 @@ export async function clearPersonalData() {
   retryTimer = null;
   retryDelay = 15000;
   const gone = lastAccountId();
+  const other = isStale();
   await (queue ?? Promise.resolve()); // an upload in flight finishes first, so it cannot write a draft back
   const doc = load();
   for (const d of Object.values(doc.drafts)) if (gone && d.owner === gone) delete doc.drafts[d.id];
@@ -387,14 +395,19 @@ export async function clearPersonalData() {
       localStorage.removeItem(KEY);
       localStorage.removeItem(SCHEMA_KEY);
     }
-    localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
-    localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
-    localStorage.removeItem('tc.place'); // the choice to keep the place on trip notes (the next person starts with it off)
+    if (other) { // another account is here now: only this one's parked interview goes
+      localStorage.removeItem(`tc.interview.${gone}`);
+      localStorage.removeItem(`tc.interviewDraft.${gone}`);
+    } else {
+      localStorage.removeItem('tc.interview'); // the interview in progress (its id only; the sent words are on the server)
+      localStorage.removeItem('tc.interviewDraft'); // words of an answer not yet sent
+      localStorage.removeItem('tc.place'); // the choice to keep the place on trip notes (the next person starts with it off)
+    }
   } catch {
     /* storage blocked: nothing was written there */
   }
   if (gone) await clearPhotoQueue(gone); // only this account's waiting photos
-  forgetAccount();
+  if (!other) forgetAccount();
   if (!left) memory = null; // the next read starts clean (and rewrites the schema marker only when something is saved)
 }
 
@@ -404,10 +417,6 @@ export async function clearPersonalData() {
  * @returns {void}
  */
 export function initStore() {
-  window.addEventListener('storage', (event) => {
-    const { key } = /** @type {StorageEvent} */ (event);
-    if (key === KEY || key === null) memory = null;
-  });
   load();
   syncDrafts();
   initPhotoQueue();

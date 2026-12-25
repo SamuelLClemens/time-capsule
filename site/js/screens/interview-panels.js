@@ -3,6 +3,7 @@
  * messages and the ending. Each returns elements; interview.js decides when to show them. Every word comes from the
  * language files, and every button carries words.
  */
+import { slotKey } from '../lib/account.js';
 import { t } from '../lib/i18n.js';
 import { PAUSE_CHOICES, cleanPause } from '../lib/listen.js';
 import { button, el } from '../lib/ui.js';
@@ -34,12 +35,12 @@ export function writePrefs(change) {
 
 /** @returns {string | null}  The id of the interview in progress on this device (so a reload resumes it). */
 export function activeId() {
-  try { return localStorage.getItem(ACTIVE); } catch { return null; }
+  try { return localStorage.getItem(slotKey(ACTIVE)); } catch { return null; }
 }
 
 /** @param {string | null} id  The interview in progress, or null when it ended. */
 export function setActiveId(id) {
-  try { if (id) localStorage.setItem(ACTIVE, id); else localStorage.removeItem(ACTIVE); } catch { /* storage blocked */ }
+  try { if (id) localStorage.setItem(slotKey(ACTIVE), id); else localStorage.removeItem(slotKey(ACTIVE)); } catch { /* storage blocked */ }
 }
 
 /**
@@ -50,7 +51,7 @@ export function setActiveId(id) {
  */
 export function readDraft(id) {
   try {
-    const raw = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+    const raw = JSON.parse(localStorage.getItem(slotKey(DRAFT)) || 'null');
     return raw && raw.id === id && typeof raw.text === 'string' ? raw.text : '';
   } catch {
     return '';
@@ -63,7 +64,7 @@ export function readDraft(id) {
  */
 export function writeDraft(id, text) {
   try {
-    if (text) localStorage.setItem(DRAFT, JSON.stringify({ id, text })); else localStorage.removeItem(DRAFT);
+    if (text) localStorage.setItem(slotKey(DRAFT), JSON.stringify({ id, text })); else localStorage.removeItem(slotKey(DRAFT));
   } catch { /* storage blocked: the words are still in the box */ }
 }
 

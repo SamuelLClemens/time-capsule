@@ -10,7 +10,7 @@ const KEY = 'tc.account';
 /** The interview in progress (screens/interview-panels.js): one slot on the device, parked per account on a switch. */
 const SLOTS = ['tc.interview', 'tc.interviewDraft'];
 
-/** The account this page was drawn for. */
+/** The account this page was drawn for. It is never swapped under the page: another account means a restart. */
 let shown = /** @type {string | null} */ (null);
 
 /** @type {{ id: string, in: boolean } | null} */
@@ -37,15 +37,34 @@ function write(value) {
   try { localStorage.setItem(KEY, JSON.stringify(value)); volatile = false; } catch { volatile = true; } // known until the page closes
 }
 
-/** @returns {string | null}  The signed-in account's id, or null when signed out or never seen. */
+/** @returns {string | null}  This page's account while it is signed in, else null. */
 export function accountId() {
   const now = read();
-  return now && now.in ? now.id : null;
+  return now && now.in && now.id === shown ? shown : null;
 }
 
-/** @returns {string | null}  The last account seen here, also after its session ended. */
+/** @returns {string | null}  This page's account, also after its session ended. */
 export function lastAccountId() {
-  return read()?.id ?? null;
+  return shown;
+}
+
+/** @returns {string | null}  Who owns words begun on this page: nobody once it knows the session has ended. */
+export function writerId() {
+  const now = read();
+  return now && now.id === shown && !now.in ? null : shown;
+}
+
+/** @returns {boolean}  True when another tab has since signed out or changed the account. */
+export function isStale() {
+  return shown !== null && (read()?.id ?? null) !== shown;
+}
+
+/**
+ * @param {string} key  A per-device slot.
+ * @returns {string}  Where this page reads and writes it: its own account's parked copy once the page is stale.
+ */
+export function slotKey(key) {
+  return isStale() ? `${key}.${shown}` : key;
 }
 
 /**
@@ -80,14 +99,18 @@ export function checkAccount() {
     asking = null;
     if (res.ok && typeof res.data.user?.id === 'string') {
       const { id } = res.data.user;
-      const before = lastAccountId();
+      const before = read()?.id ?? null;
       if (before !== id) swapSlots(before, id);
       write({ id, in: true });
+      if (shown && shown !== id) {
+        restart();
+        return { status: /** @type {const} */ ('unknown'), id: null }; // this page sends nothing more
+      }
       show(id);
       return { status: /** @type {const} */ ('in'), id };
     }
     if (res.status === 401) {
-      const before = lastAccountId();
+      const before = read()?.id ?? null;
       if (before) write({ id: before, in: false });
       return { status: /** @type {const} */ ('out'), id: null };
     }
@@ -124,8 +147,22 @@ function show(id) {
 }
 
 show(read()?.id ?? null);
-// Another tab signed in or out: this page still shows the earlier account's words, so it starts again. Everything
-// typed is already kept as a draft of the account that typed it.
+
+/** True once the person has typed on this page: it is then not reloaded under their hands. */
+let typed = false;
+globalThis.document?.addEventListener('input', () => { typed = true; }, true);
+
+/**
+ * Start the page again for the account that is here now. A page the person has typed on waits until they leave the
+ * screen; meanwhile its writes are refused and its drafts keep their own owner.
+ * @returns {void}
+ */
+function restart() {
+  if (!typed) globalThis.location?.reload();
+  else globalThis.window?.addEventListener('hashchange', () => globalThis.location?.reload(), { once: true });
+}
+
+// Another tab signed in or out: this page still shows the earlier account's words.
 globalThis.window?.addEventListener('storage', (event) => {
-  if (/** @type {StorageEvent} */ (event).key === KEY && (read()?.id ?? null) !== shown) globalThis.location?.reload();
+  if (/** @type {StorageEvent} */ (event).key === KEY && (read()?.id ?? null) !== shown) restart();
 });

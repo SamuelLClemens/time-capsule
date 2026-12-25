@@ -3,6 +3,7 @@
  * CSP's form-action 'self' would block the redirect to another site). Signed in, who you are and Sign out.
  * Errors arrive as a short code in the hash (#signin?error=not_allowed), never as an email.
  */
+import { isStale } from '../lib/account.js';
 import { t } from '../lib/i18n.js';
 import { el, screen } from '../lib/ui.js';
 import { signInAvailable } from '../lib/availability.js';
@@ -81,6 +82,7 @@ export async function render(root) {
      * @returns {Promise<void>}
      */
     const finish = async () => {
+      if (isStale()) { location.reload(); return; } // the session here now is another account's: leave it alone
       const res = await fetch('/api/auth/logout', { method: 'POST' });
       if (!res.ok) throw new Error('logout');
       await clearPersonalData();

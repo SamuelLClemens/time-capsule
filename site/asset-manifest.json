@@ -18,7 +18,7 @@
   "icons/logo.svg": "bc0960eebdf0",
   "index.html": "caab9ba1aa9b",
   "js/app.js": "366bcd89e9a0",
-  "js/lib/account.js": "635400a99075",
+  "js/lib/account.js": "6ebd8d1a5268",
   "js/lib/api.js": "a6ac83701883",
   "js/lib/ask.js": "36ac56c8ab4c",
   "js/lib/availability.js": "a84341062dfa",
@@ -31,7 +31,7 @@
   "js/lib/photo-queue.js": "d7d8b2ad4141",
   "js/lib/photos.js": "2ab2b8c66179",
   "js/lib/speak.js": "982a904194aa",
-  "js/lib/store.js": "fae7eb6f134b",
+  "js/lib/store.js": "b717914f3fd2",
   "js/lib/textsize-control.js": "c0de41db4624",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
@@ -45,10 +45,10 @@
   "js/screens/entry.js": "22554c744dde",
   "js/screens/home.js": "bfaa9c666603",
   "js/screens/interview-notes.js": "ff4a774420b2",
-  "js/screens/interview-panels.js": "74beafc14d0b",
+  "js/screens/interview-panels.js": "3411f2fcd547",
   "js/screens/interview.js": "42099fba2500",
   "js/screens/legal.js": "edb3df448524",
-  "js/screens/signin.js": "46411436b630",
+  "js/screens/signin.js": "4e352970ff80",
   "js/screens/story-ai.js": "d7b3d5e17178",
   "js/screens/story-points.js": "f41c23f09a17",
   "js/screens/timeline.js": "cba7197ad87e",
@@ -56,5 +56,5 @@
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "99f18e705d70"
+ "version": "e5e96184fdd2"
 }
