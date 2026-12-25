@@ -74,6 +74,7 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
     the tool-radar design drawers, have a fresh critic hunt for AI tells, run `unslop` on shipped text
     (the owner's words: `docs/plan/design-update.md`).
 - Open threads: none recorded yet.
+- 2026-12-25: look for rebuilt screens = seaside (owner pick): boxed small buttons, family photo or plain page, no drawn relatives. Replaces cream poster paper. `docs/plan/design-update.md`.
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
