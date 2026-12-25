@@ -51,6 +51,7 @@
 
 ## Next session prompt
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
-> Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`: prepare one
-> migration file at a time. Done when: the first file has its local proof and its yes question is with the owner.
-> Out of scope: any live database, account or deploy step without that yes; deleting any branch or worktree.
+> Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`.
+> Done when: a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name,
+> and a second run adds nothing. Out of scope: any live database, account or deploy step without the owner's yes;
+> deleting any branch or worktree.
