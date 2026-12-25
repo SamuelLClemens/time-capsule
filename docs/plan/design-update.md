@@ -26,3 +26,9 @@ The owner, word for word, in the CEO chat: "I want to make sure we are using the
 everything look the most realistic and most impressive / In general I want our work to look like a human
 made it always". The CEO chat's reading: before every visual or text change check the tool-radar design
 drawers, have a fresh critic hunt for AI tells, and run `unslop` on shipped text.
+
+## Owner pick (2026-12-25, CEO chat form, relayed)
+Picked: "A, seaside (Recommended)". Option text: "With boxed small buttons from B, and your family photo or a
+plain page instead of a drawn relative. This also ends the old rule of cream poster paper by day."
+Before any production screen: a proof with three unlike stories (one sad), one fixed scenery set plus a photo
+slot, at 200% text, in Hebrew and at night. A Hebrew font (Rubik) on the site is not asked yet.

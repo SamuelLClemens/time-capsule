@@ -31,6 +31,7 @@ Sources: `docs/plan/design.md` (tokens and direction), `docs/DESIGN.md` (style g
 
 **Direction**
 - Grounds: cream poster paper by day, navy night poster at night. Night follows the device; no manual switch (by design).
+  (Replaced 2026-12-25 by the owner's pick of the seaside look, `docs/plan/design-update.md`; it applies to the live screens until they are rebuilt.)
 - One sun orange (`#E8632A`) is the only action colour. Red means danger only. Stripes are rust, teal, mustard, sage and never orange
   (Mekong measured the poster orange stripe at dE00 5.3 from the action colour, so it would read as a button).
 - Intensity B: stripes, emblem (the open book of three stripe pages with the sun rising above it, four-point stars on the button), thin inset frame, bands under headers.
