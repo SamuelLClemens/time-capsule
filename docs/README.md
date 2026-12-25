@@ -55,7 +55,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/sign-in-and-saving.md`: the ordered plan and open questions for sign-in and saving (2026-12-25).
 - `plan/decisions.md`: the open decisions, with who decides and by when.
 - `plan/bedtime-stories.md`: the bedtime-story idea (2026-12-25), its verdict and edge cases; backlog only.
-- `plan/screen-awake.md`: keep the screen on while recording (owner, 2026-12-25); next slice.
+- `plan/screen-awake.md`: keep the screen on while recording (owner, 2026-12-25); phone trial open.
 - `plan/ideas.md`: how new ideas are kept, as `idea` issues, until the owner moves one into a slice.
 - `plan/slices/*`: one file per slice, with its status, the parts to read, the files, the owner's steps, the
   done-when and the verification. `PLAN.md` lists them in order.

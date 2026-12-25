@@ -1,6 +1,7 @@
 // Unit test of site/js/lib/voice.js and speak.js (slice 8): the pure logic and the dictation session against a
 // fake recognition engine. No network, no microphone.
 import { canDictate, createDictation, joinSpoken, speechLocale } from '../site/js/lib/voice.js';
+import { createKeeper } from '../site/js/lib/wake.js';
 import { canSpeak, pickVoice, pieces, speak, stopSpeaking } from '../site/js/lib/speak.js';
 
 let failed = 0;
@@ -77,4 +78,119 @@ speak(long, 'en', () => { ended += 1; }, sw);
 stopSpeaking(sw);
 await new Promise((r) => setTimeout(r, 60));
 check('stop: no further piece is spoken after a stop', said.filter((x) => x !== 'cancel').length <= 1);
+// Interruptions (a call, another app, the lock button): a fake page that can be hidden and shown.
+const page = () => {
+  const bag = {};
+  const on = (k, f) => { (bag[k] ||= new Set()).add(f); };
+  const off = (k, f) => { bag[k]?.delete(f); };
+  const w = {
+    SpeechRecognition: Fake, addEventListener: on, removeEventListener: off,
+    document: { visibilityState: 'visible', addEventListener: on, removeEventListener: off },
+    show(state) { w.document.visibilityState = state; for (const f of [...(bag.visibilitychange || [])]) f(); },
+    listeners: () => Object.values(bag).reduce((n, set) => n + set.size, 0),
+  };
+  return w;
+};
+Fake.refuse = false;
+Fake.prototype.abort = function abort() { this.aborted = true; };
+const tick = (ms) => new Promise((r) => setTimeout(r, ms));
+const session = () => {
+  const w = page();
+  const got = [];
+  const dictation = createDictation('en', { onFinal: (t, info) => got.push([t, !!info?.interrupted]), onInterim: () => {}, onState: () => {}, onError: () => got.push(['error']) }, w);
+  made.length = 0;
+  dictation.start();
+  return { w, got, dictation };
+};
+let s = session();
+made[0].say([['half a sent', false]]);
+const lateResult = made[0].onresult;
+s.w.show('hidden');
+check('hidden: words still being worked out are saved once, marked interrupted', JSON.stringify(s.got) === '[["half a sent",true]]' && made[0].aborted && made[0].onresult === null && typeof lateResult === 'function');
+s.w.show('visible');
+check('shown before the old round ended: no second round yet', made.length === 1);
+made[0].onend();
+check('the old round ends: exactly one new round, words not repeated', made.length === 2 && s.got.length === 1 && s.dictation.active());
+s.dictation.stop();
+check('stop: every page listener is removed', s.w.listeners() === 0);
+
+s = session();
+s.w.show('hidden');
+made[0].onend();
+check('hidden: no restart while away', made.length === 1 && s.dictation.active());
+s.dictation.stop();
+s.w.show('visible');
+check('hidden, stopped, shown: stays stopped', made.length === 1 && !s.dictation.active());
+
+s = session();
+made[0].say([['old question words', false]]);
+s.dictation.stop();
+await tick(20);
+check('a deliberate stop saves nothing late into the next box', s.got.length === 0);
+
+s = session();
+made[0].say([['cut off', false]]);
+made[0].onend();
+check('the browser ends a round with unsure words: they are kept', JSON.stringify(s.got) === '[["cut off",true]]' && made.length === 2);
+made[1].say([['sure now', true]]);
+made[1].onend();
+check('sure words are not saved a second time', s.got.length === 2);
+s.dictation.stop();
+
+s = session();
+s.w.show('hidden');
+s.w.show('visible');
+await tick(1100);
+check('a browser that never reports the end still gets one new round', made.length === 2 && s.dictation.active());
+s.dictation.stop();
+
+// The screen lock keeper.
+const sentinels = [];
+const phone = ({ refuse = false, nav } = {}) => {
+  const w = page();
+  w.navigator = nav || { wakeLock: { request: async () => {
+    if (refuse) throw new Error('no');
+    const lock = { released: false, addEventListener: (k, f) => { lock.onrelease = f; }, release: async () => { lock.released = true; lock.onrelease?.(); } };
+    sentinels.push(lock);
+    return lock;
+  } } };
+  return w;
+};
+let w = phone();
+let keeper = createKeeper(w);
+const a = {};
+const b = {};
+const told = [];
+keeper.hold(a, (x) => told.push(x));
+keeper.hold(b, () => {});
+await tick(0);
+check('awake: two holders share one lock', sentinels.length === 1 && told.join() === 'false');
+w.show('hidden');
+await sentinels[0].release();
+await tick(0);
+check('awake: nothing is asked while hidden', sentinels.length === 1);
+w.show('visible');
+await tick(0);
+check('awake: taken again on return', sentinels.length === 2);
+keeper.release(a);
+check('awake: kept while someone still holds it', !sentinels[1].released);
+keeper.release(b);
+check('awake: released when the last one lets go, listeners removed', sentinels[1].released && w.listeners() === 0);
+sentinels.length = 0;
+keeper.hold(a, () => {});
+keeper.release(a);
+await tick(0);
+check('awake: let go while asking, the late lock is released', sentinels.length === 1 && sentinels[0].released);
+const blocked = async (options) => {
+  const seen = [];
+  const k = createKeeper(phone(options));
+  k.hold({}, (x) => seen.push(x));
+  await tick(0);
+  return seen.join();
+};
+check('awake: refused is reported', await blocked({ refuse: true }) === 'true');
+check('awake: no wake lock is reported', await blocked({ nav: {} }) === 'true');
+const ios = (os) => ({ standalone: true, userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X)`, wakeLock: { request: async () => ({ addEventListener() {}, release: async () => {} }) } });
+check('awake: an old iPhone Home Screen app is reported, 18.4 is not', await blocked({ nav: ios('18_3') }) === 'true' && await blocked({ nav: ios('18_4') }) === 'false');
+
 process.exit(failed ? 1 : 0);

@@ -1,4 +1,12 @@
-# Handoff: 2026-12-25 (be4now, sign-in and saving plan, B4-DRAFT-OWNER)
+# Handoff: 2026-12-25 (be4now, sign-in and saving plan, B4-SCREEN-AWAKE)
+
+## 2026-12-25 (B4-SCREEN-AWAKE)
+- Built: the screen stays on while the mic listens; words still being worked out are kept when listening is cut
+  off (also when the browser ends a round by itself); a device that cannot hold the screen on is told so.
+- **Open: the real-phone trial** (steps in `plan/screen-awake.md`). Not tried on any real device.
+- `live_check.py www.be4now.com` before the change: 23 of 24. The one failure is the console line for the 401
+  from `/api/me` when signed out (there since PR 145). Follow-up: the check should expect it.
+- Playbook changes: none.
 
 ## 2026-12-25 (project manager)
 - Owner decisions: `plan/decisions.md`; order: `plan/sign-in-and-saving.md` (PR 152). Sign-in: Google only.
@@ -55,8 +63,6 @@ All browser suites, local API tests (248 of 248) and guards pass. Twice in two e
 screen before it had drawn (a different screen each time, under high load): if it recurs, fix `run.wait_ready`.
 
 ## Next session prompt
-> First **B4-SCREEN-AWAKE** (`docs/plan/screen-awake.md`, owner request), then the prompt below.
-
 > Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule (never the parent).
 > Read CLAUDE.md and docs/plan/sign-in-and-saving.md. Do B4-MIGRATE-ONE only, on `feat/b4-migrate-one`.
 > Done when: a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name,

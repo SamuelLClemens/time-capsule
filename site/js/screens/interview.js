@@ -16,7 +16,7 @@ import { speak, stopSpeaking, canSpeak } from '../lib/speak.js';
 import { newEntryId } from '../lib/store.js';
 import { button, el, screen, statusLine } from '../lib/ui.js';
 import { canDictate, createDictation, joinSpoken, typedOnly } from '../lib/voice.js';
-import { speakerFor } from '../lib/voice-ui.js';
+import { awakeNotice, speakerFor } from '../lib/voice-ui.js';
 import { activeId, choice, endPanel, helpPanel, messagePanel, pauseOptions, pausePanel, readDraft, readPrefs, setActiveId, startPanel, writeDraft, writePrefs } from './interview-panels.js';
 import { cleanPause } from '../lib/listen.js';
 import { notesSection } from './interview-notes.js';
@@ -96,37 +96,44 @@ function session(root, id, turns, resumed) {
   const listHeading = el('h2', { class: 'section-title' }, [t('interview.mine')]);
   listHeading.hidden = true;
 
+  const awake = awakeNotice();
   const stopListening = () => { watcher.disarm(); dictation?.stop(); dictation = null; };
+  /** Words from the microphone: a command, or more of the answer. */
+  const heard = (/** @type {string} */ words, /** @type {{ interrupted: true } | undefined} */ info) => {
+    watcher.touch();
+    const command = info?.interrupted ? null : heardCommand(words, lang);
+    if (command) { act(command); return; }
+    box.value = joinSpoken(box.value, words);
+    writeDraft(id, box.value);
+  };
   const startListening = () => {
     if (!talking || paused || busy || dictation) return;
     dictation = createDictation(lang, {
-      onFinal: (words) => {
-        watcher.touch();
-        const command = heardCommand(words, lang);
-        if (command) { act(command); return; }
-        box.value = joinSpoken(box.value, words);
-        writeDraft(id, box.value);
-      },
+      onFinal: heard,
       onInterim: (words) => { if (words) { watcher.touch(); status.textContent = `${t('voice.hearing')} ${words}`; } },
       onState: (on) => { if (on) status.textContent = t('interview.listening'); },
-      onError: (kind) => { dictation = null; talking = false; modeButton.textContent = t('interview.handsFree'); status.textContent = t(kind === 'denied' ? 'voice.denied' : 'voice.failed'); },
+      onError: (kind) => { dictation = null; talking = false; awake.release(); modeButton.textContent = t('interview.handsFree'); status.textContent = t(kind === 'denied' ? 'voice.denied' : 'voice.failed'); },
     });
+    awake.hold();
     dictation.start();
     watcher.arm();
   };
 
   /** After a pause the interviewer asks softly, without the microphone hearing it, and listens again. */
   const watcher = createPauseWatcher({ pauseMs: prefs.pause * 1000, onPause: () => {
-    if (busy || paused) return;
+    if (busy || paused || document.visibilityState === 'hidden') return;
     status.textContent = t('interview.nudge');
     dictation?.stop(); dictation = null;
     if (!canSpeak() || !speak(t('interview.nudge'), lang, () => startListeningAfterNudge())) startListeningAfterNudge();
   } });
   const startListeningAfterNudge = () => {
     if (!talking || paused || busy || dictation) return;
-    dictation = createDictation(lang, { onFinal: (w) => { watcher.touch(); const c = heardCommand(w, lang); if (c) act(c); else { box.value = joinSpoken(box.value, w); writeDraft(id, box.value); } }, onInterim: (w) => { if (w) watcher.touch(); }, onState: () => {}, onError: () => { dictation = null; } });
+    dictation = createDictation(lang, { onFinal: heard, onInterim: (w) => { if (w) watcher.touch(); }, onState: () => {}, onError: () => { dictation = null; awake.release(); } });
     dictation.start();
   };
+  /** Back from another app: the quiet time starts again from now. */
+  const onReturn = () => { if (document.visibilityState !== 'hidden' && dictation?.active()) watcher.arm(); };
+  document.addEventListener('visibilitychange', onReturn);
 
   /** Show a question in words, then read it aloud with the microphone off, then listen. */
   const showQuestion = (/** @type {string} */ text) => {
@@ -135,6 +142,8 @@ function session(root, id, turns, resumed) {
     writeDraft(id, '');
     status.textContent = '';
     stopListening();
+    // Held from the question on, so the screen does not sleep while a long question is read aloud.
+    if (talking && !paused) awake.hold();
     if (talking && canSpeak()) {
       status.textContent = t('interview.asking');
       if (!speak(text, lang, () => startListening())) startListening();
@@ -179,6 +188,7 @@ function session(root, id, turns, resumed) {
     busy = false;
     controls(false);
     if (!res.ok) {
+      awake.release();
       const key = res.status === 0 ? 'offline' : res.error === 'allowance' ? 'allowance' : res.error === 'budget' ? 'budget' : res.error === 'ai_off' ? 'off' : res.error === 'stopped' ? 'helpHome' : 'unavailable';
       if (res.status === 0 || res.error === 'unavailable' || !res.error) { status.textContent = t(`interview.${key}`); if (sent) { box.value = sent; retry = { id: /** @type {string} */ (answerId), text: sent }; } return; }
       stopListening();
@@ -190,6 +200,7 @@ function session(root, id, turns, resumed) {
     writeDraft(id, '');
     addAnswer(data.answerId, sent);
     if (data.kind === 'help') {
+      awake.release();
       setActiveId(null);
       const panel = helpPanel();
       area.replaceChildren(panel);
@@ -197,6 +208,7 @@ function session(root, id, turns, resumed) {
       return;
     }
     if (data.kind === 'pause') {
+      awake.release();
       box.value = '';
       status.textContent = '';
       const panel = pausePanel({
@@ -216,6 +228,7 @@ function session(root, id, turns, resumed) {
 
   /** Finish: show the person's own answers and offer to save them as a story. */
   const finish = async () => {
+    awake.release();
     stopListening();
     stopSpeaking();
     const left = box.value.trim();
@@ -261,7 +274,7 @@ function session(root, id, turns, resumed) {
     paused = on;
     pauseBtn.textContent = t(on ? 'interview.resume' : 'interview.pause');
     pauseBtn.setAttribute('aria-pressed', String(on));
-    if (on) { stopListening(); stopSpeaking(); status.textContent = t('interview.paused'); } else { status.textContent = ''; startListening(); }
+    if (on) { awake.release(); stopListening(); stopSpeaking(); status.textContent = t('interview.paused'); } else { status.textContent = ''; startListening(); }
   };
 
   /** One place for every command, tapped or spoken. */
@@ -301,7 +314,7 @@ function session(root, id, turns, resumed) {
     writePrefs({ talk: talking });
     modeButton.textContent = t(talking ? 'interview.typeInstead' : 'interview.handsFree');
     status.textContent = t(talking ? 'interview.modeTalking' : 'interview.modeTyping');
-    if (talking) startListening(); else stopListening();
+    if (talking) startListening(); else { awake.release(); stopListening(); }
   });
   // Typing counts as speaking up: the pause watcher waits for the person.
   box.addEventListener('input', () => { watcher.touch(); writeDraft(id, box.value); });
@@ -338,13 +351,18 @@ function session(root, id, turns, resumed) {
     el('h2', { class: 'section-title' }, [t('interview.question')]), caption, speakerFor(() => caption.textContent || '', status),
     panelHost,
     el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'itv-answer' }, [t('interview.answerLabel')]), box]),
-    modeButton,
+    modeButton, awake.line,
     el('div', { class: 'itv__row' }, [doneBtn, moreBtn, nextBtn, pauseBtn, stopBtn]),
     draftBtn, draftHost,
     status, settings, listHeading, list,
   );
   screen(root, t('interview.title'), [area], { wide: true, skip: t('nav.skip') });
-  window.addEventListener('hashchange', () => { stopListening(); stopSpeaking(); }, { once: true });
+  window.addEventListener('hashchange', () => {
+    document.removeEventListener('visibilitychange', onReturn);
+    awake.release();
+    stopListening();
+    stopSpeaking();
+  }, { once: true });
 
   // Resume: show what is stored, then continue from where the interview stands.
   let lastAi = null;

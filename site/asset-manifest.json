@@ -6,8 +6,8 @@
   "css/interview.css": "0f71c821d478",
   "css/tokens.css": "0244472e8fb4",
   "css/trips.css": "981086e848ac",
-  "data/i18n/en.json": "d186d15fb201",
-  "data/i18n/he.json": "9270b7e07557",
+  "data/i18n/en.json": "635a8d9c52ee",
+  "data/i18n/he.json": "d9fd717e6aa4",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "icons/apple-touch-icon.png": "01a1c79627cb",
@@ -36,8 +36,9 @@
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
   "js/lib/ui.js": "494f02b7507d",
-  "js/lib/voice-ui.js": "4e40b82c81cf",
-  "js/lib/voice.js": "5bce6cc56417",
+  "js/lib/voice-ui.js": "6ae748f34cc6",
+  "js/lib/voice.js": "55bb2b5c0932",
+  "js/lib/wake.js": "0b8c94ac978b",
   "js/screens/account-delete.js": "532b5f71318f",
   "js/screens/account.js": "8d6909f55ba1",
   "js/screens/collections.js": "79827f439605",
@@ -46,7 +47,7 @@
   "js/screens/home.js": "bfaa9c666603",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "3411f2fcd547",
-  "js/screens/interview.js": "42099fba2500",
+  "js/screens/interview.js": "7f0ca565c7db",
   "js/screens/legal.js": "edb3df448524",
   "js/screens/signin.js": "4e352970ff80",
   "js/screens/story-ai.js": "d7b3d5e17178",
@@ -56,5 +57,5 @@
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "415de182a949"
+ "version": "81f600e69f0c"
 }
