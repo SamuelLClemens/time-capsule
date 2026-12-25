@@ -1,0 +1,163 @@
+/* Home in the seaside look (owner pick 2026-12-25). Tokens only; directions are logical. The shared parts
+   (buttons, selects, the claim panel) take the look because the colour tokens are re-pointed inside .seaside. */
+.seaside {
+  --bg: var(--seaside-sky);
+  --surface: var(--seaside-sheet);
+  --surface-2: var(--seaside-sheet);
+  --ink: var(--seaside-ink);
+  --ink-soft: var(--seaside-soft);
+  --border-strong: var(--seaside-box-line);
+  --action-fill: var(--seaside-action);
+  --action-label: var(--seaside-on-action);
+  --font-ui: var(--seaside-font);
+  --font-display: var(--seaside-font);
+  container: seaside / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--seaside-sky);
+  color: var(--seaside-ink);
+  font-family: var(--seaside-font);
+}
+.seaside .btn { flex-wrap: wrap; border-radius: var(--seaside-radius); overflow-wrap: break-word; }
+
+.seaside__main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.seaside__main > * { min-inline-size: 0; }
+
+/* Sky: the name, the line under it, who is signed in */
+.seaside .masthead { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4) var(--seaside-gutter) 0; }
+.seaside .masthead__title { font-size: var(--text-xl); font-weight: 800; color: var(--seaside-ink); }
+.seaside .masthead__tagline { margin: 0; max-inline-size: 11em; font-size: var(--seaside-headline); font-weight: 800; line-height: 1.06; color: var(--seaside-ink); text-wrap: balance; }
+.seaside .account { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.account__state { flex: 1 1 10rem; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; font-size: var(--text-s); color: var(--seaside-soft); }
+.account__btn[hidden] { display: none; }
+
+/* The question, said from the sky over the scene */
+.seaside .ask {
+  grid-area: 2 / 1;
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block: var(--space-4) var(--seaside-overlap);
+  margin-inline: var(--seaside-ask-inset) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: var(--seaside-sheet);
+  text-align: start;
+  border-radius: var(--space-1);
+  border-start-end-radius: var(--seaside-bubble-radius);
+  overflow-wrap: break-word;
+}
+.seaside .ask::after { content: ""; position: absolute; inset-block-start: 100%; inset-inline-start: calc(var(--seaside-tail) / -2.6); inline-size: var(--seaside-tail); block-size: calc(var(--seaside-tail) / 2); background: var(--seaside-sheet); clip-path: polygon(54% 0, 100% 0, 0 100%); }
+[dir="rtl"] .seaside .ask::after { clip-path: polygon(0 0, 46% 0, 100% 100%); }
+.seaside .ask__title { margin: 0; font-size: var(--text-s); font-weight: 500; color: var(--seaside-soft); }
+.seaside .ask__text { margin: 0; font-size: var(--text-l); font-weight: 800; line-height: 1.2; text-wrap: balance; }
+
+/* The scene: layers that share one box. Mirrored as one picture for right-to-left languages. */
+.scene { grid-area: 2 / 1; align-self: end; display: grid; block-size: var(--seaside-scene); }
+.scene > svg { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; min-block-size: 0; }
+[dir="rtl"] .scene { transform: scaleX(-1); }
+.scene-sun { fill: var(--seaside-sun); }
+.scene-sea { fill: var(--seaside-sea); }
+.scene-land { fill: var(--seaside-land); }
+.scene-wave { fill: none; stroke: var(--seaside-wave); stroke-width: 3.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.scene-glint { fill: none; stroke: var(--seaside-glow); stroke-width: 6; stroke-linecap: round; }
+.scene-path { fill: var(--seaside-path); }
+.scene-path--wide { display: none; }
+.scene-wall, .scene-roof, .scene-window, .scene-frame { stroke: var(--seaside-line); stroke-width: 2.5; stroke-linejoin: round; }
+.scene-wall { fill: var(--seaside-wall); }
+.scene-roof { fill: var(--seaside-roof); }
+.scene-window { fill: var(--seaside-window); }
+.scene-frame { fill: none; }
+.tide { grid-area: 4 / 1; block-size: var(--seaside-tide); }
+.tide svg { display: block; inline-size: 100%; block-size: 100%; }
+
+/* The land: the one main action, then the other ways in as a set of boxes */
+.seaside__land { position: relative; grid-area: 3 / 1; display: flex; flex-direction: column; gap: var(--space-4); margin-block-start: -1px; padding: var(--space-2) var(--seaside-gutter) var(--space-4); background: var(--seaside-land); }
+.seaside .emblem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: var(--seaside-main-height);
+  margin-block-start: var(--space-1);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: var(--seaside-edge-width) solid var(--seaside-edge);
+  border-radius: 50% 50% var(--seaside-radius) var(--seaside-radius) / var(--seaside-arch) var(--seaside-arch) var(--seaside-radius) var(--seaside-radius);
+  box-shadow: 0 0 0 var(--seaside-edge-width) var(--seaside-halo);
+  background: var(--seaside-action);
+  color: var(--seaside-on-action);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.seaside .emblem:active, .seaside .boxes .btn:active { transform: translateY(2px); }
+.seaside .emblem:focus-visible { outline: var(--focus-width) solid var(--seaside-window); outline-offset: calc(var(--focus-offset) * 2); }
+/* A question about words written signed out is the one main action while it is there. */
+.seaside__land:has(.claim) .emblem { background: var(--seaside-sheet); color: var(--seaside-ink); }
+.seaside__icon { flex: none; inline-size: 1.45em; block-size: 1.45em; }
+.seaside__icon svg { display: block; inline-size: 100%; block-size: 100%; }
+.ink-fill { fill: currentColor; }
+.ink-line { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.boxes { display: flex; flex-wrap: wrap; gap: var(--seaside-edge-width); padding: var(--seaside-edge-width); background: var(--seaside-box-line); border-radius: var(--seaside-radius); }
+.seaside .boxes .btn { flex: 1 1 8rem; justify-content: flex-start; border: 0; border-radius: var(--space-1); padding: var(--space-3); font-weight: 500; line-height: 1.2; text-align: start; transition: none; }
+.seaside .boxes .btn:focus-visible { outline: var(--seaside-edge-width) solid var(--seaside-ink); outline-offset: calc(var(--seaside-edge-width) * -2); }
+.seaside .boxes .boxes__wide { flex-basis: 100%; }
+
+/* Below the tide: the shelf, the first steps and the pages about the app, back under the open sky */
+.seaside__below { grid-area: 5 / 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--seaside-gutter); }
+.shelf { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); inline-size: 100%; max-inline-size: var(--measure-story); }
+.shelf:empty { display: none; }
+.shelf__note, .shelf__count { margin: 0; text-align: center; color: var(--seaside-soft); }
+.shelf__count strong { color: var(--seaside-ink); }
+.cover { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; max-inline-size: 24rem; padding: var(--space-4) var(--space-6); border-radius: var(--seaside-bubble-radius) var(--seaside-bubble-radius) var(--space-1) var(--space-1); background: var(--seaside-sheet); text-align: start; overflow-wrap: anywhere; }
+.cover > p { margin: 0; }
+.cover__kicker { font-size: var(--text-s); font-weight: 800; color: var(--seaside-soft); }
+.cover__title { font-size: var(--text-l); font-weight: 800; line-height: var(--leading-heading); }
+.cover__line { font-family: var(--font-story); color: var(--seaside-soft); }
+.explain { display: flex; flex-direction: column; gap: var(--space-3); inline-size: 100%; max-inline-size: var(--measure-story); }
+.explain[hidden] { display: none; }
+.explain__title { margin: 0; font-size: var(--text-l); line-height: var(--leading-heading); text-align: center; }
+.steps { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.steps__item { display: flex; align-items: center; gap: var(--space-4); }
+.steps__num { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--radius-pill); background: var(--seaside-sheet); font-weight: 800; }
+.steps__text { min-inline-size: 0; overflow-wrap: break-word; }
+
+.seaside .foot { justify-content: center; border: 0; padding: var(--space-4) var(--seaside-gutter) var(--space-8); }
+.seaside .foot__version { text-align: center; }
+
+/* Wide: the words and the question side by side in the sky, the scene across the page, the buttons in a row */
+.seaside .foot__textsize { text-align: center; }
+
+@container seaside (max-width: 24rem) {
+  .seaside .ask { margin-block-end: var(--seaside-overlap-narrow); }
+}
+
+@container seaside (min-width: 48rem) {
+  .seaside .ask::after { display: none; }
+  .seaside__main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seaside .masthead { grid-area: 1 / 1; padding-block-start: var(--space-8); padding-inline: max(var(--seaside-gutter), (100cqw - var(--seaside-max)) / 2) var(--seaside-gutter); }
+  .seaside .ask { grid-area: 1 / 2; align-self: end; justify-self: start; margin-block: var(--space-8) var(--space-4); margin-inline: var(--seaside-gutter) max(var(--seaside-gutter), (100cqw - var(--seaside-max)) / 2); padding: var(--space-4) var(--space-6); }
+  .scene { grid-area: 2 / 1 / 3 / -1; }
+  .scene-path--narrow { display: none; }
+  .scene-path--wide { display: inline; }
+  /* The path fades into the grass instead of stopping flat. */
+  .seaside .scene > :last-child { -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 98%); mask-image: linear-gradient(to bottom, black 70%, transparent 98%); }
+  .seaside__land { grid-area: 3 / 1 / 4 / -1; flex-flow: row wrap; align-items: stretch; justify-content: center; padding-block-start: 0; padding-inline: max(var(--seaside-gutter), (100cqw - var(--seaside-max)) / 2); }
+  .seaside__land .emblem { flex: 0 1 26rem; min-inline-size: min(18rem, 100%); margin-block-start: 0; }
+  .seaside__land .boxes { flex: 0 1 auto; min-inline-size: min(18rem, 100%); max-inline-size: 36rem; }
+  .seaside__land .claim { flex-basis: 100%; max-inline-size: var(--seaside-max); }
+  .tide { grid-area: 4 / 1 / 5 / -1; }
+  .seaside__below { grid-area: 5 / 1 / 6 / -1; }
+}

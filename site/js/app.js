@@ -59,7 +59,7 @@ async function show() {
     line.className = 'status';
     line.setAttribute('role', 'status');
     line.textContent = t('nav.notHere');
-    document.getElementById('main')?.prepend(line);
+    (document.querySelector('#main .masthead') || document.getElementById('main'))?.prepend(line);
   }
 }
 

@@ -70,7 +70,11 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
   - 2026-12-04: Claude squash-merges its own PR once CI is green.
   - The poster reference image is personal: never commit, publish or embed it.
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/be4now/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
+  - 2026-12-25 owner: every visual or text change must look made by a human, realistic and impressive: check
+    the tool-radar design drawers, have a fresh critic hunt for AI tells, run `unslop` on shipped text
+    (the owner's words: `docs/plan/design-update.md`).
 - Open threads: none recorded yet.
+- 2026-12-25: look for rebuilt screens = seaside (owner pick): boxed small buttons, family photo or plain page, no drawn relatives. Replaces cream poster paper. `docs/plan/design-update.md`.
 
 ## 10. End of session
 Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in

@@ -48,11 +48,11 @@ function star(x, y, s) {
 
 /**
  * Draw one of the mark's pictures. Hidden from assistive technology: the text beside it names it.
- * @param {{ viewBox: string, shapes: Shape[] }} art
+ * @param {{ viewBox: string, fit?: string, shapes: Shape[] }} art  "fit" is preserveAspectRatio.
  * @returns {SVGElement}
  */
-function drawing(art) {
-  return svg('svg', { viewBox: art.viewBox, 'aria-hidden': 'true', focusable: 'false' }, art.shapes.map(([tag, attrs]) => svg(tag, attrs)));
+export function drawing(art) {
+  return svg('svg', { viewBox: art.viewBox, ...(art.fit ? { preserveAspectRatio: art.fit } : {}), 'aria-hidden': 'true', focusable: 'false' }, art.shapes.map(([tag, attrs]) => svg(tag, attrs)));
 }
 
 /**
