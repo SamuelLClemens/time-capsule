@@ -1,0 +1,85 @@
+/* The seaside look shared by the rebuilt screens (owner pick 2026-12-25): the colour tokens re-pointed inside
+   .seaside, the button shape, the main action, the set of boxes and their focus states. Home's own layout is in
+   home.css. Tokens only; directions are logical. */
+.seaside {
+  --bg: var(--seaside-sky);
+  --surface: var(--seaside-sheet);
+  --surface-2: var(--seaside-sheet);
+  --ink: var(--seaside-ink);
+  --ink-soft: var(--seaside-soft);
+  --border-strong: var(--seaside-box-line);
+  --action-fill: var(--seaside-action);
+  --action-label: var(--seaside-on-action);
+  --accent-text: var(--seaside-accent-text);
+  --teal-text: var(--seaside-teal-text);
+  --danger-text: var(--seaside-danger-text);
+  --danger-fill: var(--seaside-danger-fill);
+  --danger-label: var(--seaside-danger-label);
+  --hairline: var(--seaside-hairline);
+  --font-ui: var(--seaside-font);
+  --font-display: var(--seaside-font);
+  container: seaside / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--seaside-sky);
+  color: var(--seaside-ink);
+  font-family: var(--seaside-font);
+}
+.seaside .btn { flex-wrap: wrap; border-radius: var(--seaside-radius); overflow-wrap: break-word; }
+
+.seaside .emblem,
+.seaside--flow .btn--primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: var(--seaside-main-height);
+  margin-block-start: var(--space-1);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: var(--seaside-edge-width) solid var(--seaside-edge);
+  border-radius: 50% 50% var(--seaside-radius) var(--seaside-radius) / var(--seaside-arch) var(--seaside-arch) var(--seaside-radius) var(--seaside-radius);
+  box-shadow: 0 0 0 var(--seaside-edge-width) var(--seaside-halo);
+  background: var(--seaside-action);
+  color: var(--seaside-on-action);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.seaside .emblem:active, .seaside--flow .btn--primary:active, .seaside .boxes .btn:active { transform: translateY(2px); }
+.seaside .emblem:focus-visible, .seaside .sea-land__inner > .btn:focus-visible { outline: var(--focus-width) solid var(--seaside-window); outline-offset: calc(var(--focus-offset) * 2); }
+.boxes { display: flex; flex-wrap: wrap; gap: var(--seaside-edge-width); padding: var(--seaside-edge-width); background: var(--seaside-box-line); border-radius: var(--seaside-radius); }
+.seaside .boxes .btn { flex: 1 1 8rem; justify-content: flex-start; border: 0; border-radius: var(--space-1); padding: var(--space-3); font-weight: 500; line-height: 1.2; text-align: start; transition: none; }
+.seaside .boxes .btn:focus-visible { outline: var(--seaside-edge-width) solid var(--seaside-ink); outline-offset: calc(var(--seaside-edge-width) * -2); }
+.seaside .boxes .boxes__wide { flex-basis: 100%; }
+
+/* ---- The story and interview screens (lib/seaside.js): sky, one column, the actions on the land ---- */
+.sea-head { padding: var(--space-6) max(var(--seaside-gutter), (100cqw - var(--measure-story)) / 2) 0; }
+.sea-head__title { margin: 0; font-size: var(--seaside-headline); font-weight: 800; line-height: 1.06; text-wrap: balance; overflow-wrap: anywhere; }
+.seaside .sea-main { padding: var(--space-6) max(var(--seaside-gutter), (100cqw - var(--measure-story)) / 2) var(--space-12); }
+
+/* The green band reaches both edges of the page while its buttons stay in the column. Only filled buttons and
+   boxes sit on it: text belongs on the sky or on a sheet. */
+.sea-land { margin-inline: calc(50% - 50cqw); }
+.sea-land__inner { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) calc(50cqw - min(50cqw - var(--seaside-gutter), var(--measure-story) / 2)) var(--space-3); background: var(--seaside-land); }
+.sea-land .tide { margin-block-start: -1px; }
+
+/* One main action: while a question or a proposal holds the filled button, the page's own button steps back. */
+.seaside--flow:has(.ai__proposal .btn--primary, .itv__panel .btn--primary, .claim) .sea-land .btn--primary { background: var(--seaside-sheet); color: var(--seaside-ink); }
+.seaside--flow .btn[disabled] { border-style: dashed; }
+.seaside .boxes .btn[disabled] { border: var(--frame) dashed var(--ink); }
+
+/* Writing and reading surfaces are white sheets on the sky */
+.seaside--flow .field__input { background: var(--surface); border-radius: var(--seaside-radius); }
+.seaside--flow .itv__panel, .seaside--flow .ai__proposal, .seaside--flow .claim, .seaside--flow .version, .seaside--flow .photo { border: 0; border-radius: var(--seaside-radius); background: var(--surface); }
+.seaside--flow .itv__panel--help { border: var(--seaside-edge-width) solid var(--ink); }
+.seaside--flow .itv__answer { border: 0; border-radius: var(--seaside-radius); background: var(--surface); }
+.seaside--flow .itv__panel .itv__answer, .seaside--flow .diff__add, .seaside--flow .diff__del { background: var(--bg); }
+.seaside--flow .itv__q { font-family: var(--font-display); font-weight: 800; text-wrap: balance; }
+.seaside--flow .itv__settings summary { padding: var(--space-3) var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--seaside-radius); background: var(--surface); }
+.seaside--flow .itv__settings[open] summary { margin-block-end: var(--space-3); }

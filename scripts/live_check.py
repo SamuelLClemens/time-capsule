@@ -10,7 +10,7 @@ Checks, one line each (PASS or FAIL):
   not-found  unknown paths answer HTTP 404, not a 200 page
   redirects  http:// goes to https:// and the bare domain goes to the www host
   api        /api/health answers 200 with no-store
-  console    headless Chrome loads `/`: 0 console errors, 0 exceptions, 0 failed requests
+  console    headless Chrome loads `/`: 0 console errors (the signed-out 401 of /api/me is expected), 0 exceptions, 0 failed requests
   outside    0 requests to any host other than the site's own (so no analytics host can count the run)
 
 Chrome starts once, on a scratch profile, with --host-resolver-rules mapping every host except the site's own to an
@@ -117,6 +117,11 @@ def run_http(host):
     return out
 
 
+def signed_out_401(entry, host):
+    """True only for the 401 a signed-out visitor's /api/me answers by design."""
+    return entry.get("url") == f"https://{host}/api/me" and "status of 401" in entry.get("text", "")
+
+
 def run_chrome(host):
     """Load the home page once in headless Chrome. Returns (checks, blocked_note). One browser, always closed."""
     port = cdp.free_port()
@@ -148,7 +153,7 @@ def run_chrome(host):
                 errors.append("console.error: " + " ".join(str(a.get("value", a.get("description", ""))) for a in p.get("args", []))[:160])
             elif m == "Runtime.exceptionThrown":
                 errors.append("exception: " + str(p.get("exceptionDetails", {}).get("text"))[:160])
-            elif m == "Log.entryAdded" and p.get("entry", {}).get("level") == "error":
+            elif m == "Log.entryAdded" and p.get("entry", {}).get("level") == "error" and not signed_out_401(p["entry"], host):
                 errors.append("log: " + p["entry"].get("text", "")[:160] + " " + p["entry"].get("url", "")[:100])
             elif m == "Network.loadingFailed" and not p.get("canceled"):
                 errors.append("request failed: " + str(p.get("errorText")))

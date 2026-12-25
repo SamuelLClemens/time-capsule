@@ -119,7 +119,7 @@
     "saving": "Saving...",
     "saved": "Saved. Every save is kept as a version.",
     "savedHere": "Saved on this device. It will go online when the connection returns.",
-    "savedSignedOut": "Saved on this device. Sign in to keep it safe online.",
+    "savedSignedOut": "Saved on this device.",
     "saveError": "The server did not accept this story. Your words are still kept on this device.",
     "badYear": "Please give the year with four digits, between 1800 and the coming year, for example 1963.",
     "badMonth": "Please choose a month from the list, or leave it as Not sure.",

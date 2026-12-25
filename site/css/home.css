@@ -1,27 +1,5 @@
 /* Home in the seaside look (owner pick 2026-12-25). Tokens only; directions are logical. The shared parts
-   (buttons, selects, the claim panel) take the look because the colour tokens are re-pointed inside .seaside. */
-.seaside {
-  --bg: var(--seaside-sky);
-  --surface: var(--seaside-sheet);
-  --surface-2: var(--seaside-sheet);
-  --ink: var(--seaside-ink);
-  --ink-soft: var(--seaside-soft);
-  --border-strong: var(--seaside-box-line);
-  --action-fill: var(--seaside-action);
-  --action-label: var(--seaside-on-action);
-  --font-ui: var(--seaside-font);
-  --font-display: var(--seaside-font);
-  container: seaside / inline-size;
-  display: flex;
-  flex-direction: column;
-  min-block-size: 100vh;
-  min-block-size: 100dvh;
-  background: var(--seaside-sky);
-  color: var(--seaside-ink);
-  font-family: var(--seaside-font);
-}
-.seaside .btn { flex-wrap: wrap; border-radius: var(--seaside-radius); overflow-wrap: break-word; }
-
+   (colours, buttons, the main action, the boxes) are in seaside.css. */
 .seaside__main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .seaside__main > * { min-inline-size: 0; }
 
@@ -80,40 +58,12 @@
 
 /* The land: the one main action, then the other ways in as a set of boxes */
 .seaside__land { position: relative; grid-area: 3 / 1; display: flex; flex-direction: column; gap: var(--space-4); margin-block-start: -1px; padding: var(--space-2) var(--seaside-gutter) var(--space-4); background: var(--seaside-land); }
-.seaside .emblem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  min-block-size: var(--seaside-main-height);
-  margin-block-start: var(--space-1);
-  padding: var(--space-6) var(--space-4) var(--space-4);
-  border: var(--seaside-edge-width) solid var(--seaside-edge);
-  border-radius: 50% 50% var(--seaside-radius) var(--seaside-radius) / var(--seaside-arch) var(--seaside-arch) var(--seaside-radius) var(--seaside-radius);
-  box-shadow: 0 0 0 var(--seaside-edge-width) var(--seaside-halo);
-  background: var(--seaside-action);
-  color: var(--seaside-on-action);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.seaside .emblem:active, .seaside .boxes .btn:active { transform: translateY(2px); }
-.seaside .emblem:focus-visible { outline: var(--focus-width) solid var(--seaside-window); outline-offset: calc(var(--focus-offset) * 2); }
 /* A question about words written signed out is the one main action while it is there. */
 .seaside__land:has(.claim) .emblem { background: var(--seaside-sheet); color: var(--seaside-ink); }
 .seaside__icon { flex: none; inline-size: 1.45em; block-size: 1.45em; }
 .seaside__icon svg { display: block; inline-size: 100%; block-size: 100%; }
 .ink-fill { fill: currentColor; }
 .ink-line { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-
-.boxes { display: flex; flex-wrap: wrap; gap: var(--seaside-edge-width); padding: var(--seaside-edge-width); background: var(--seaside-box-line); border-radius: var(--seaside-radius); }
-.seaside .boxes .btn { flex: 1 1 8rem; justify-content: flex-start; border: 0; border-radius: var(--space-1); padding: var(--space-3); font-weight: 500; line-height: 1.2; text-align: start; transition: none; }
-.seaside .boxes .btn:focus-visible { outline: var(--seaside-edge-width) solid var(--seaside-ink); outline-offset: calc(var(--seaside-edge-width) * -2); }
-.seaside .boxes .boxes__wide { flex-basis: 100%; }
 
 /* Below the tide: the shelf, the first steps and the pages about the app, back under the open sky */
 .seaside__below { grid-area: 5 / 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--seaside-gutter); }

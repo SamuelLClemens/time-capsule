@@ -9,9 +9,10 @@ import { dateProblem, formatMoment, joinDate, monthNames, splitDate, today } fro
 import { validQuestion } from '../lib/ask.js';
 import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
+import { land, seasideScreen } from '../lib/seaside.js';
 import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
-import { button, el, screen, statusLine } from '../lib/ui.js';
+import { button, el, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
 import { photosSection } from './entry-photos.js';
 import { aiSection } from './story-ai.js';
@@ -66,10 +67,10 @@ export async function render(root) {
       if (earlier) { kept = earlier; saved = true; date = earlier.date; text = earlier.text; notice = t('entry.kept'); }
       if (!kept) { date = res.data.occurred_at; text = res.data.text; }
     } else if (res.status === 401 && !kept) {
-      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')]), back], { skip: t('nav.skip') });
+      seasideScreen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t('entry.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')]), back], { skip: t('nav.skip') });
       return;
     } else if (!kept) {
-      screen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t(res.status === 404 ? 'entry.missing' : 'entry.offline')]), back], { skip: t('nav.skip') });
+      seasideScreen(root, t('entry.editTitle'), [el('p', { class: 'status' }, [t(res.status === 404 ? 'entry.missing' : 'entry.offline')]), back], { skip: t('nav.skip') });
       return;
     } else onServer = kept.kind === 'edit';
   }
@@ -279,7 +280,7 @@ export async function render(root) {
   if (notice) status.textContent = notice;
 
   // The writing area comes first and takes the keyboard at once on a new story; the date (already today) follows it.
-  screen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, save, status, another, signin, helper.node, photos.node, del, versions, back], { wide: true, skip: t('nav.skip') });
+  seasideScreen(root, t(asked ? 'entry.editTitle' : 'entry.newTitle'), [story, when, land([save, another, signin]), status, helper.node, photos.node, del, versions, back], { skip: t('nav.skip') });
   if (!asked) area.focus();
   await showVersions();
   await photos.refresh(onServer);
