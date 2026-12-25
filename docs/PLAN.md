@@ -24,6 +24,9 @@ Read only the parts a task names. The map of every file is `docs/README.md`. Whe
 - [Open decisions](plan/decisions.md)
 - [Ideas](plan/ideas.md)
 
+## Now: sign-in and saving (owner, 2026-12-25)
+[The ordered plan](plan/sign-in-and-saving.md) comes before every other slice. First: **B4-DRAFT-OWNER**.
+
 ## Build order (reordered 2026-12-01)
 Numbers and file names do not change, only the order, so the lead feature (the interviewer that knows your
 family, `plan/strategy.md`) reaches real users first.
@@ -38,13 +41,9 @@ Parts of 20 to 22 that need a later slice move with it:
 - Slice 21 "Read also" `docs/plan/editing.md` applies only to versions; the AI story writer (slice 11) comes later.
 Decision 8 (consent wording) must be cleared with the legal contacts before slice 21, so send the legal topics (issue #5) soon.
 
-## Audit of 2026-12-17 (B4-AUDIT-1217): next three slices
-Score 4.8 of 10, evidence and ten ranked fixes in `AUDIT-2026-12-17.md`. Sonnet, medium, in this order:
-1. **B4-DESKTOP-FIX**: built 2026-12-17 (`site/css/app.css`; CI check `scripts/screens/first_view_test.py`, 61 of 121 before, 121 of 121 after).
-   Any change to the Home header or its tools must keep that check green. Live re-check: `HANDOFF.md`.
-2. **B4-TWO-STORIES**: built 2026-12-17 (`entry.js`, `store.js`). `story_flow.py` proves it signed out and offline; keep it green.
-3. **B4-CLEAR-ERRORS**: built 2026-12-17 (`entry.js`, `signin.js`, `ui.js`, `GET /api/auth/status`; CI check `scripts/screens/clear_errors_flow.py`, 7 of 40 before, 40 of 40 after). Done when: each wrong date has its own message tied to its field, every screen has its own title and
-   takes focus, and the sign-in page promises nothing while sign-in is off, and refused storage never says "saved"; tests for each.
+## Audit of 2026-12-17 (B4-AUDIT-1217)
+Score 4.8 of 10, ten ranked fixes (`AUDIT-2026-12-17.md`). Its three slices are built: B4-DESKTOP-FIX,
+B4-TWO-STORIES, B4-CLEAR-ERRORS. Keep `first_view_test.py`, `story_flow.py` and `clear_errors_flow.py` green.
 
 ## Earlier audits
 2026-12-14: `SCORE-2026-12-14.md`, `plan/plan-to-9-2026-12-14.md`. 2026-12-09 (B4-AUD-A): 29 slices in `AUDIT-2026-12-09.md`.

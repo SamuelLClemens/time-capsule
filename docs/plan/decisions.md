@@ -13,6 +13,13 @@
 | 9 | The help list shown when someone may harm themselves | Slice 10 | A source-linked comparison of maintained lists: countries covered, the 11 launch languages, and how often each is updated; the legal contacts confirm |
 | 10 | The killer feature: one that solves a real pain and is hard to copy (not languages or price, which a rival copies in days); the claim and the first audience follow from it | Before the round 7 features are planned as slices | Decided 2026-10-12 (round 8): the interviewer that knows your family; the claim, the audiences and the consent settings are in `docs/plan/strategy.md` |
 
+## Owner answers of 2026-12-25 (grill interview)
+- For the family first; sell later only if the family keeps using it.
+- Build the whole plan; sign-in and saving first (`sign-in-and-saving.md`). Each live database step needs its own yes.
+- Free tiers only ($0).
+- 3 to 5 family members try it when all is built (chosen against the advice to test first).
+- be4now is one of the two projects worked on now.
+
 ## Owner answers of 2026-12-08 (B4-PRIVACY)
 - L1 and L2: a direction, not final wording. Model be4now on Signal's privacy practice and on what is best and
   safest for the user; rebuild or move whatever is needed. Not modelled on social networks.
