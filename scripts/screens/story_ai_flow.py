@@ -131,6 +131,8 @@ def flow(cdp, base):
     story_flow.open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
     story_flow.open_page(cdp, base, f"entry?id={EID}")
+    story_flow.change(cdp, "fold--ai", "fold--versions")
+    run.check("one voice notice: the screen with two microphones says it once", cdp.value("[...document.querySelectorAll('.voice__note:not([role])')].length") == 1)
     run.check("helper: shown for a saved story when the writer is on", cdp.value("!document.querySelector('.ai').hidden"))
     run.check("consent: no request to the writer before a tap", not CALLS, str(CALLS))
     run.check("helper: tells the person that tapping sends the story and nothing is saved until yes", "sent to an AI service" in text(cdp, ".ai") and "Nothing is saved until you say yes" in text(cdp, ".ai"))
@@ -245,11 +247,14 @@ def flow(cdp, base):
     cdp.call("Page.navigate", url=f"{base}/?lang=he#entry?id={EID}")
     run.wait_ready(cdp, base)
     cdp.sleep(600)
+    story_flow.change(cdp, "fold--ai")
     run.check("hebrew: the helper is in Hebrew and the page is right to left", cdp.value("document.documentElement.dir") == "rtl" and "עזרה עם הסיפור הזה" in text(cdp, ".ai"), text(cdp, ".ai")[:60])
     measure(cdp, "hebrew story screen")
     # AI off: the helper is hidden.
     interview_flow.FLAGS["ai_off"] = True
     story_flow.open_page(cdp, base, f"entry?id={EID}")
+    story_flow.change(cdp)
+    run.check("off: the folded helper is not offered", cdp.value("!document.querySelector('.fold--ai').offsetParent"))
     run.check("off: with the writer switched off the helper is hidden and the person can still write", cdp.value("document.querySelector('.ai').hidden") and cdp.value("!!document.getElementById('story')"))
 
 

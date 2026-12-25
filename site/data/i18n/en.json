@@ -142,6 +142,8 @@
     "restored": "Brought back as a new version, from version",
     "restoreFailed": "We could not bring that version back. Please try again.",
     "saveFirst": "Your latest words could not be saved yet, so nothing was changed.",
+    "words": "Your words",
+    "change": "Change something",
     "another": "Tell another story",
     "savedDeviceOnly": "Saved on this device only. Online accounts are not open yet."
   },

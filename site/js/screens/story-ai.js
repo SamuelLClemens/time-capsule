@@ -48,6 +48,8 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
   const writeBtn = button(t('storyai.write'));
   const changeBtn = button(t('storyai.change'));
+  const voice = micFor(request, status);
+  voice.querySelector('.voice__note:not([role])')?.remove(); // the voice notice already stands under the story box
   let busy = false;
 
   /**
@@ -107,7 +109,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     el('p', { class: 'field__hint' }, [t('storyai.intro')]),
     writeBtn,
     el('p', { class: 'field__hint' }, [t('storyai.writeHint')]),
-    el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'ai-request' }, [t('storyai.requestLabel')]), el('p', { class: 'field__hint', id: 'ai-request-hint' }, [t('storyai.requestHint')]), request, micFor(request, status)]),
+    el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'ai-request' }, [t('storyai.requestLabel')]), el('p', { class: 'field__hint', id: 'ai-request-hint' }, [t('storyai.requestHint')]), request, voice]),
     changeBtn,
     host,
     ...points.nodes,

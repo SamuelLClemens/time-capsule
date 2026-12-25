@@ -124,7 +124,9 @@ def flow(cdp, base):
     # Deep link.
     sid = next(iter(STORIES))
     open_page(cdp, base, f"entry?id={sid}")
-    run.check("deep link: the story opens with its words", cdp.value("document.getElementById('story').value") == WORDS)
+    run.check("deep link: the story opens to read, with its words", cdp.value("(document.querySelector('.storyread__text') || {}).textContent") == WORDS)
+    tap(cdp, ".story-change")
+    run.check("deep link: the story opens with its words", cdp.value("(document.getElementById('story') || {}).value") == WORDS)
     run.check("deep link: Back leads to the timeline", tap(cdp, "a.btn[href='#timeline']") and cdp.value("location.hash") == "#timeline")
     # The question of the day: on Home, and above the writing area after "Answer it".
     open_page(cdp, base, "home")
@@ -135,6 +137,19 @@ def flow(cdp, base):
     open_page(cdp, base, "home")
     m = cdp.value(run.MEASURE)
     run.check("home: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:200])
+
+
+def unfold(cdp, name):
+    """Open a folded part of the writing screen with a tap, as a person would."""
+    tap(cdp, f"details.{name}:not([open]) > summary")
+
+
+def change(cdp, *folds):
+    """A saved story opens to read: press "Change something", then open the named parts."""
+    tap(cdp, ".story-change")
+    cdp.sleep(500)
+    for name in folds:
+        unfold(cdp, name)
 
 
 def typed(cdp, text):
@@ -214,6 +229,74 @@ def background_upload(cdp, base):
     run.check("background: words added afterwards reach the server", texts == ["Made-up story four. And what came next."], json.dumps([said, texts]))
 
 
+def value(cdp, js):
+    """A value from the page."""
+    return cdp.value(js)
+
+
+def sheet_checks(cdp, base, address, what):
+    """The same screen by night, in Hebrew and on a wide window: axe, sideways scroll and tap targets."""
+    import interview_flow  # here, not at the top: interview_flow imports this file
+    for name, width, theme, lang in (("day", 375, "light", "en"), ("night", 375, "dark", "en"), ("Hebrew", 375, "light", "he"), ("wide", 1280, "light", "en")):
+        run.set_env(cdp, width, theme, False)
+        cdp.call("Page.navigate", url="about:blank")
+        cdp.sleep(100)
+        cdp.call("Page.navigate", url=f"{base}/?lang={lang}#{address}")
+        run.wait_ready(cdp, base)
+        cdp.sleep(600)
+        if what == "writing screen":
+            change(cdp, "fold--ai", "fold--photos", "fold--versions")
+        interview_flow.axe_clean(cdp, f"{what}, {name}")
+        m = cdp.value(run.MEASURE)
+        run.check(f"{what}, {name}: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
+    run.set_env(cdp, 375, "light", False)
+
+
+def saved_story(cdp, base):
+    """A saved story opens as a sheet to read; unsaved words and an empty Save are never out of sight."""
+    run.STATE["signed_in"], NET["down"] = True, False
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    STORIES.clear()
+    STORIES["madeupstory0000001"] = {"id": "madeupstory0000001", "profile_id": "p1", "collection_id": "c1", "occurred_at": "1970-06-15", "text": WORDS + "\nWe swam until dark.", "language": "en", "created_at": 1, "updated_at": 1}
+    address = "entry?id=madeupstory0000001"
+    open_page(cdp, base, "home")
+    open_page(cdp, base, address)
+    run.check("read: a saved story opens to read, with no writing box", value(cdp, "!document.getElementById('story') && !!document.querySelector('.storyread h2')"))
+    run.check("read: the whole text is on the sheet", "We swam until dark." in (value(cdp, "(document.querySelector('.storyread__text') || {}).textContent") or ""))
+    run.check("read: one filled button, Read aloud", value(cdp, "[...document.querySelectorAll('.btn--primary')].filter(e => !e.hidden).map(e => e.textContent).join('|')") == "Read aloud")
+    sheet_checks(cdp, base, address, "reading sheet")
+    open_page(cdp, base, address)
+    run.check("change: Change something tapped", tap(cdp, ".story-change"))
+    run.check("change: the focus is in the writing area", value(cdp, "document.activeElement && document.activeElement.id") == "story")
+    run.check("change: 'Your story' is on the screen once", value(cdp, "[...document.querySelectorAll('h1, h2, label, summary')].filter(e => e.textContent === 'Your story').length") == 1)
+    sheet_checks(cdp, base, address, "writing screen")
+    open_page(cdp, base, address)
+    change(cdp)
+    typed(cdp, " Unsaved ending.")
+    open_page(cdp, base, "home")
+    open_page(cdp, base, address)
+    got = value(cdp, "(document.getElementById('story') || {}).value") or ""
+    run.check("unsaved draft: the saved story opens with the writing box and the unsaved words", got.endswith("Unsaved ending."), got)
+    run.check("unsaved draft: a notice says so", "kept the words" in (value(cdp, "document.querySelector('.status').textContent") or ""))
+    run.check("unsaved draft: Save tapped", tap(cdp, "button.btn--primary"))
+    cdp.sleep(900)
+    run.check("after Save: back to the sheet with the new words", "Unsaved ending." in (value(cdp, "(document.querySelector('.storyread__text') || {}).textContent") or ""))
+    run.check("after Save: focus on the story title, status says Saved", value(cdp, "document.activeElement === document.querySelector('.storyread h2')") and "Saved" in value(cdp, "document.querySelector('.status').textContent"))
+    # Empty Save: the reason is beside the box and both are in view.
+    tap(cdp, ".story-change")
+    cdp.value("(() => { const a = document.getElementById('story'); a.value = ''; a.dispatchEvent(new Event('input', { bubbles: true })); })()")
+    tap(cdp, "button.btn--primary")
+    cdp.sleep(500)
+    seen = value(cdp, "(() => { const e = document.getElementById('story-error'), a = document.getElementById('story'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), b = a.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, box: b.top, h: innerHeight, focus: document.activeElement.id, invalid: a.getAttribute('aria-invalid'), by: a.getAttribute('aria-describedby') }; })()")
+    run.check("empty Save: the reason is shown beside the writing box, in view", bool(seen) and seen["top"] >= 0 and seen["bottom"] <= seen["h"] and 0 <= seen["box"] - seen["bottom"] < 40 and seen["box"] < seen["h"] - 60, json.dumps(seen))
+    run.check("empty Save: focus moves to the writing box, marked and described", bool(seen) and seen["focus"] == "story" and seen["invalid"] == "true" and "story-error" in seen["by"] and "story-hint" in seen["by"], json.dumps(seen))
+    run.check("empty Save: the stored story is unchanged", STORIES["madeupstory0000001"]["text"].endswith("Unsaved ending."))
+    typed(cdp, "Words again.")
+    run.check("empty Save: typing clears the error", value(cdp, "document.getElementById('story-error').hidden && !document.getElementById('story').hasAttribute('aria-invalid')"))
+    cdp.value("localStorage.clear()")
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -225,6 +308,8 @@ def main():
         for d in ("Page", "Runtime"):
             cdp.call(d + ".enable")
         flow(cdp, base)
+        saved_story(cdp, base)
+        STORIES.clear()
         two_stories(cdp, base, False)
         two_stories(cdp, base, True)
         background_upload(cdp, base)

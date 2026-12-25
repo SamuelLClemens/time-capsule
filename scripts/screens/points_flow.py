@@ -148,6 +148,7 @@ def flow(cdp, base):
     story_flow.open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
     story_flow.open_page(cdp, base, f"entry?id={EID}")
+    story_flow.change(cdp, "fold--ai", "fold--versions")
     run.check("points: the button is offered for a saved story", "Check a few points" in text(cdp, ".ai") and "Nothing changes unless you say yes" in text(cdp, ".ai"))
     run.check("consent: before a tap the page asks for no points", not posts("/api/suggestions"), str(SEEN))
     interview_flow.axe_clean(cdp, "the story screen with the points button")
@@ -188,6 +189,7 @@ def flow(cdp, base):
     FLAGS["stale"] = True
     story_flow.open_page(cdp, base, f"entry?id={EID}")
     cdp.sleep(600)
+    run.check("resume: the story with an open point opens at the writing screen, its helper unfolded", cdp.value("!!document.getElementById('story') && document.querySelector('.fold--ai').open && !document.querySelector('.storyread')"))
     run.check("resume: a point left open from an earlier visit is shown again, with no new request for points", "Was it 1962 or 1963" in text(cdp, ".ai__proposal") and not [1 for m, p, b in SEEN if m == "POST" and p == "/api/suggestions" and b.get("entry_id") == EID][1:])
     tap(cdp, "1963")
     cdp.sleep(700)
@@ -280,6 +282,7 @@ def flow(cdp, base):
     cdp.call("Page.navigate", url=f"{base}/?lang=he#entry?id={EID}")
     run.wait_ready(cdp, base)
     cdp.sleep(700)
+    story_flow.change(cdp, "fold--ai")
     run.check("hebrew: the points button is in Hebrew", "בדוק כמה נקודות" in text(cdp, ".ai"), text(cdp, ".ai")[:80])
     measure(cdp, "hebrew story screen with points")
 
