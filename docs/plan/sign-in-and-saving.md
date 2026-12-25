@@ -42,12 +42,11 @@ way: point `migrations_dir` at a scratch folder that holds the files up to the o
 - Auth0 free plan and Google sign-in: $0 (`../research/auth-providers.md`; limits ESTIMATED, check at sign-up).
 - Auth0 says its Google test keys are not for production, so step 4 needs the owner's own Google OAuth
   client ([Auth0 docs](https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/devkeys), one source).
-- Email codes need a separate sender. Resend Free is the recorded $0 option (`../research/email-providers.md`).
-- D1, R2 and Pages: free tiers (`costs.md`). The planned AI model key is paid: open question 3.
+- D1, R2 and Pages: free tiers (`costs.md`). The planned AI model key is paid: the AI parts stay off.
 
-## Open questions (sent to the owner through the CEO, 2026-12-25)
-1. Sign-in: Google only, or also email codes? Recommended: Google only, if every tester has a Google
-   account. Both can give one person two accounts.
-2. Live migrations: keep one yes for each file? Recommended: keep it, with step 2.
-3. AI parts (interview, story writer) at $0: recommended: leave them off until step 6, then compare free
-   tiers before any paid key.
+## Owner answers (2026-12-25, form in the CEO session)
+1. Sign-in: Google only.
+2. Live migrations: one yes for each file; step 2 prepares one change at a time. No yes given for any file yet.
+3. AI parts (interview, story writer): off for now, $0.
+
+To check in B4-LIVE-SIGNIN: the app's sign-in texts do not promise an email code.

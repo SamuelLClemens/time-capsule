@@ -19,6 +19,7 @@
 - Free tiers only ($0).
 - 3 to 5 family members try it when all is built (chosen against the advice to test first).
 - be4now is one of the two projects worked on now.
+- Sign-in is Google only. Live migrations: one yes for each file. AI parts off for now ($0).
 
 ## Owner answers of 2026-12-08 (B4-PRIVACY)
 - L1 and L2: a direction, not final wording. Model be4now on Signal's privacy practice and on what is best and
