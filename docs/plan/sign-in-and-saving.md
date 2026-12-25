@@ -12,7 +12,7 @@ Read from the repository on 2026-12-25; no live database was queried.
 | 2 | **B4-MIGRATE-ONE**: apply one migration file at a time, proven on a local D1 | Claude | a written procedure applies 0003 alone to a local database that holds 0001 and 0002, records its name, and a second run adds nothing |
 | 3 | Live migrations 0003 to 0008, in order, one yes each | owner yes, Claude prepares | each file applied and confirmed by the command's own output |
 | 4 | Sign-in provider and variables, **Production only** (`../OWNER-STEPS.md` Part 4) | owner | `/api/auth/status` answers `available: true` |
-| 5 | **B4-LIVE-SIGNIN**: check on the real tenant | Claude and owner | round trip on a phone and a desktop; an address not on the list is refused; a story saved on one device shows on the other; sign out leaves nothing on the device |
+| 5 | **B4-LIVE-SIGNIN**: check on the real tenant | Claude and owner | round trip on a phone and a desktop; an address not on the list is refused; a story saved on one device shows on the other; sign out leaves nothing of that account on the device (words written signed out stay) |
 | 6 | The rest of the whole plan | Claude | `../PLAN.md` build order (20, 21, 22, then 11 to 19, 23 to 25), after a10 photo Undo and timeline and the year-only date fix |
 
 Step 3 comes before step 4: without `0004_rate_limits.sql` the sign-in routes fail closed (503), although
