@@ -6,6 +6,7 @@ only: never commit, publish or embed it.
 
 **Direction**
 - **Grounds:** cream poster paper by day and the navy night poster at night, following the device.
+  (Replaced 2026-12-25 by the owner's pick of the seaside look, `docs/plan/design-update.md`; it applies to the live screens until they are rebuilt.)
 - **Colour roles:** one sun orange is the only action colour; red means danger only.
 - **Stripes:** rust, teal, mustard and sage, never orange. Mekong measured the poster's orange stripe at
   dE00 5.3 from the action colour, so it would read as a button.

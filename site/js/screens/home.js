@@ -1,10 +1,12 @@
 /**
- * Home: the logo and the app name with the account state and Sign in, the main emblem (it opens a new story), today's
- * question, the story count with a cover (an example until there is a story), a three-step first-run explainer, and
- * the language picker. Everything shown is true today: stories are kept on this device, and online only when signed in.
+ * Home, in the seaside look: the app name and line with the account state and Sign in, today's question, the main
+ * button (it opens a new story) with the other ways in as boxes, then the story count with a cover (an example
+ * until there is a story), a three-step first-run explainer, and the language picker. Everything shown is true
+ * today: stories are kept on this device, and online only when signed in.
  */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
-import { arrive, el, emblem, logoMark } from '../lib/ui.js';
+import { arrive, el } from '../lib/ui.js';
+import { seasideIcon, seasideScene, tide } from '../lib/scenery.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { hasHiddenWords, listDrafts, ownerlessDrafts, unsentDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
@@ -15,18 +17,16 @@ import { textSizeControl } from '../lib/textsize-control.js';
 import { applyUpdate, getVersion, updateReady } from '../lib/offline.js';
 
 /**
- * A book-cover card: a spine of the four stripe colours beside a kicker, a title and an optional line.
+ * A story card for the shelf: a kicker, a title and an optional line.
  * @param {{ kicker: string, title: string, line?: string, example?: boolean }} cover
  * @returns {HTMLElement}
  */
 function coverCard(cover) {
-  const spine = el('span', { class: 'cover__spine', 'aria-hidden': 'true' }, ['rust', 'teal', 'mustard', 'sage'].map((c) => el('span', { class: `cover__stripe cover__stripe--${c}` })));
-  const body = el('div', { class: 'cover__body' }, [
+  return el('div', { class: `cover${cover.example ? ' cover--example' : ''}` }, [
     el('p', { class: 'cover__kicker' }, [cover.kicker]),
-    el('p', { class: 'cover__title' }, [cover.title]),
-    ...(cover.line ? [el('p', { class: 'cover__line' }, [cover.line])] : []),
+    el('p', { class: 'cover__title', dir: 'auto' }, [cover.title]),
+    ...(cover.line ? [el('p', { class: 'cover__line', dir: 'auto' }, [cover.line])] : []),
   ]);
-  return el('div', { class: `cover${cover.example ? ' cover--example' : ''}` }, [spine, body]);
 }
 
 /**
@@ -59,7 +59,6 @@ function fillShelf(shelf, latest) {
   shelf.replaceChildren(
     coverCard({ kicker: formatDate(latest.date, getLanguage()), title: firstWords(latest.text) }),
     el('p', { class: 'shelf__count' }, [t('home.progress'), ' ', el('strong', {}, [`${latest.count}${latest.more ? '+' : ''}`])]),
-    el('a', { class: 'btn', href: '#timeline' }, [t('home.mine')]),
   );
   shelf.dataset.state = 'has';
 }
@@ -85,10 +84,8 @@ function explainer() {
  * @returns {Promise<void>}
  */
 export async function render(root, options = {}) {
-  const start = el('a', { class: 'emblem', href: '#entry' }, [
-    el('span', { class: 'emblem__art' }, [emblem()]),
-    el('span', { class: 'emblem__label' }, [t('home.start')]),
-  ]);
+  const start = el('a', { class: 'emblem', href: '#entry' }, [seasideIcon('mic'), el('span', {}, [t('home.start')])]);
+  const box = (/** @type {Record<string, string>} */ attrs, /** @type {string} */ icon, /** @type {string} */ label) => el('a', { ...attrs, class: `btn${attrs.class ? ` ${attrs.class}` : ''}` }, [seasideIcon(icon), label]);
 
   // The question of the day, and the way back to words typed but not yet saved online.
   const q = todaysQuestion();
@@ -98,7 +95,8 @@ export async function render(root, options = {}) {
     el('a', { class: 'btn', href: `#entry?ask=${q}` }, [t('ask.answer')]),
   ]);
   const unsent = unsentDrafts()[0];
-  const keep = unsent ? el('a', { class: 'btn', href: `#entry?id=${encodeURIComponent(unsent.id)}` }, [t('home.continue')]) : null;
+  const keep = unsent ? box({ class: 'boxes__wide', href: `#entry?id=${encodeURIComponent(unsent.id)}` }, 'pencil', t('home.continue')) : null;
+  const boxes = el('div', { class: 'boxes' }, [...(keep ? [keep] : []), box({ href: '#timeline' }, 'pages', t('home.mine'))]);
 
   const picker = /** @type {HTMLSelectElement} */ (el('select', { class: 'foot__select', id: 'language' }));
   for (const lang of listLanguages()) {
@@ -140,27 +138,29 @@ export async function render(root, options = {}) {
   update.addEventListener('click', applyUpdate);
   window.addEventListener('tc:update-ready', () => { update.hidden = false; }, { once: true });
 
+  const land = el('div', { class: 'seaside__land' }, [start, boxes]);
   root.replaceChildren(
-    el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
-    el('div', { class: 'page' }, [
-      el('div', { class: 'frame' }, [
-        el('div', { class: 'frame__inner' }, [
-          el('header', { class: 'masthead' }, [
-            el('h1', { class: 'masthead__title masthead__title--logo' }, [el('span', { class: 'masthead__mark' }, [logoMark()]), t('app.name')]),
-            el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
-            account,
-          ]),
-          el('div', { class: 'stripes', 'aria-hidden': 'true' }),
-          el('main', { id: 'main', class: 'stage stage--home' }, [start, ...(keep ? [keep] : []), card, shelf, first.node, legal]),
-          el('footer', { class: 'foot' }, [
-            el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
-            picker,
-            el('p', { class: 'foot__label foot__textsize' }, [t('foot.textsize')]),
-            textSizeControl(t('foot.textsize')),
-            version,
-            update,
-          ]),
+    el('div', { class: 'seaside' }, [
+      el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
+      el('main', { id: 'main', class: 'seaside__main' }, [
+        el('header', { class: 'masthead' }, [
+          el('h1', { class: 'masthead__title' }, [t('app.name')]),
+          el('p', { class: 'masthead__tagline' }, [t('app.tagline')]),
+          account,
         ]),
+        card,
+        seasideScene(),
+        land,
+        tide(),
+        el('div', { class: 'seaside__below' }, [shelf, first.node, legal]),
+      ]),
+      el('footer', { class: 'foot' }, [
+        el('label', { class: 'foot__label', for: 'language' }, [t('language.label')]),
+        picker,
+        el('p', { class: 'foot__label foot__textsize' }, [t('foot.textsize')]),
+        textSizeControl(t('foot.textsize')),
+        version,
+        update,
       ]),
     ]),
   );
@@ -173,7 +173,7 @@ export async function render(root, options = {}) {
       state.replaceChildren(t('signin.as'), ' ', el('bdi', {}, [me.data.user.email]));
       signin.textContent = t('home.account');
       first.third.textContent = t('home.explain.s3In');
-      card.after(el('a', { class: 'btn', id: 'trips', href: '#collections' }, [t('home.trips')]));
+      boxes.append(box({ id: 'trips', href: '#collections' }, 'trip', t('home.trips')));
       const ask = claimPanel(me.data.user, ownerlessDrafts().filter((d) => !d.declined?.includes(me.data.user.id)), () => render(root));
       if (ask && start.isConnected) start.before(ask);
       const list = await listEntries({ profile: me.data.profiles[0]?.id, limit: 100 });
@@ -189,7 +189,7 @@ export async function render(root, options = {}) {
   });
   // "Talk with me" appears only when the interviewer is switched on and the person is signed in.
   interviewStatus().then((res) => {
-    if (res.ok && res.data.available && !document.getElementById('talk')) card.after(el('a', { class: 'btn', id: 'talk', href: '#interview' }, [t('home.talk')]));
+    if (res.ok && res.data.available && !document.getElementById('talk')) boxes.prepend(box({ id: 'talk', href: '#interview' }, 'talk', t('home.talk')));
   });
   if (options.focusLanguage) picker.focus();
 }

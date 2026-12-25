@@ -25,6 +25,13 @@ PAIRS = [
     ("sun", "surface", GRAPHIC), ("star", "surface", GRAPHIC),
     ("stripe-rust", "surface", GRAPHIC), ("stripe-teal", "surface", GRAPHIC),
     ("stripe-mustard", "surface", GRAPHIC), ("stripe-sage", "surface", GRAPHIC),
+    # Seaside look (rebuilt screens).
+    ("seaside-ink", "seaside-sky", TEXT), ("seaside-ink", "seaside-sheet", TEXT),
+    ("seaside-soft", "seaside-sky", TEXT), ("seaside-soft", "seaside-sheet", TEXT),
+    ("seaside-on-action", "seaside-action", LARGE),
+    ("seaside-halo", "seaside-land", GRAPHIC),     # the ring round the main button
+    ("seaside-window", "seaside-land", GRAPHIC),   # focus ring on the green land
+    ("seaside-box-line", "seaside-sheet", GRAPHIC),
 ]
 
 

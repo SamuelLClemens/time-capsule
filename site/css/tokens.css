@@ -6,6 +6,16 @@
   font-display: swap;
 }
 
+/* Hebrew letters only (subset of Rubik, OFL, licence beside it). Latin and digits stay in Jost. */
+@font-face {
+  font-family: "Rubik Hebrew";
+  src: url("/fonts/rubik-hebrew.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0591-05F4, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
 /* Every colour, size, space, radius and duration lives here; no other file holds a raw value.
    Day is the default and night follows the device. Contrast ratios and sources: docs/plan/design.md. */
 :root {
@@ -75,6 +85,42 @@
   --stripe-height: 0.5rem;
   --plot-number: 15px;            /* numbers on the trip plot, in the drawing's own units (it scales as a picture) */
 
+  /* Seaside look (owner pick 2026-12-25, docs/plan/design-update.md); rebuilt screens only. Day. */
+  --seaside-sky: #BFE0EE;
+  --seaside-sheet: #FFFFFF;
+  --seaside-ink: #14213D;
+  --seaside-soft: #22304C;
+  --seaside-action: #E8632A;
+  --seaside-on-action: #14213D;
+  --seaside-edge: #14213D;
+  --seaside-halo: #FFFFFF;
+  --seaside-land: #1F5C46;
+  --seaside-sea: #0B5C6B;
+  --seaside-wave: #BFE0EE;
+  --seaside-path: #BFE0EE;
+  --seaside-sun: #E8632A;
+  --seaside-glow: #F7A63C;
+  --seaside-window: #FFD84A;
+  --seaside-wall: #FFFFFF;
+  --seaside-roof: #14213D;
+  --seaside-line: #14213D;
+  --seaside-box-line: #14213D;
+  --seaside-font: "Jost", "Rubik Hebrew", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+  --seaside-max: 64rem;
+  --seaside-gutter: 1.5rem;
+  --seaside-headline: min(2.65rem, 14vw, 72px);
+  --seaside-scene: clamp(190px, 22vw, 320px);   /* the art does not grow with the text size */
+  --seaside-overlap: clamp(138px, calc(20em - 294px), 188px);                     /* how far the question sits above the foot of the scene */
+  --seaside-overlap-narrow: 172px;
+  --seaside-ask-inset: clamp(40px, calc(100% - 11em), 132px);
+  --seaside-tail: 52px;
+  --seaside-tide: 28px;
+  --seaside-radius: 8px;
+  --seaside-bubble-radius: 30px;
+  --seaside-arch: 30px;
+  --seaside-edge-width: 3px;
+  --seaside-main-height: 6rem;
+
   /* Motion and focus */
   --motion: 200ms;
   --focus-width: 0.25rem;
@@ -102,5 +148,24 @@
     --stripe-teal: #40A8AF;
     --stripe-mustard: #F5C26F;
     --stripe-sage: #95A430;
+    --seaside-sky: #0F1B3D;
+    --seaside-sheet: #1B2A55;
+    --seaside-ink: #F4F7FF;
+    --seaside-soft: #D3DCF2;
+    --seaside-action: #FF8A4C;
+    --seaside-on-action: #0F1B3D;
+    --seaside-edge: #0F1B3D;
+    --seaside-halo: #F4F7FF;
+    --seaside-land: #163327;
+    --seaside-sea: #12345A;
+    --seaside-wave: #7CC7D6;
+    --seaside-path: #5F8296;
+    --seaside-sun: #D05C33;
+    --seaside-glow: #E0923A;
+    --seaside-window: #FFE680;
+    --seaside-wall: #1B2A55;
+    --seaside-roof: #0F1B3D;
+    --seaside-line: #7CC7D6;
+    --seaside-box-line: #7CC7D6;
   }
 }

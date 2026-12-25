@@ -93,7 +93,7 @@ docs/research/              naming and competitors;  docs/HANDOFF.md  last sessi
   controls or contrast.
 
 ## Design: the retro space-age poster
-- Cream poster paper by day, the navy night poster at night (follows the device). Tokens: `docs/plan/design.md`.
+- Cream poster paper by day, the navy night poster at night (follows the device). Tokens: `docs/plan/design.md`. (Replaced 2026-12-25 by the seaside pick, `docs/plan/design-update.md`, for rebuilt screens.)
 - One sun orange (#E8632A) is the only action colour; red means danger only; the stripes are rust, teal,
   mustard and sage, never orange.
 - Motifs: the round emblem button with the stripe arc and four-point stars, a thin poster frame, stripe bands.
