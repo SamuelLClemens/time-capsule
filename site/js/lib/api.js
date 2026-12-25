@@ -55,6 +55,17 @@
  * @typedef {{ ok: true, status: number, data: T } | { ok: false, status: number, data: null, error?: string }} ApiResult
  */
 
+/** The account this page is showing. Every write names it, so a page left behind by a switch cannot write to another. */
+let pageAccount = /** @type {string | null} */ (null);
+
+/**
+ * @param {string | null} id  The account this page now shows.
+ * @returns {void}
+ */
+export function actAs(id) {
+  pageAccount = id;
+}
+
 /**
  * Send one request. Status 0 means the server could not be reached.
  * @template T
@@ -65,6 +76,7 @@
  * @returns {Promise<ApiResult<T>>}
  */
 async function call(method, path, body, owner) {
+  const as = owner || (method === 'GET' ? null : pageAccount);
   try {
     /** @type {RequestInit} */
     const init = { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
@@ -72,7 +84,7 @@ async function call(method, path, body, owner) {
       init.body = JSON.stringify(body);
       init.headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
     }
-    if (owner) init.headers = { .../** @type {Record<string, string>} */ (init.headers), 'X-Account': owner };
+    if (as) init.headers = { .../** @type {Record<string, string>} */ (init.headers), 'X-Account': as };
     const res = await fetch(path, init);
     if (!res.ok) {
       const failure = await res.json().catch(() => null);
@@ -262,7 +274,7 @@ export async function uploadPhoto(photo, owner) {
       form.set('lng', photo.place.lng.toFixed(5));
     }
     form.set('file', photo.blob, 'photo.jpg');
-    const res = await fetch('/api/media', { method: 'POST', body: form, credentials: 'same-origin', headers: owner ? { 'X-Account': owner } : {} });
+    const res = await fetch('/api/media', { method: 'POST', body: form, credentials: 'same-origin', headers: owner || pageAccount ? { 'X-Account': String(owner || pageAccount) } : {} });
     if (!res.ok) return { ok: false, status: res.status, data: null };
     return { ok: true, status: res.status, data: await res.json() };
   } catch {

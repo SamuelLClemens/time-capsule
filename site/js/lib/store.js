@@ -10,7 +10,7 @@
  * (private mode, a full disk); then drafts live in memory for this visit and `isDurable()` says so.
  */
 import { accountId, checkAccount, forgetAccount, lastAccountId } from './account.js';
-import { createEntry, updateEntry } from './api.js';
+import { createEntry, getEntry, updateEntry } from './api.js';
 import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
 
 /**
@@ -144,7 +144,8 @@ function allDrafts() {
  * @returns {boolean}  True when the person here may see it: their own, or words that belong to nobody.
  */
 function visible(d) {
-  return !d.owner || d.owner === accountId();
+  // An ownerless change to a story (from an earlier version) stays hidden until syncDrafts() finds whose it is.
+  return d.owner ? d.owner === accountId() : d.kind !== 'edit';
 }
 
 /**
@@ -180,7 +181,7 @@ export function listDrafts() {
 export function saveDraft(draft) {
   const doc = load();
   const old = doc.drafts[draft.id];
-  const owner = old ? old.owner ?? null : accountId();
+  const owner = old?.owner || (draft.kind === 'edit' ? lastAccountId() : old ? null : accountId());
   const stored = { ...draft, owner, ...(old?.declined ? { declined: old.declined } : {}), rev: (old?.rev ?? 0) + 1, savedAt: Date.now() };
   doc.drafts[draft.id] = stored;
   persist();
@@ -199,7 +200,7 @@ export function removeDraft(id) {
 
 /** @returns {Draft[]}  Words that belong to nobody, to be offered to the signed-in person. */
 export function ownerlessDrafts() {
-  return allDrafts().filter((d) => !d.owner && d.text.trim() !== '');
+  return allDrafts().filter((d) => !d.owner && d.kind !== 'edit' && d.text.trim() !== '');
 }
 
 /**
@@ -294,6 +295,20 @@ async function upload(draft) {
 }
 
 /**
+ * An ownerless change to a story belongs to whoever can open that story.
+ * @returns {Promise<void>}
+ */
+async function adoptEdits() {
+  for (const { id } of allDrafts().filter((d) => !d.owner && d.kind === 'edit')) {
+    const who = await checkAccount();
+    if (who.status !== 'in' || !(await getEntry(id)).ok) continue;
+    const d = load().drafts[id];
+    if (d && !d.owner) d.owner = who.id;
+    persist();
+  }
+}
+
+/**
  * Upload every pending draft, one at a time, in the order they were saved. Calls queue up, so two never overlap.
  * Dispatches "tc:synced" on the window when anything reached the server.
  * @returns {Promise<Record<string, SyncResult>>}  The outcome per draft id.
@@ -302,6 +317,7 @@ export function syncDrafts() {
   const run = /** @type {Promise<Record<string, SyncResult>>} */ ((queue ?? Promise.resolve()).then(async () => {
     /** @type {Record<string, SyncResult>} */
     const results = {};
+    await adoptEdits();
     const waiting = allDrafts().filter((d) => d.state === 'pending' && !d.error).reverse();
     for (const { id } of waiting) {
       // Asked before every upload: the account may have changed since the words were written.
@@ -388,6 +404,10 @@ export async function clearPersonalData() {
  * @returns {void}
  */
 export function initStore() {
+  window.addEventListener('storage', (event) => {
+    const { key } = /** @type {StorageEvent} */ (event);
+    if (key === KEY || key === null) memory = null;
+  });
   load();
   syncDrafts();
   initPhotoQueue();

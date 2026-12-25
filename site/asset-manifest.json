@@ -18,8 +18,8 @@
   "icons/logo.svg": "bc0960eebdf0",
   "index.html": "caab9ba1aa9b",
   "js/app.js": "366bcd89e9a0",
-  "js/lib/account.js": "dd2316b595ee",
-  "js/lib/api.js": "48f9a2353c36",
+  "js/lib/account.js": "635400a99075",
+  "js/lib/api.js": "a6ac83701883",
   "js/lib/ask.js": "36ac56c8ab4c",
   "js/lib/availability.js": "a84341062dfa",
   "js/lib/dates.js": "3be13124fb1f",
@@ -28,10 +28,10 @@
   "js/lib/listen.js": "f17dacea01d7",
   "js/lib/mark.js": "20df48fba0ab",
   "js/lib/offline.js": "a1c1826b0558",
-  "js/lib/photo-queue.js": "339645bf588c",
+  "js/lib/photo-queue.js": "d7d8b2ad4141",
   "js/lib/photos.js": "2ab2b8c66179",
   "js/lib/speak.js": "982a904194aa",
-  "js/lib/store.js": "c99629f18fc6",
+  "js/lib/store.js": "fae7eb6f134b",
   "js/lib/textsize-control.js": "c0de41db4624",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
@@ -41,7 +41,7 @@
   "js/screens/account-delete.js": "532b5f71318f",
   "js/screens/account.js": "8d6909f55ba1",
   "js/screens/collections.js": "79827f439605",
-  "js/screens/entry-photos.js": "c6a0c1e48fbe",
+  "js/screens/entry-photos.js": "ce595514ff63",
   "js/screens/entry.js": "22554c744dde",
   "js/screens/home.js": "bfaa9c666603",
   "js/screens/interview-notes.js": "ff4a774420b2",
@@ -56,5 +56,5 @@
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "926276e80e3c"
+ "version": "99f18e705d70"
 }

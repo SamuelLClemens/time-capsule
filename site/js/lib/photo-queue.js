@@ -69,10 +69,11 @@ async function run(mode, make) {
 /**
  * Keep a photo on this device until it can be uploaded.
  * @param {Omit<QueuedPhoto, 'queuedAt'|'owner'>} photo
+ * @param {string | null} [owner]  The account that chose it.
  * @returns {Promise<boolean>}  True when it is kept.
  */
-export async function queuePhoto(photo) {
-  const done = await run('readwrite', (s) => s.put({ ...photo, owner: lastAccountId(), queuedAt: Date.now() }));
+export async function queuePhoto(photo, owner = lastAccountId()) {
+  const done = await run('readwrite', (s) => s.put({ ...photo, owner, queuedAt: Date.now() }));
   if (done === null) return false;
   try { await navigator.storage?.persist?.(); } catch { /* a refusal changes nothing */ }
   return true;
