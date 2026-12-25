@@ -20,6 +20,7 @@ import os
 import socket
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -90,8 +91,14 @@ class Stub(run.Handler):
 def signed(cdp, base, who, hash_="home"):
     """Arrive as after the provider's redirect (or as after a session ended, when who is None)."""
     STATE["who"], STATE["down"] = who, False
-    open_page(cdp, base, hash_)
-    cdp.sleep(500)
+    for _ in range(5):
+        try:
+            open_page(cdp, base, hash_)
+            cdp.sleep(500)
+            return
+        except RuntimeError:  # another account arrived: the app restarts the page once (lib/account.js)
+            time.sleep(0.5)
+    raise RuntimeError("the page kept restarting")
 
 
 def reset(cdp, base, who):

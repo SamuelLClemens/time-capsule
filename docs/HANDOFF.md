@@ -50,6 +50,10 @@
 2. Slice 12 map: plain SVG points for part 1 (recommended); a real basemap needs a licence and 3 sources.
 3. New name from five (recommended TellBeacon). AI key: waits (AI is off).
 
+## Checks before the push (2026-12-25)
+All browser suites, local API tests (248 of 248) and guards pass. Twice in two extra runs, `axe_test` audited a
+screen before it had drawn (a different screen each time, under high load): if it recurs, fix `run.wait_ready`.
+
 ## Next session prompt
 > First **B4-SCREEN-AWAKE** (`docs/plan/screen-awake.md`, owner request), then the prompt below.
 

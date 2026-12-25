@@ -116,5 +116,18 @@ const old = JSON.parse(mem.get('tc.drafts'));
 old.drafts.v1 = { ...draft('v1', 'edit', 'unsent change'), owner: null, rev: 1, savedAt: 1 };
 otherTab('tc.drafts', JSON.stringify(old));
 check('an earlier unsent change is brought back when its story opens', store.adoptDraft('v1')?.text === 'unsent change' && drafts().v1.owner === 'A');
+check('it is still brought back when the upload queue found its owner first', store.adoptDraft('v1')?.text === 'unsent change');
+
+for (const [n, late] of [['1', false], ['2', true]]) {
+  forgetAccount();
+  user = 'A';
+  await checkAccount();
+  mem.delete('tc.account'); // A signs out in another tab
+  if (late) mem.set('tc.account', JSON.stringify({ id: 'B', in: true })); // B is in before this page hears of it
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'tc.account', newValue: null }));
+  mem.set('tc.account', JSON.stringify({ id: 'B', in: true }));
+  store.saveDraft(draft(`out${n}`, 'new', 'typed on the page left behind'));
+  check(`after a sign-out elsewhere (${n}), new words belong to nobody`, drafts()[`out${n}`].owner === null);
+}
 
 process.exit(failed ? 1 : 0);

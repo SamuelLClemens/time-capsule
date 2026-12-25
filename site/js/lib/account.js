@@ -57,6 +57,7 @@ export function writerId() {
     ended = !now.in;
     return ended ? null : shown;
   }
+  if (shown && !now) ended = true; // signed out in another tab
   return ended ? null : shown; // after an ended session, whoever types next may be the newcomer: ask them later
 }
 
@@ -174,6 +175,7 @@ function restart() {
 globalThis.window?.addEventListener('storage', (event) => {
   if (/** @type {StorageEvent} */ (event).key !== KEY) return;
   const now = read();
-  if (now && now.id === shown && !now.in) ended = true;
+  // A sign-out elsewhere counts even when another account has signed in before this page hears of it.
+  if (shown && (/** @type {StorageEvent} */ (event).newValue === null || !now || (now.id === shown && !now.in))) ended = true;
   if ((now?.id ?? null) !== shown) restart();
 });

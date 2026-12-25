@@ -166,14 +166,17 @@ export function getDraft(id) {
 /**
  * The server has just given this story to the person here, so an unsent change from an earlier version is theirs.
  * @param {string} id  An entry id.
- * @returns {Draft | undefined}  That change, now owned.
+ * @returns {Draft | undefined}  That change, owned by this person.
  */
 export function adoptDraft(id) {
   const d = load().drafts[id];
   const owner = lastAccountId();
-  if (!d || d.owner || d.kind !== 'edit' || !owner) return undefined;
-  d.owner = owner;
-  persist();
+  // syncDrafts() may have found the owner while the story was loading: it is still this person's change.
+  if (!d || d.kind !== 'edit' || !owner || (d.owner && d.owner !== owner)) return undefined;
+  if (!d.owner) {
+    d.owner = owner;
+    persist();
+  }
   return d;
 }
 

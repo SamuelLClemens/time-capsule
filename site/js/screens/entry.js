@@ -55,11 +55,14 @@ export async function render(root) {
   let notice = kept ? t('entry.kept') : '';
 
   if (asked && !(kept && kept.kind === 'new')) {
+    // A change from an earlier version, copied now: it may be uploaded and removed while the story is still loading.
+    const found = kept ? undefined : heldDraft(id);
+    const unsent = found?.kind === 'edit' && !found.owner ? { ...found } : undefined;
     const res = await getEntry(id);
     if (res.ok) {
       onServer = true;
       serverText = res.data.text;
-      const earlier = kept ? undefined : adoptDraft(id);
+      const earlier = kept ? undefined : adoptDraft(id) ?? unsent;
       if (earlier) { kept = earlier; saved = true; date = earlier.date; text = earlier.text; notice = t('entry.kept'); }
       if (!kept) { date = res.data.occurred_at; text = res.data.text; }
     } else if (res.status === 401 && !kept) {
