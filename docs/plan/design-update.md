@@ -20,3 +20,9 @@ I want to use gemini and gpt the way we have and council this the way we have an
 
 Keep the accessibility floor in `CLAUDE.md`. Jost has no Hebrew, so each direction names a Hebrew face.
 Scores and critiques stay out of this repository (`/Users/zim/HQ/outside` or workspace `reports/`).
+
+## Quality rule (relayed by the CEO chat, 2026-12-25)
+The owner, word for word, in the CEO chat: "I want to make sure we are using the right tools to make
+everything look the most realistic and most impressive / In general I want our work to look like a human
+made it always". The CEO chat's reading: before every visual or text change check the tool-radar design
+drawers, have a fresh critic hunt for AI tells, and run `unslop` on shipped text.
