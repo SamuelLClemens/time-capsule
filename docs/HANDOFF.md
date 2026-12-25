@@ -12,7 +12,8 @@
 - Bedtime stories: backlog only, `plan/bedtime-stories.md` (verdict: change, not now).
 - Old be4now chat (50965715), still open: "Sign in to keep it safe online" shows while sign-in is off; the fun and
   psychology scores are not done; B4U-1 to B4U-6 are in the workspace `reports/owner-desk-2026-12-17.md`.
-- The year-only date fix is written only in the main checkout's uncommitted `plan/ideas.md`. Keep that file and the stash.
+- The three owner notes of 2026-12-20 to 23 (full translation; on-device speech dropped; year-only date rule, not built)
+  are now in `plan/ideas.md` (this PR). Keep the stash in the main checkout.
 - Playbook changes: none.
 
 ## Earlier (2026-12-17)
