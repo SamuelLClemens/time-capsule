@@ -105,6 +105,12 @@
   --seaside-roof: #14213D;
   --seaside-line: #14213D;
   --seaside-box-line: #14213D;
+  --seaside-accent-text: #6E2A07;
+  --seaside-teal-text: #084441;
+  --seaside-danger-text: #7D0A28;
+  --seaside-danger-fill: #9B0E33;
+  --seaside-danger-label: #FFFFFF;
+  --seaside-hairline: #4E6A85;
   --seaside-font: "Jost", "Rubik Hebrew", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --seaside-max: 64rem;
   --seaside-gutter: 1.5rem;
@@ -167,5 +173,11 @@
     --seaside-roof: #0F1B3D;
     --seaside-line: #7CC7D6;
     --seaside-box-line: #7CC7D6;
+    --seaside-accent-text: #FFB58A;
+    --seaside-teal-text: #7FDCD6;
+    --seaside-danger-text: #FFB8C2;
+    --seaside-danger-fill: #FF9AAA;
+    --seaside-danger-label: #0F1B3D;
+    --seaside-hairline: #7A8BB5;
   }
 }

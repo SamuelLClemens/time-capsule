@@ -13,8 +13,9 @@ import { accountId } from '../lib/account.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { createPauseWatcher, heardCommand } from '../lib/listen.js';
 import { speak, stopSpeaking, canSpeak } from '../lib/speak.js';
+import { land, seasideScreen } from '../lib/seaside.js';
 import { newEntryId } from '../lib/store.js';
-import { button, el, screen, statusLine } from '../lib/ui.js';
+import { button, el, statusLine } from '../lib/ui.js';
 import { canDictate, createDictation, joinSpoken, typedOnly } from '../lib/voice.js';
 import { awakeNotice, speakerFor } from '../lib/voice-ui.js';
 import { activeId, choice, endPanel, helpPanel, messagePanel, pauseOptions, pausePanel, readDraft, readPrefs, setActiveId, startPanel, writeDraft, writePrefs } from './interview-panels.js';
@@ -31,7 +32,7 @@ const DRAFT_AFTER = 3;
  * @returns {Promise<void>}
  */
 export async function render(root) {
-  const show = (/** @type {HTMLElement[]} */ parts) => screen(root, t('interview.title'), parts, { wide: true, skip: t('nav.skip') });
+  const show = (/** @type {HTMLElement[]} */ parts) => seasideScreen(root, t('interview.title'), parts, { skip: t('nav.skip') });
   const available = await interviewStatus();
   if (!available.ok && available.status === 401) { show([el('p', { class: 'status' }, [t('interview.signedOut')]), el('a', { class: 'btn btn--primary', href: '#signin' }, [t('home.signin')])]); return; }
   if (available.ok && !available.data.available) { show(messagePanel('off')); return; }
@@ -352,11 +353,12 @@ function session(root, id, turns, resumed) {
     panelHost,
     el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'itv-answer' }, [t('interview.answerLabel')]), box]),
     modeButton, awake.line,
-    el('div', { class: 'itv__row' }, [doneBtn, moreBtn, nextBtn, pauseBtn, stopBtn]),
+    status,
+    land([doneBtn, el('div', { class: 'boxes' }, [moreBtn, nextBtn, pauseBtn, stopBtn])]),
     draftBtn, draftHost,
-    status, settings, listHeading, list,
+    settings, listHeading, list,
   );
-  screen(root, t('interview.title'), [area], { wide: true, skip: t('nav.skip') });
+  seasideScreen(root, t('interview.title'), [area], { skip: t('nav.skip') });
   window.addEventListener('hashchange', () => {
     document.removeEventListener('visibilitychange', onReturn);
     awake.release();

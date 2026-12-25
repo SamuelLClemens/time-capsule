@@ -6,6 +6,7 @@
 import { slotKey } from '../lib/account.js';
 import { t } from '../lib/i18n.js';
 import { PAUSE_CHOICES, cleanPause } from '../lib/listen.js';
+import { land } from '../lib/seaside.js';
 import { button, el } from '../lib/ui.js';
 
 const PREFS = 'tc.interviewPrefs';
@@ -175,7 +176,7 @@ export function endPanel(answers, onSave) {
   return [
     el('h2', { class: 'section-title' }, [t('interview.endTitle')]),
     el('p', {}, [t('interview.endBody')]),
-    ...(answers ? [el('p', { class: 'itv__text' }, [answers]), save] : []),
+    ...(answers ? [el('p', { class: 'itv__text' }, [answers]), land([save])] : []),
     el('div', { id: 'itv-note', 'aria-live': 'polite' }),
     el('p', { class: 'status', role: 'status', id: 'itv-end-status' }),
     el('a', { class: 'btn', href: '#home' }, [t('interview.home')]),

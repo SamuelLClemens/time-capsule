@@ -32,6 +32,11 @@ PAIRS = [
     ("seaside-halo", "seaside-land", GRAPHIC),     # the ring round the main button
     ("seaside-window", "seaside-land", GRAPHIC),   # focus ring on the green land
     ("seaside-box-line", "seaside-sheet", GRAPHIC),
+    ("seaside-accent-text", "seaside-sky", TEXT), ("seaside-accent-text", "seaside-sheet", TEXT),
+    ("seaside-teal-text", "seaside-sky", TEXT), ("seaside-teal-text", "seaside-sheet", TEXT),
+    ("seaside-danger-text", "seaside-sky", TEXT), ("seaside-danger-text", "seaside-sheet", TEXT),
+    ("seaside-danger-label", "seaside-danger-fill", TEXT),
+    ("seaside-hairline", "seaside-sky", GRAPHIC), ("seaside-hairline", "seaside-sheet", GRAPHIC),
 ]
 
 
