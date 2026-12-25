@@ -148,10 +148,14 @@ export async function getUser(env, request) {
  * @param {Env} env  The Functions environment.
  * @param {Request} request  The incoming request.
  * @returns {Promise<User | Response>}  The user, or a 401 response.
+ * A page that sends words kept on the device names their owner in X-Account. When another account is signed in
+ * by then (a second tab), the request is refused, so the words never reach it.
  */
 export async function requireUser(env, request) {
   const user = await getUser(env, request);
-  return user || json({ error: 'signed_out' }, 401);
+  if (!user) return json({ error: 'signed_out' }, 401);
+  const expected = request.headers.get('X-Account');
+  return expected && expected !== user.id ? json({ error: 'wrong_account' }, 401) : user;
 }
 
 /**

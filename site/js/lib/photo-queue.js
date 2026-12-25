@@ -104,7 +104,7 @@ export async function flushPhotos() {
       if (p.owner && p.owner !== who.id) continue;
       // A photo with no owner goes only to a story this account can open; otherwise it is kept.
       if (!p.owner && !(await getEntry(p.entryId)).ok) continue;
-      const res = await uploadPhoto({ id: p.id, entryId: p.entryId, blob: p.blob, takenAt: p.takenAt, place: p.place });
+      const res = await uploadPhoto({ id: p.id, entryId: p.entryId, blob: p.blob, takenAt: p.takenAt, place: p.place }, p.owner || who.id);
       if (res.ok) sent += 1;
       else if (res.status === 0 || res.status === 401 || res.status === 429 || res.status >= 500) break;
       await run('readwrite', (s) => s.delete(p.id));

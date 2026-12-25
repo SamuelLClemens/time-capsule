@@ -268,13 +268,13 @@ async function upload(draft) {
       ...(draft.collection ? { collection_id: draft.collection } : {}),
       ...(draft.lat !== undefined && draft.lng !== undefined ? { lat: draft.lat, lng: draft.lng } : {}),
       ...(draft.notedAt ? { noted_at: draft.notedAt } : {}),
-    })
-    : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+    }, draft.owner)
+    : await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date }, draft.owner);
   if (draft.kind === 'new' && res.ok && res.status === 200 && typeof res.data.text === 'string'
     && (res.data.text !== draft.text || res.data.occurred_at !== draft.date)) {
     // An earlier upload of this story had already arrived, and creating it again changes nothing: send the newer words
     // as a change, or they would be dropped here as "saved".
-    res = await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date });
+    res = await updateEntry(draft.id, { text: draft.text, occurred_at: draft.date }, draft.owner);
   }
   if (res.ok) {
     const now = heldDraft(draft.id);

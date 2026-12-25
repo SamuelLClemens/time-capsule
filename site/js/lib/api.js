@@ -61,9 +61,10 @@
  * @param {string} method  GET, POST, PATCH or DELETE.
  * @param {string} path  A path under /api/.
  * @param {unknown} [body]  Sent as JSON when given.
+ * @param {string | null} [owner]  The account the content belongs to; the server refuses it under any other.
  * @returns {Promise<ApiResult<T>>}
  */
-async function call(method, path, body) {
+async function call(method, path, body, owner) {
   try {
     /** @type {RequestInit} */
     const init = { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
@@ -71,6 +72,7 @@ async function call(method, path, body) {
       init.body = JSON.stringify(body);
       init.headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
     }
+    if (owner) init.headers = { .../** @type {Record<string, string>} */ (init.headers), 'X-Account': owner };
     const res = await fetch(path, init);
     if (!res.ok) {
       const failure = await res.json().catch(() => null);
@@ -123,19 +125,21 @@ export function getEntry(id) {
 /**
  * Create an entry. The id is chosen here, so sending it again after a lost answer changes nothing.
  * @param {{ id: string, text: string, occurred_at: string, language: string, profile_id?: string, collection_id?: string, lat?: number, lng?: number, noted_at?: number }} entry  lat and lng are sent only when the person turned the place on; noted_at (seconds) is when a note made offline was written.
+ * @param {string | null} [owner]
  * @returns {Promise<ApiResult<Entry>>}
  */
-export function createEntry(entry) {
-  return call('POST', '/api/entries', entry);
+export function createEntry(entry, owner) {
+  return call('POST', '/api/entries', entry, owner);
 }
 
 /**
  * @param {string} id
  * @param {{ text?: string, occurred_at?: string }} changes
+ * @param {string | null} [owner]
  * @returns {Promise<ApiResult<Entry>>}
  */
-export function updateEntry(id, changes) {
-  return call('PATCH', entryPath(id), changes);
+export function updateEntry(id, changes, owner) {
+  return call('PATCH', entryPath(id), changes, owner);
 }
 
 /**
@@ -244,9 +248,10 @@ export function listPhotos(entryId) {
 /**
  * Upload one clean JPEG to a saved story. The photo id is chosen here, so sending it again changes nothing.
  * @param {{ id: string, entryId: string, blob: Blob, takenAt: string | null, place: { lat: number, lng: number } | null }} photo
+ * @param {string | null} [owner]
  * @returns {Promise<ApiResult<{ photo: Photo }>>}
  */
-export async function uploadPhoto(photo) {
+export async function uploadPhoto(photo, owner) {
   try {
     const form = new FormData();
     form.set('id', photo.id);
@@ -257,7 +262,7 @@ export async function uploadPhoto(photo) {
       form.set('lng', photo.place.lng.toFixed(5));
     }
     form.set('file', photo.blob, 'photo.jpg');
-    const res = await fetch('/api/media', { method: 'POST', body: form, credentials: 'same-origin' });
+    const res = await fetch('/api/media', { method: 'POST', body: form, credentials: 'same-origin', headers: owner ? { 'X-Account': owner } : {} });
     if (!res.ok) return { ok: false, status: res.status, data: null };
     return { ok: true, status: res.status, data: await res.json() };
   } catch {

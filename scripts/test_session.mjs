@@ -5,7 +5,7 @@
 import nodeCrypto from 'node:crypto';
 import { makeDb } from './fake_d1.mjs';
 import { sha256Hex } from '../functions/_lib/crypto.js';
-import { ABSOLUTE_SECONDS, IDLE_SECONDS, createSession, endSession, getUser, rotateSession } from '../functions/_lib/session.js';
+import { ABSOLUTE_SECONDS, IDLE_SECONDS, createSession, endSession, getUser, requireUser, rotateSession } from '../functions/_lib/session.js';
 
 const { sqlite, env } = makeDb();
 sqlite.exec("INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('u1','a@test.invalid','test','a','en',0), ('u2','b@test.invalid','test','b','en',0)");
@@ -83,5 +83,12 @@ check('sign-out clears the cookie and ends the session', /Max-Age=0/.test(cleare
 clock += ABSOLUTE_SECONDS + 1;
 await createSession(env, req(), 'u1');
 check('expired rows are removed when a new session starts', rows().length === 1);
+
+// Words kept on a device name their owner; another signed-in account is refused.
+const t4 = tokenOf(await createSession(env, req(), 'u2'));
+const named = (account) => new Request('https://be4now.test/api/entries', { headers: { Cookie: `__Host-session=${t4}`, ...(account ? { 'X-Account': account } : {}) } });
+const refused = await requireUser(env, named('u1'));
+check('words of one account are refused under another', refused instanceof Response && refused.status === 401);
+check('the owner itself, and a request naming nobody, pass', (await requireUser(env, named('u2'))).id === 'u2' && (await requireUser(env, named(''))).id === 'u2');
 
 process.exit(failed ? 1 : 0);

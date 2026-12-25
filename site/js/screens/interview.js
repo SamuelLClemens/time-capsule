@@ -9,6 +9,7 @@
  */
 import { createEntry, endInterview, getInterview, interviewStatus, leaveOutTurn, listNotes, makeNote, sendTurn, startInterview, writeStory } from '../lib/api.js';
 import { today } from '../lib/dates.js';
+import { accountId } from '../lib/account.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { createPauseWatcher, heardCommand } from '../lib/listen.js';
 import { speak, stopSpeaking, canSpeak } from '../lib/speak.js';
@@ -73,6 +74,7 @@ function fixedQuestion(index) {
  * @returns {void}
  */
 function session(root, id, turns, resumed) {
+  const owner = accountId(); // the story is saved only to the account that was interviewed
   const lang = getLanguage();
   const prefs = readPrefs();
   let talking = !typedOnly() && (prefs.talk === null ? canDictate() : prefs.talk && canDictate());
@@ -247,7 +249,7 @@ function session(root, id, turns, resumed) {
       host.replaceChildren(notesSection([{ id, created_at: Math.floor(Date.now() / 1000), summary: note.data.summary }], line, { id: 'itv-note-title', title: t('notes.endTitle'), hint: t('notes.endHint') }));
     };
     area.replaceChildren(...endPanel(text, async () => {
-      const made = await createEntry({ id: newEntryId(), occurred_at: today(), text, language: lang });
+      const made = await createEntry({ id: newEntryId(), occurred_at: today(), text, language: lang }, owner);
       if (made.ok) location.hash = `#entry?id=${encodeURIComponent(made.data.id)}`;
       else /** @type {HTMLElement} */ (document.getElementById('itv-end-status')).textContent = t('interview.saveFailed');
     }));
