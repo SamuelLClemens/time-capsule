@@ -81,4 +81,5 @@
 .seaside--flow .itv__answer { border: 0; border-radius: var(--seaside-radius); background: var(--surface); }
 .seaside--flow .itv__panel .itv__answer, .seaside--flow .diff__add, .seaside--flow .diff__del { background: var(--bg); }
 .seaside--flow .itv__q { font-family: var(--font-display); font-weight: 800; text-wrap: balance; }
-.seaside--flow .itv__settings summary { padding-inline: var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--seaside-radius); background: var(--surface); }
+.seaside--flow .itv__settings summary { padding: var(--space-3) var(--space-4); border: var(--frame) solid var(--border-strong); border-radius: var(--seaside-radius); background: var(--surface); }
+.seaside--flow .itv__settings[open] summary { margin-block-end: var(--space-3); }

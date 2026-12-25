@@ -5,7 +5,7 @@
   "css/entries.css": "958f16585698",
   "css/home.css": "35ce6bd86273",
   "css/interview.css": "0f71c821d478",
-  "css/seaside.css": "a74f4c1d0876",
+  "css/seaside.css": "e844ef6edac2",
   "css/tokens.css": "55a7bd1522c4",
   "css/trips.css": "981086e848ac",
   "data/i18n/en.json": "6a77249b5c2b",
@@ -62,5 +62,5 @@
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "769022aa8385"
+ "version": "bc77a1894ce7"
 }
