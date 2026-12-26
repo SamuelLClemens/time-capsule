@@ -10,7 +10,7 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "typescript": "7.0.2",
-    "wrangler": "4.174.0"
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
   }
 }
