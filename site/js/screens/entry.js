@@ -59,6 +59,7 @@ export async function render(root) {
   let saved = !!kept && (!!kept.saved || kept.state === 'pending');
   let onServer = false;
   let serverText = '';
+  let serverDate = '';
   let date = kept ? kept.date : today();
   let text = kept ? kept.text : '';
   let notice = kept ? t('entry.kept') : '';
@@ -79,6 +80,7 @@ export async function render(root) {
     if (res.ok) {
       onServer = true;
       serverText = res.data.text;
+      serverDate = res.data.occurred_at;
       storyLang = res.data.language ?? storyLang;
       const earlier = kept ? undefined : adoptDraft(id) ?? unsent;
       if (earlier) { kept = earlier; saved = true; date = earlier.date; text = earlier.text; notice = t('entry.kept'); }
@@ -178,7 +180,7 @@ export async function render(root) {
   const helper = aiSection({
     id, status,
     ensureSaved: async () => (area.value === serverText && onServer) || ((await persist()) === 'saved' && area.value === serverText),
-    adopt: async (kept) => { area.value = kept; serverText = kept; removeDraft(id); await showVersions(); },
+    hold: () => hold(),
   });
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
 
@@ -200,6 +202,26 @@ export async function render(root) {
       }
       versions.append(el('details', { class: 'version' }, [el('summary', {}, [`${label} - ${formatMoment(v.created_at, lang)}`]), ...inner]));
     }
+  };
+
+  /**
+   * Call before a request that changes the story's words goes out, then give what it returns the words of the reply.
+   * Words typed meanwhile, or before the press and never sent, stay in the box and in their draft.
+   * @returns {(words: string) => Promise<void>}
+   */
+  const hold = () => {
+    const before = serverText;
+    return async (words) => {
+      if (area.value === before) area.value = words;
+      serverText = words;
+      // The draft goes only when it holds nothing of its own; a date changed on this device stays with the new words.
+      const draft = heldDraft(id);
+      if (draft && draft.text === before) {
+        if (draft.date === serverDate) removeDraft(id);
+        else saveDraft({ ...draft, text: words });
+      }
+      await showVersions();
+    };
   };
 
   /**
@@ -235,6 +257,7 @@ export async function render(root) {
       onServer = true;
       del.hidden = false;
       serverText = sent;
+      serverDate = when;
       photos.refresh(true);
       helper.refresh(true);
     }
@@ -297,13 +320,11 @@ export async function render(root) {
   const restore = async (n, control) => {
     control.disabled = true;
     if (area.value !== serverText && ((await persist()) !== 'saved' || area.value !== serverText)) { status.textContent = t('entry.saveFirst'); control.disabled = false; return; }
+    const adopt = hold();
     const res = await restoreVersion(id, n);
     if (res.ok) {
-      area.value = res.data.text;
-      serverText = res.data.text;
-      removeDraft(id);
+      await adopt(res.data.text);
       status.textContent = `${t('entry.restored')} ${n}`;
-      await showVersions();
     } else {
       status.textContent = t('entry.restoreFailed');
       control.disabled = false;
@@ -313,11 +334,13 @@ export async function render(root) {
   /** Delete the story; the timeline then offers Undo. */
   const remove = async () => {
     del.disabled = true;
+    const carried = JSON.stringify(heldDraft(id));
     const res = await deleteEntry(id);
     if (res.ok) {
-      removeDraft(id);
-      // Undo is offered also to someone already back on My stories, but nobody is pulled out of another screen.
-      if (!left || location.hash === '#timeline') location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
+      // Words written after the press were not part of it: their draft stays.
+      if (JSON.stringify(heldDraft(id)) === carried) removeDraft(id);
+      // Always to the Undo offer, from any screen: without it the deletion cannot be taken back.
+      location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
     } else {
       status.textContent = t('entry.deleteFailed');
       del.disabled = false;

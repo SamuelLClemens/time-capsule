@@ -395,6 +395,28 @@ def late_delete(cdp, base):
     run.check("late delete: My stories offers Undo", got == [f"#timeline?undo={ONE}", True], json.dumps(got))
 
 
+def late_delete_elsewhere(cdp, base):
+    """A delete answered on another screen still offers Undo, and the words being written there are kept."""
+    for name, hash_ in (("another story", f"#entry?id={TWO}"), ("Home, then a new story", "#entry")):
+        fresh(cdp, base, f"entry?id={ONE}")
+        change(cdp)
+        SLOW["save"] = 3
+        tap(cdp, "button.btn--danger")
+        if hash_ == "#entry":
+            go(cdp, "#home")
+        go(cdp, hash_)
+        if hash_ != "#entry":
+            change(cdp)
+        typed(cdp, " Still typing.")
+        words = value(cdp, BOX)
+        replied(cdp)
+        got = value(cdp, "[location.hash, [...document.querySelectorAll('button')].some((b) => b.textContent === 'Undo delete')]")
+        run.check(f"late delete, {name}: Undo is offered", got == [f"#timeline?undo={ONE}", True], json.dumps(got))
+        SLOW["save"] = 0
+        open_page(cdp, base, hash_.lstrip("#"))
+        run.check(f"late delete, {name}: the words being written are kept", value(cdp, BOX) == words and words.endswith("Still typing."), json.dumps([words, value(cdp, BOX)]))
+
+
 def typed_during_save(cdp, base):
     """Words or a date changed while Save is on its way are not on the server, so the page must not say they are."""
     for what in ("words", "date"):
@@ -446,6 +468,7 @@ def main():
         saved_story(cdp, base)
         late_replies(cdp, base)
         late_delete(cdp, base)
+        late_delete_elsewhere(cdp, base)
         typed_during_save(cdp, base)
         points_unknown(cdp, base)
         STORIES.clear()

@@ -36,7 +36,8 @@ DRAFT = "In the summer of 1962 my brother came with me to the sea. We took the e
 EID = "story-of-ai-flow-0123456789"
 VERS = []        # {"n", "text", "made_by"}
 CALLS = []       # (path, body) of every writer call
-FLAGS = {"allowance": False, "stale": False, "slow": 0}  # slow: seconds before the writer answers
+FLAGS = {"allowance": False, "stale": False, "slow": 0, "late": 0}  # seconds before the writer answers (slow), or a keep or restore (late)
+DONE = []        # the late keeps and restores that have been answered
 REPLY = {}       # the next scripted reply for /api/edit by request words
 
 
@@ -76,13 +77,21 @@ class Flow(interview_flow.Flow):
         newest = VERS[-1]["n"] if VERS else 0
         if path == "/api/entries/" + EID:
             return self.send(200, {"id": EID, "profile_id": "p1", "collection_id": "c1", "occurred_at": "1962", "text": VERS[-1]["text"], "language": "en", "created_at": 1, "updated_at": 1})
+        if path.endswith("/versions") and body.get("n"):
+            time.sleep(FLAGS["late"])
+            old = next(v["text"] for v in VERS if v["n"] == body["n"])
+            VERS.append({"n": newest + 1, "text": old, "made_by": "restore"})
+            DONE.append(path)
+            return self.send(200, {"id": EID, "text": old, "occurred_at": "1962", "language": "en"})
         if path.endswith("/versions"):
             return self.send(200, {"versions": [{**v, "created_at": 1} for v in reversed(VERS)]})
         CALLS.append((path, body))
         if path.endswith("/keep"):
             if FLAGS["stale"]:
                 return self.send(409, {"error": "stale"})
+            time.sleep(FLAGS["late"])
             VERS.append({"n": newest + 1, "text": body["text"], "made_by": body["made_by"]})
+            DONE.append(path)
             return self.send(200, {"id": EID, "text": body["text"], "occurred_at": "1962", "language": "en"})
         if body.get("consent") is not True:
             return self.send(400, {"error": "consent_required"})
@@ -284,6 +293,72 @@ def save_while_busy(cdp, base):
     FLAGS["slow"] = 0
 
 
+def add_words(cdp, words):
+    cdp.value("(() => { const a = document.getElementById('story'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); })()")
+    cdp.call("Input.insertText", text=words)
+
+
+def shown(cdp):
+    """The words of the story as a fresh load shows them, in the writing box or on the sheet."""
+    return cdp.value("(document.getElementById('story') || {}).value || (document.querySelector('.storyread__text') || {}).textContent || ''")
+
+
+def late_keep_and_restore(cdp, base):
+    """A keep or a restore answered late removes no words that it did not carry."""
+    address = f"entry?id={EID}"
+    for what in ("Keep", "Restore"):
+        for when in ("plain", "reopen", "during", "before"):
+            if what == "Restore" and when == "before":
+                continue  # Restore saves typed words first
+            FLAGS["late"] = 0
+            VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+            if what == "Restore":
+                VERS.append({"n": 2, "text": CHANGED, "made_by": "ai_change"})
+            story_flow.open_page(cdp, base, "home")
+            cdp.value("localStorage.clear()")
+            story_flow.open_page(cdp, base, address)
+            story_flow.change(cdp, "fold--ai", "fold--versions")
+            if what == "Keep":
+                type_request(cdp, "it was 1963")
+                tap(cdp, "Show me the change")
+                cdp.sleep(600)
+            if when == "before":
+                add_words(cdp, " NEWWORDS")
+            FLAGS["late"] = 0 if when == "plain" else 4
+            DONE.clear()
+            if what == "Keep":
+                tap(cdp, "Keep this change")
+            else:
+                cdp.value("(() => { const d = [...document.querySelectorAll('.version')].pop(); d.open = true; d.querySelector('button:not([aria-pressed])').click(); })()")
+            cdp.sleep(500)
+            if when == "reopen":
+                story_flow.go(cdp, "#timeline")
+                story_flow.go(cdp, "#" + address)
+                story_flow.change(cdp)
+            if when in ("reopen", "during"):
+                add_words(cdp, " NEWWORDS")
+            for _ in range(60):
+                if DONE:
+                    break
+                cdp.sleep(100)
+            cdp.sleep(900)
+            label = f"late {what} ({when})"
+            run.check(f"{label}: the server answered", bool(DONE))
+            want = CHANGED if what == "Keep" else ORIGINAL
+            if when == "plain":
+                run.check(f"{label}: the box shows the new words", story_text(cdp) == want, story_text(cdp))
+            elif when != "reopen":
+                run.check(f"{label}: the typed words stay in the box", story_text(cdp).endswith("NEWWORDS"), story_text(cdp))
+            story_flow.open_page(cdp, base, "home")
+            story_flow.open_page(cdp, base, address)
+            got = shown(cdp)
+            if when == "plain":
+                run.check(f"{label}: no old draft is left after a reload", got == want and not cdp.value("!!document.getElementById('story')"), got)
+            else:
+                run.check(f"{label}: the typed words are there after a reload", got.endswith("NEWWORDS"), got)
+    FLAGS["late"] = 0
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -298,6 +373,7 @@ def main():
         flow(cdp, base)
         interview_flow.FLAGS["ai_off"] = False
         save_while_busy(cdp, base)
+        late_keep_and_restore(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

@@ -37,12 +37,12 @@ export function diffView(segments) {
 }
 
 /**
- * @param {{ id: string, status: HTMLElement, ensureSaved: () => Promise<boolean>, adopt: (text: string) => Promise<void> }} hooks
- *   `ensureSaved` saves typed words first and says whether the story is now on the server; `adopt` shows a kept text in the
- *   writing box and refreshes the version list.
+ * @param {{ id: string, status: HTMLElement, ensureSaved: () => Promise<boolean>, hold: () => (text: string) => Promise<void> }} hooks
+ *   `ensureSaved` saves typed words first and says whether the story is now on the server; `hold`, called before a change is sent,
+ *   gives what then shows a kept text in the writing box and refreshes the version list.
  * @returns {{ node: HTMLElement, pending: () => boolean, refresh: (onServer: boolean) => Promise<void> }}
  */
-export function aiSection({ id, status, ensureSaved, adopt }) {
+export function aiSection({ id, status, ensureSaved, hold }) {
   const node = el('section', { class: 'ai', 'aria-labelledby': 'ai-title', hidden: '' });
   const request = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input', id: 'ai-request', rows: '3', 'aria-describedby': 'ai-request-hint' }));
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
@@ -65,6 +65,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     const undo = button(t('storyai.undo'));
     keep.addEventListener('click', async () => {
       keep.disabled = true; undo.disabled = true;
+      const adopt = hold();
       const res = await keepChange(id, { text: p.text, made_by: madeBy, base: p.base });
       if (res.ok) { host.replaceChildren(); request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return; }
       status.textContent = t(res.status === 409 ? 'storyai.keepStale' : 'storyai.keepFailed');
@@ -106,7 +107,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     go(() => editStory(id, asked), 'ai_change');
   });
 
-  const points = pointsSection({ id, status, ensureSaved, adopt, failure: failureKey });
+  const points = pointsSection({ id, status, ensureSaved, hold, failure: failureKey });
   node.append(
     el('h2', { class: 'section-title', id: 'ai-title' }, [t('storyai.title')]),
     el('p', { class: 'field__hint' }, [t('storyai.intro')]),
