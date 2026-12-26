@@ -11,11 +11,12 @@ import { speakerFor } from '../lib/voice-ui.js';
 import { helpPanel } from './interview-panels.js';
 
 /**
- * @param {{ id: string, status: HTMLElement, ensureSaved: () => Promise<boolean>, adopt: (text: string) => Promise<void>, failure: (res: { status: number, error?: string }) => string }} hooks
- *   `ensureSaved`, `adopt` and `failure` are the same helpers the writing helper uses.
- * @returns {{ nodes: HTMLElement[], resume: () => Promise<void> }}  The elements to place, and a call that shows a point left open from an earlier visit.
+ * @param {{ id: string, status: HTMLElement, ensureSaved: () => Promise<boolean>, hold: () => (text: string) => Promise<void>, failure: (res: { status: number, error?: string }) => string }} hooks
+ *   `ensureSaved`, `hold` and `failure` are the same helpers the writing helper uses.
+ * @returns {{ nodes: HTMLElement[], busy: () => boolean, resume: () => Promise<void> }}  The elements to place, whether a request is under way,
+ *   and a call that shows a point left open from an earlier visit.
  */
-export function pointsSection({ id, status, ensureSaved, adopt, failure }) {
+export function pointsSection({ id, status, ensureSaved, hold, failure }) {
   const check = button(t('storyai.points'));
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
   let busy = false;
@@ -35,6 +36,7 @@ export function pointsSection({ id, status, ensureSaved, adopt, failure }) {
     const buttons = /** @type {HTMLButtonElement[]} */ ([]);
     const answer = async (/** @type {number | 'skip'} */ choice, /** @type {boolean} */ own) => {
       for (const b of buttons) b.disabled = true;
+      const adopt = hold();
       const done = await answerPoint(point.id, choice);
       if (!done.ok) {
         status.textContent = t(done.status === 409 ? 'storyai.pointsStale' : done.status === 404 ? 'storyai.pointsGone' : `storyai.${failure(done)}`);
@@ -54,6 +56,7 @@ export function pointsSection({ id, status, ensureSaved, adopt, failure }) {
     buttons.push(skip);
     row.append(skip);
     host.replaceChildren(el('div', { class: 'ai__proposal' }, [...parts, row]));
+    host.closest('details')?.setAttribute('open', '');
     heading.focus();
   };
 
@@ -69,13 +72,17 @@ export function pointsSection({ id, status, ensureSaved, adopt, failure }) {
       status.textContent = '';
       const kind = res.data.kind;
       if (kind === 'points') await show(true);
-      else if (kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
+      else if (kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); host.closest('details')?.setAttribute('open', ''); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
       else status.textContent = t(kind === 'none' ? 'storyai.pointsNone' : 'storyai.declined');
     } finally { busy = false; check.disabled = false; }
   });
 
   return {
     nodes: [el('h3', { class: 'section-title' }, [t('storyai.pointsTitle')]), el('p', { class: 'field__hint' }, [t('storyai.pointsHint')]), check, host],
-    resume: async () => { const res = await nextPoint(id); if (res.ok && res.data.point) await show(false); },
+    busy: () => busy,
+    resume: async () => {
+      busy = true;
+      try { const res = await nextPoint(id); if (res.ok && res.data.point) await show(false); } finally { busy = false; }
+    },
   };
 }

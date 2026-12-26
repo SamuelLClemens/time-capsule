@@ -136,10 +136,11 @@ export function startPanel(handlers) {
 export function pausePanel(handlers) {
   const heading = el('h2', { class: 'section-title', id: 'itv-pause', tabindex: '-1' }, [t('interview.pauseTitle')]);
   const pause = button(t('interview.pauseBtn'));
-  const lighter = button(t('interview.lighter'), { tone: 'primary' });
+  // Neither choice is the loud one: after a painful answer nothing presses the person to go on.
+  const lighter = button(t('interview.lighter'));
   pause.addEventListener('click', handlers.onPause);
   lighter.addEventListener('click', handlers.onLighter);
-  return el('section', { class: 'itv__panel', id: 'itv-pause-panel', 'aria-labelledby': 'itv-pause' }, [heading, el('p', {}, [t('interview.pauseBody')]), el('div', { class: 'itv__row' }, [lighter, pause])]);
+  return el('section', { class: 'itv__panel', id: 'itv-pause-panel', 'aria-labelledby': 'itv-pause' }, [heading, el('p', {}, [t('interview.pauseBody')]), el('div', { class: 'itv__row' }, [pause, lighter])]);
 }
 
 /**

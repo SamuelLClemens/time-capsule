@@ -11,3 +11,32 @@
 .itv__answer { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border: var(--frame) solid var(--hairline); border-radius: var(--radius-m); }
 .itv__text { margin: 0; font-family: var(--font-story); white-space: pre-line; overflow-wrap: anywhere; }
 .itv__settings summary { min-block-size: var(--tap); display: flex; align-items: center; font-weight: var(--weight-bold); cursor: pointer; }
+
+/* The interview under way (screens/interview.js, .itvpg): a small screen title, a large question, and while the
+   microphone is on the sun on the sea over a white sheet. No words ever lie on the sun or the sea. */
+.itvpg .sea-head__title { font-size: var(--text-l); }
+.itvpg .itv__panel .btn { inline-size: 100%; }
+.itvpg .itv__q { font-size: var(--seaside-headline); line-height: 1.12; }
+.itv__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.itv__col { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.itv__word { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* An empty status line stays in the accessibility tree, so its first words are announced; only its gap goes. */
+.itv__col .status:empty { margin-block-end: calc(-1 * var(--space-4)); }
+.itv__live:empty { display: none; }
+.itv__hear { display: flex; flex-direction: column; align-items: center; }
+.itv__hear[hidden] { display: none; }
+.itv__sun { inline-size: 9rem; block-size: 4.5rem; border-radius: 9rem 9rem 0 0; background: var(--seaside-sun); }
+.itv__on { align-self: stretch; margin: 0; padding: var(--space-3) min(var(--space-4), 4cqw); border-block-start: var(--space-4) solid var(--seaside-sea); border-radius: var(--seaside-radius); background: var(--seaside-sheet); color: var(--seaside-ink); font-size: var(--text-xl); font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.itv__live { margin: 0; padding: var(--space-3) min(var(--space-4), 4cqw); border-radius: var(--seaside-radius); background: var(--seaside-sheet); color: var(--seaside-ink); font-size: var(--text-l); line-height: 1.4; overflow-wrap: anywhere; }
+.itv__say .btn .seaside__icon { margin-inline-end: var(--space-2); }
+
+@container seaside (min-width: 60rem) {
+  .itvpg .sea-head, .itvpg .sea-main { padding-inline: max(var(--seaside-gutter), (100cqw - 68rem) / 2); }
+  .itvpg .itv__area { max-inline-size: none; }
+  .itvpg .itv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); align-items: start; }
+  .itvpg .itv__area > :not(.itv__grid, .sea-land) { inline-size: min(100%, var(--measure-story)); align-self: center; }
+  /* The answer's buttons stand under the answer: the second column of the grid. */
+  .itvpg .itv__grid ~ .sea-land .sea-land__inner { padding-inline: calc(50cqw + var(--space-8) / 2) calc(50cqw - min(50cqw - var(--seaside-gutter), 34rem)); }
+  .itvpg .itv__grid ~ .sea-land .boxes .btn { flex-basis: 40%; }
+  .itvpg .itv__area > .itv__grid ~ :not(.sea-land) { inline-size: calc(50% - var(--space-8) / 2); align-self: flex-end; }
+}

@@ -57,9 +57,16 @@
 .seaside .boxes .btn { flex: 1 1 8rem; justify-content: flex-start; border: 0; border-radius: var(--space-1); padding: var(--space-3); font-weight: 500; line-height: 1.2; text-align: start; transition: none; }
 .seaside .boxes .btn:focus-visible { outline: var(--seaside-edge-width) solid var(--seaside-ink); outline-offset: calc(var(--seaside-edge-width) * -2); }
 .seaside .boxes .boxes__wide { flex-basis: 100%; }
+/* On the story and interview screens the icons are one size, and on a narrow page every box puts its icon on top. */
+:is(.storypg, .itvpg) :is(.btn__icon, .btn .seaside__icon) { inline-size: 2rem; block-size: 2rem; }
+@container seaside (max-width: 40rem) {
+  .storypg .boxes .btn, .itvpg .itv__say .btn { flex-direction: column; align-items: flex-start; }
+}
 
 /* ---- The story and interview screens (lib/seaside.js): sky, one column, the actions on the land ---- */
 .sea-head { padding: var(--space-6) max(var(--seaside-gutter), (100cqw - var(--measure-story)) / 2) 0; }
+/* At large text the gutter must not grow with it, or long words break in the middle. */
+.storypg, .itvpg { --seaside-gutter: min(1.5rem, 6.5cqw); }
 .sea-head__title { margin: 0; font-size: var(--seaside-headline); font-weight: 800; line-height: 1.06; text-wrap: balance; overflow-wrap: anywhere; }
 .seaside .sea-main { padding: var(--space-6) max(var(--seaside-gutter), (100cqw - var(--measure-story)) / 2) var(--space-12); }
 
@@ -70,7 +77,7 @@
 .sea-land .tide { margin-block-start: -1px; }
 
 /* One main action: while a question or a proposal holds the filled button, the page's own button steps back. */
-.seaside--flow:has(.ai__proposal .btn--primary, .itv__panel .btn--primary, .claim) .sea-land .btn--primary { background: var(--seaside-sheet); color: var(--seaside-ink); }
+.seaside--flow:has(.ai__proposal .btn--primary, .itv__panel .btn--primary, #itv-pause-panel, .claim) .sea-land .btn--primary { background: var(--seaside-sheet); color: var(--seaside-ink); }
 .seaside--flow .btn[disabled] { border-style: dashed; }
 .seaside .boxes .btn[disabled] { border: var(--frame) dashed var(--ink); }
 

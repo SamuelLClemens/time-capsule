@@ -13,6 +13,7 @@ import { accountId } from '../lib/account.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { createPauseWatcher, heardCommand } from '../lib/listen.js';
 import { speak, stopSpeaking, canSpeak } from '../lib/speak.js';
+import { seasideIcon } from '../lib/scenery.js';
 import { land, seasideScreen } from '../lib/seaside.js';
 import { newEntryId } from '../lib/store.js';
 import { button, el, statusLine } from '../lib/ui.js';
@@ -90,7 +91,7 @@ function session(root, id, turns, resumed) {
   let dictation = null;
 
   const status = statusLine();
-  const caption = el('p', { class: 'itv__q', id: 'itv-q', 'aria-live': 'polite' });
+  const caption = el('p', { class: 'itv__q', id: 'itv-q', 'aria-live': 'polite', dir: 'auto' });
   const box = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input itv__box', id: 'itv-answer' }));
   const list = el('ol', { class: 'itv__answers' });
   const area = el('div', { class: 'itv__area' });
@@ -98,7 +99,15 @@ function session(root, id, turns, resumed) {
   listHeading.hidden = true;
 
   const awake = awakeNotice();
-  const stopListening = () => { watcher.disarm(); dictation?.stop(); dictation = null; };
+  // The listening state: the sun on the sea over a sheet, with the words being heard just above the answer box.
+  const live = el('p', { class: 'itv__live', dir: 'auto' });
+  const hear = el('div', { class: 'itv__hear', hidden: '' }, [
+    el('div', { class: 'itv__sun', 'aria-hidden': 'true' }),
+    el('p', { class: 'itv__on', 'aria-hidden': 'true' }, [t('interview.listeningWord')]),
+  ]);
+  /** Shown only while the microphone is on; the status line says the same to assistive technology. */
+  const setListening = (/** @type {boolean} */ on) => { hear.hidden = !on; live.textContent = ''; };
+  const stopListening = () => { watcher.disarm(); dictation?.stop(); dictation = null; setListening(false); };
   /** Words from the microphone: a command, or more of the answer. */
   const heard = (/** @type {string} */ words, /** @type {{ interrupted: true } | undefined} */ info) => {
     watcher.touch();
@@ -110,12 +119,13 @@ function session(root, id, turns, resumed) {
   const startListening = () => {
     if (!talking || paused || busy || dictation) return;
     dictation = createDictation(lang, {
-      onFinal: heard,
-      onInterim: (words) => { if (words) { watcher.touch(); status.textContent = `${t('voice.hearing')} ${words}`; } },
+      onFinal: (words, info) => { live.textContent = ''; heard(words, info); },
+      onInterim: (words) => { live.textContent = words; if (words) watcher.touch(); },
       onState: (on) => { if (on) status.textContent = t('interview.listening'); },
-      onError: (kind) => { dictation = null; talking = false; awake.release(); modeButton.textContent = t('interview.handsFree'); status.textContent = t(kind === 'denied' ? 'voice.denied' : 'voice.failed'); },
+      onError: (kind) => { dictation = null; talking = false; awake.release(); setListening(false); showMode(); status.textContent = t(kind === 'denied' ? 'voice.denied' : 'voice.failed'); },
     });
     awake.hold();
+    setListening(true);
     dictation.start();
     watcher.arm();
   };
@@ -125,11 +135,13 @@ function session(root, id, turns, resumed) {
     if (busy || paused || document.visibilityState === 'hidden') return;
     status.textContent = t('interview.nudge');
     dictation?.stop(); dictation = null;
+    setListening(false);
     if (!canSpeak() || !speak(t('interview.nudge'), lang, () => startListeningAfterNudge())) startListeningAfterNudge();
   } });
   const startListeningAfterNudge = () => {
     if (!talking || paused || busy || dictation) return;
-    dictation = createDictation(lang, { onFinal: heard, onInterim: (w) => { if (w) watcher.touch(); }, onState: () => {}, onError: () => { dictation = null; awake.release(); } });
+    dictation = createDictation(lang, { onFinal: (w, info) => { live.textContent = ''; heard(w, info); }, onInterim: (w) => { live.textContent = w; if (w) watcher.touch(); }, onState: () => {}, onError: () => { dictation = null; awake.release(); setListening(false); } });
+    setListening(true);
     dictation.start();
   };
   /** Back from another app: the quiet time starts again from now. */
@@ -308,12 +320,14 @@ function session(root, id, turns, resumed) {
   stopBtn.addEventListener('click', () => act('stop'));
   const controls = (/** @type {boolean} */ off) => { for (const b of [doneBtn, moreBtn, nextBtn]) b.disabled = off; };
 
-  const modeButton = button(t(talking ? 'interview.typeInstead' : 'interview.handsFree'));
+  const modeButton = button('');
+  const showMode = () => modeButton.replaceChildren(seasideIcon(talking ? 'pencil' : 'mic'), t(talking ? 'interview.typeInstead' : 'interview.handsFree'));
+  showMode();
   modeButton.addEventListener('click', () => {
     if (!talking && typedOnly()) { status.textContent = t('voice.typedOnlyNow'); return; }
     talking = !talking && canDictate();
     writePrefs({ talk: talking });
-    modeButton.textContent = t(talking ? 'interview.typeInstead' : 'interview.handsFree');
+    showMode();
     status.textContent = t(talking ? 'interview.modeTalking' : 'interview.modeTyping');
     if (talking) startListening(); else { awake.release(); stopListening(); }
   });
@@ -348,17 +362,26 @@ function session(root, id, turns, resumed) {
     heading.focus();
   });
 
+  // Two columns on a wide window: what is asked, and the answer. The band of land stays outside them.
   area.append(
-    el('h2', { class: 'section-title' }, [t('interview.question')]), caption, speakerFor(() => caption.textContent || '', status),
-    panelHost,
-    el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'itv-answer' }, [t('interview.answerLabel')]), box]),
-    modeButton, awake.line,
-    status,
+    el('div', { class: 'itv__grid' }, [
+      el('div', { class: 'itv__col' }, [
+        el('h2', { class: 'itv__word' }, [t('interview.question')]), caption,
+        el('div', { class: 'boxes itv__say' }, [speakerFor(() => caption.textContent || '', status), modeButton]),
+        panelHost,
+      ]),
+      el('div', { class: 'itv__col' }, [
+        hear, live, status,
+        el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'itv-answer' }, [t('interview.answerLabel')]), box]),
+        awake.line,
+      ]),
+    ]),
     land([doneBtn, el('div', { class: 'boxes' }, [moreBtn, nextBtn, pauseBtn, stopBtn])]),
     draftBtn, draftHost,
     settings, listHeading, list,
   );
   seasideScreen(root, t('interview.title'), [area], { skip: t('nav.skip') });
+  root.querySelector('.seaside')?.classList.add('itvpg');
   window.addEventListener('hashchange', () => {
     document.removeEventListener('visibilitychange', onReturn);
     awake.release();

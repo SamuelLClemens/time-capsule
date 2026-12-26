@@ -144,6 +144,7 @@ def flow(cdp, base):
     cdp.sleep(300)
     story_flow.tap(cdp, "button.btn--primary")
     cdp.sleep(1200)
+    story_flow.unfold(cdp, "fold--photos")
     run.check("after save: the Add button is there", cdp.value("[...document.querySelectorAll('.photos button')].map(b => b.textContent).join('|')") == "Add photos")
     run.check("after save: the place box is there and off", cdp.value("(() => { const t = document.getElementById('photo-place'); return !!t && t.checked === false && !t.closest('[hidden]'); })()") is True)
     add_photo(cdp)
@@ -192,6 +193,8 @@ def flow(cdp, base):
     run.USER["profiles"][0]["kind"] = "child"
     story_flow.open_page(cdp, base, f"entry?id={next(iter(STORIES))}")
     cdp.sleep(600)
+    story_flow.change(cdp, "fold--photos")
+    run.check("child profile: the sheet was left for the writing screen", cdp.value("!!document.querySelector('.fold--photos[open]')"))
     run.check("child profile: the Add button shows but the place box is absent", cdp.value("!!document.querySelector('.photos button') && !document.getElementById('photo-place').offsetParent") is True)
     run.USER["profiles"][0]["kind"] = "self"
 
