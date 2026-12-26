@@ -37,11 +37,22 @@ Needs the owner:
 - Database migrations 0003 to 0008 (live schema 0002), purge Worker, provider removal: a written yes each.
 - AI key and sign-in keys; the live site has no Sign in button until the sign-in provider is set.
 - Logo; final read of privacy and terms; a real phone trial with family; removing `noindex` at launch.
+- Contact mailbox and backup account (from the CEO's open-work list, not checked here).
+- The design attempt 2 pictures are still owed to the owner; no attempt 3 without the owner.
+
+Before launch: run `/security-review` (not run yet). Open PR 158 (dependency bump) is not reviewed.
+The email provider comparison is in closed PR 76.
+
+## Older local work (checked against git 2026-12-26; remove nothing without the owner's yes)
+- `b4-p15-sessions-017daa` worktree looks uncommitted, but it shipped in PR 110 (only one `PLAN.md`
+  status line differs). Do not commit it again.
+- `design/update-options`, `docs/design-update`, `docs/handoff-seaside-home`: docs only, no merged PR;
+  their decisions are on `main`, and their handoffs are old. Do not merge them.
+- The stash (translation request) is already in `docs/plan/ideas.md` on `main`.
 
 ## Traps
 - gitleaks can read a manifest line (`css/tokens.css` plus its hash) as a key (a SHA-256 prefix).
 - `gh pr merge --delete-branch` removes a linked worktree of the branch.
-- The main checkout's `docs/plan/ideas.md` edit is identical to `origin/main`; restoring it lets `main` pull.
 - Keep the stash in the main checkout.
 - `/usr/bin/python3` runs `live_check.py`; the python.org 3.13 has no certificates.
 - A new worktree needs `npm ci` before `check.py` (type guard).
