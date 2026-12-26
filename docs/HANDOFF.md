@@ -14,12 +14,12 @@
 - Design is still below the owner's bar of 85 (attempt 2 of 3 failed): workspace
   `reports/be4now-design-2026-12-25/`. After a third failure, find better tools first.
 
-## Owner decision (2026-12-26, relayed by the CEO chat)
-"finish the one seaside screen you are on, then do fixes only, no new building, until the owner approves the
-Zimpost design system" (the CEO chat's wording). My reading: this slice covered both screens.
+## Order of work
+The order is in `docs/plan/next-2026-12-26.md`. The "fixes only" hold of 2026-12-26 ended the same day with the
+owner's approval of the design system (recorded in the CEO's notes, relayed).
 
 ## What still stops be4now from being public
-Fixes (allowed now):
+Fixes (first):
 1. Small Home faults: 4 px bubble overlap on the roof at 390 and 430; "be4now" splits at 320 px with 200% text;
    the Skip link shows "That page is not here"; theme colour still cream. After a signed-out save the photo
    hint "Save the story first" still shows. The opened wait setting repeats its label.
@@ -30,7 +30,7 @@ Known, a product choice and not built: when typed story words survive Keep, the 
 those words while the server holds the kept version; the next Save makes a version without the AI change
 (the kept version stays in the version list).
 
-New building (on hold): design attempt 3, the seaside look on My stories, timeline, collections and trip,
+Later (after sign-in and saving): design attempt 3, the seaside look on My stories, timeline, collections and trip,
 desktop 1440 layout (audit F4).
 
 Needs the owner:
@@ -62,8 +62,8 @@ The email provider comparison is in closed PR 76.
 
 ## Next session prompt
 ```text
-be4now project manager. Read docs/HANDOFF.md, CLAUDE.md and the playbook. Fixes only until the owner approves
-the Zimpost design system: take "Fixes" in order, a builder builds, a fresh checker checks, merge on green, live
+be4now project manager. Read docs/HANDOFF.md, docs/plan/next-2026-12-26.md, CLAUDE.md and the playbook.
+Take the plan in order, fixes first: a builder builds, a fresh checker checks, merge on green, live
 check, short report to the CEO session (id: line 1 of /Users/zim/HQ/CEO-NOW.md). Sonnet, medium. Stop and
 /handoff at 73% weekly use or 150k context. No live database, DNS or account write without the owner's yes.
 ```

@@ -26,7 +26,7 @@ Read only the parts a task names. The map of every file is `docs/README.md`. Whe
 
 ## Now: the next stretch (2026-12-26)
 [**The ordered plan and verdict**](plan/next-2026-12-26.md): fixes, then [sign-in and saving](plan/sign-in-and-saving.md)
-(B4-MIGRATE-ONE next there), then, on hold, the [design update](plan/design-update.md) and the build order below.
+(B4-MIGRATE-ONE next there), then the [design update](plan/design-update.md) and the build order below.
 Shipped: B4-DRAFT-OWNER (PR 153); [B4-SCREEN-AWAKE](plan/screen-awake.md) (PR 154), real-phone trial open.
 
 ## Build order (reordered 2026-12-01)
