@@ -24,9 +24,10 @@ Read only the parts a task names. The map of every file is `docs/README.md`. Whe
 - [Open decisions](plan/decisions.md)
 - [Ideas](plan/ideas.md)
 
-## Now: sign-in and saving (owner, 2026-12-25)
-[The ordered plan](plan/sign-in-and-saving.md) comes before every other slice. First: **B4-DRAFT-OWNER**.
-[**B4-SCREEN-AWAKE**](plan/screen-awake.md): shipped, real-phone trial open. Next: [**design update**](plan/design-update.md) (owner, 2026-12-25), then **B4-MIGRATE-ONE**.
+## Now: the next stretch (2026-12-26)
+[**The ordered plan and verdict**](plan/next-2026-12-26.md): fixes, then [sign-in and saving](plan/sign-in-and-saving.md)
+(B4-MIGRATE-ONE next there), then, on hold, the [design update](plan/design-update.md) and the build order below.
+Shipped: B4-DRAFT-OWNER (PR 153); [B4-SCREEN-AWAKE](plan/screen-awake.md) (PR 154), real-phone trial open.
 
 ## Build order (reordered 2026-12-01)
 Numbers and file names do not change, only the order, so the lead feature (the interviewer that knows your
@@ -43,7 +44,7 @@ Parts of 20 to 22 that need a later slice move with it:
 Decision 8 (consent wording) must be cleared with the legal contacts before slice 21, so send the legal topics (issue #5) soon.
 
 ## Audit of 2026-12-17 (B4-AUDIT-1217)
-Score 4.8 of 10, ten ranked fixes (`AUDIT-2026-12-17.md`). Its three slices are built: B4-DESKTOP-FIX,
+Ten ranked fixes (`AUDIT-2026-12-17.md`). Its three slices are built: B4-DESKTOP-FIX,
 B4-TWO-STORIES, B4-CLEAR-ERRORS. Keep `first_view_test.py`, `story_flow.py` and `clear_errors_flow.py` green.
 
 ## Earlier audits
