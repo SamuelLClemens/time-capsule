@@ -58,8 +58,9 @@ export function aiSection({ id, status, ensureSaved, hold }) {
    * Show a proposal with Keep and Undo.
    * @param {import('../lib/api.js').Proposal & { kind: 'proposal' }} p  The proposal.
    * @param {'ai_draft' | 'ai_change'} madeBy  What it is.
+   * @param {string} sent  The request that made it, or '' when none did.
    */
-  const showProposal = (p, madeBy) => {
+  const showProposal = (p, madeBy, sent) => {
     const heading = el('h3', { class: 'section-title', tabindex: '-1' }, [t(madeBy === 'ai_draft' ? 'storyai.proposalStory' : 'storyai.proposalChange')]);
     const keep = button(t('storyai.keep'), { tone: 'primary' });
     const undo = button(t('storyai.undo'));
@@ -67,7 +68,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
       keep.disabled = true; undo.disabled = true;
       const adopt = hold();
       const res = await keepChange(id, { text: p.text, made_by: madeBy, base: p.base });
-      if (res.ok) { host.replaceChildren(); request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return; }
+      if (res.ok) { host.replaceChildren(); if (request.value.trim() === sent) request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return; }
       status.textContent = t(res.status === 409 ? 'storyai.keepStale' : 'storyai.keepFailed');
       if (res.status === 409) host.replaceChildren(); else { keep.disabled = false; undo.disabled = false; }
     });
@@ -81,8 +82,9 @@ export function aiSection({ id, status, ensureSaved, hold }) {
    * Run one request to the writer or the editor and show what comes back.
    * @param {() => Promise<import('../lib/api.js').ApiResult<import('../lib/api.js').Proposal>>} run  The call.
    * @param {'ai_draft' | 'ai_change'} madeBy  What a proposal would be.
+   * @param {string} [sent]  The typed request the call carries, if any.
    */
-  const go = async (run, madeBy) => {
+  const go = async (run, madeBy, sent = '') => {
     if (busy) return;
     busy = true; writeBtn.disabled = true; changeBtn.disabled = true;
     host.replaceChildren();
@@ -93,7 +95,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
       if (!res.ok) { status.textContent = t(`storyai.${failureKey(res)}`); return; }
       const p = res.data;
       status.textContent = '';
-      if (p.kind === 'proposal') showProposal(p, madeBy);
+      if (p.kind === 'proposal') showProposal(p, madeBy, sent);
       else if (p.kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); reveal(); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
       else if (p.kind === 'ask') { host.replaceChildren(el('p', { class: 'ai__ask' }, [`${t('storyai.asks')} ${p.question}`]), el('p', { class: 'field__hint' }, [t('storyai.askAnswer')])); reveal(); request.focus(); }
       else status.textContent = t('storyai.declined');
@@ -104,7 +106,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   changeBtn.addEventListener('click', () => {
     const asked = request.value.trim();
     if (!asked) { status.textContent = t('storyai.empty'); request.focus(); return; }
-    go(() => editStory(id, asked), 'ai_change');
+    go(() => editStory(id, asked), 'ai_change', asked);
   });
 
   const points = pointsSection({ id, status, ensureSaved, hold, failure: failureKey });
