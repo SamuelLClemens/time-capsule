@@ -2,10 +2,10 @@
  "files": {
   "css/app.css": "963e51040ee9",
   "css/components.css": "15741726479a",
-  "css/entries.css": "a7cb2cb4f217",
+  "css/entries.css": "83bf2c3d2352",
   "css/home.css": "35ce6bd86273",
-  "css/interview.css": "a007917709d6",
-  "css/seaside.css": "2387b2fdadf4",
+  "css/interview.css": "0a7c891a754a",
+  "css/seaside.css": "6d5e64bbc57c",
   "css/tokens.css": "55a7bd1522c4",
   "css/trips.css": "981086e848ac",
   "data/i18n/en.json": "193edd2311e2",
@@ -49,19 +49,19 @@
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "ce595514ff63",
   "js/screens/entry-read.js": "f198637664ac",
-  "js/screens/entry.js": "97e56201f197",
+  "js/screens/entry.js": "bfe8f9e7892a",
   "js/screens/home.js": "f29716ed5f95",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "638f06939a23",
   "js/screens/interview.js": "c0a4256723d0",
   "js/screens/legal.js": "edb3df448524",
   "js/screens/signin.js": "4e352970ff80",
-  "js/screens/story-ai.js": "cc0e07875b54",
-  "js/screens/story-points.js": "f41c23f09a17",
+  "js/screens/story-ai.js": "0554fb0ee273",
+  "js/screens/story-points.js": "bb862831e254",
   "js/screens/timeline.js": "cba7197ad87e",
   "js/screens/trip.js": "fe9e8dcb8846",
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "53e900f5caa2"
+ "version": "63a54dd04166"
 }

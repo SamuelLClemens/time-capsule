@@ -21,6 +21,7 @@ import json
 import mimetypes
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,7 +36,7 @@ DRAFT = "In the summer of 1962 my brother came with me to the sea. We took the e
 EID = "story-of-ai-flow-0123456789"
 VERS = []        # {"n", "text", "made_by"}
 CALLS = []       # (path, body) of every writer call
-FLAGS = {"allowance": False, "stale": False}
+FLAGS = {"allowance": False, "stale": False, "slow": 0}  # slow: seconds before the writer answers
 REPLY = {}       # the next scripted reply for /api/edit by request words
 
 
@@ -87,6 +88,7 @@ class Flow(interview_flow.Flow):
             return self.send(400, {"error": "consent_required"})
         if FLAGS["allowance"]:
             return self.send(429, {"error": "allowance"})
+        time.sleep(FLAGS["slow"])
         if path == "/api/write":
             if "interview_id" in body:
                 return self.send(200, {"kind": "proposal", "text": DRAFT, "segments": [{"kind": "same", "text": DRAFT}], "base": 0})
@@ -258,6 +260,30 @@ def flow(cdp, base):
     run.check("off: with the writer switched off the helper is hidden and the person can still write", cdp.value("document.querySelector('.ai').hidden") and cdp.value("!!document.getElementById('story')"))
 
 
+SEEN = """(() => { const e = document.querySelector('.ai__proposal, .ai__host .ai__ask'); if (!e) return false;
+  const r = e.getBoundingClientRect(); return r.height > 0 && !!e.closest('details.fold--ai[open]') && !document.querySelector('.storyread'); })()"""
+
+
+def save_while_busy(cdp, base):
+    """Save pressed while the writer is still working: what it sends back must be in sight."""
+    FLAGS["slow"] = 3
+    for what, words, shuts in (("a proposal", "it was 1963", False), ("a proposal, helper closed meanwhile", "it was 1963", True), ("a question", "fix the date", False)):
+        VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+        story_flow.open_page(cdp, base, "home")
+        cdp.value("localStorage.clear()")
+        story_flow.open_page(cdp, base, f"entry?id={EID}")
+        story_flow.change(cdp, "fold--ai")
+        type_request(cdp, words)
+        tap(cdp, "Show me the change")
+        cdp.sleep(300)
+        if shuts:
+            cdp.value("document.querySelector('details.fold--ai').open = false")
+        cdp.value("[...document.querySelectorAll('button.btn')].find((b) => b.textContent === 'Save').click()")
+        cdp.sleep(4200)
+        run.check(f"save while the writer works: {what} is in sight", cdp.value(SEEN) is True, text(cdp, ".status"))
+    FLAGS["slow"] = 0
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -270,6 +296,8 @@ def main():
             cdp.call(d + ".enable")
         cdp.call("Page.addScriptToEvaluateOnNewDocument", source=interview_flow.FAKES)
         flow(cdp, base)
+        interview_flow.FLAGS["ai_off"] = False
+        save_while_busy(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

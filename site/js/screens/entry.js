@@ -49,6 +49,9 @@ export async function render(root) {
   const status = statusLine();
   const back = el('a', { class: 'btn', href: '#timeline' }, [t('entry.back')]);
   const lang = getLanguage();
+  // A reply that arrives after the person has moved on must not repaint the screen they are on.
+  let left = false;
+  window.addEventListener('hashchange', () => { left = true; }, { once: true });
 
   // A draft made on a trip carries its trip, place and time along; saving from here must not drop them.
   const carry = kept ? { collection: kept.collection, lat: kept.lat, lng: kept.lng, notedAt: kept.notedAt } : {};
@@ -62,13 +65,17 @@ export async function render(root) {
   let storyLang = kept?.language ?? lang;
   // A point to check that is still open is shown in the writing screen, so the story does not open to read.
   let openPoint = false;
+  // The server could not say whether a point waits: act as if one may.
+  let unsure = false;
 
   if (asked && !(kept && kept.kind === 'new')) {
     // A change from an earlier version, copied now: it may be uploaded and removed while the story is still loading.
     const found = kept ? undefined : heldDraft(id);
     const unsent = found?.kind === 'edit' && !found.owner ? { ...found } : undefined;
     const [res, point] = await Promise.all([getEntry(id), nextPoint(id)]);
-    openPoint = res.ok && point.ok && !!point.data.point;
+    if (left) return;
+    unsure = res.ok && !point.ok && point.status !== 404;
+    openPoint = unsure || (res.ok && point.ok && !!point.data.point);
     if (res.ok) {
       onServer = true;
       serverText = res.data.text;
@@ -84,6 +91,7 @@ export async function render(root) {
       return;
     } else onServer = kept.kind === 'edit';
   }
+  if (unsure && !notice) notice = t('storyai.unavailable');
 
   // Reading is safe only when nothing typed waits to be saved: a change not yet uploaded, a refused draft and words
   // that still need a yes all open the writing screen. A new story saved on this device only is read from its draft.
@@ -169,7 +177,7 @@ export async function render(root) {
   const photos = photosSection(id, status);
   const helper = aiSection({
     id, status,
-    ensureSaved: async () => (area.value === serverText && onServer) || (await persist()) === 'saved',
+    ensureSaved: async () => (area.value === serverText && onServer) || ((await persist()) === 'saved' && area.value === serverText),
     adopt: async (kept) => { area.value = kept; serverText = kept; removeDraft(id); await showVersions(); },
   });
   const versions = el('section', { class: 'versions', 'aria-labelledby': 'versions-title' });
@@ -216,6 +224,7 @@ export async function render(root) {
     }
     date = when;
     saved = true;
+    const sent = area.value; // what goes to the server: more may be typed before the reply
     saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
     // The page now has this story's own address, so "Tell another story" really leads to a new one.
     history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
@@ -225,7 +234,7 @@ export async function render(root) {
     if (result === 'saved') {
       onServer = true;
       del.hidden = false;
-      serverText = area.value;
+      serverText = sent;
       photos.refresh(true);
       helper.refresh(true);
     }
@@ -234,20 +243,25 @@ export async function render(root) {
 
   save.addEventListener('click', async () => {
     save.disabled = true;
+    const sent = area.value;
+    const sentDate = readDate();
     const result = await persist();
     // Signed out: the invitation to sign in is made only while sign-in is switched on.
     const canSignIn = result === 'signedout' ? await signInAvailable() : true;
-    const words = { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', held: 'claim.held', invalid: '' }[result];
+    if (left) return;
+    // Words or a date changed while the reply was on its way are on this device, not yet on the server.
+    const newer = result === 'saved' && (area.value !== sent || readDate() !== sentDate);
+    const words = newer ? 'entry.savedSignedOut' : { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', held: 'claim.held', invalid: '' }[result];
     // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
-    const lost = result !== 'saved' && result !== 'invalid' && !isDurable();
+    const lost = (newer || (result !== 'saved' && result !== 'invalid')) && !isDurable();
     if (words) status.textContent = t(lost ? 'entry.notKept' : words);
     signin.hidden = result !== 'signedout' || !canSignIn;
     // After a save the one filled button names the next step.
-    if (!lost && result !== 'error' && result !== 'invalid') { another.hidden = false; save.classList.remove('btn--primary'); }
+    if (!lost && !newer && result !== 'error' && result !== 'invalid') { another.hidden = false; save.classList.remove('btn--primary'); }
     if (result === 'saved') {
       notice = '';
-      // Back to reading only when nothing is left to do here: no newer words, no microphone, no question.
-      if (cameSaved && area.value === serverText && !root.querySelector('.voice__btn--on, .ai__proposal, .claim')) {
+      // Back to reading only when nothing is left to do here: no newer words, no microphone, and nothing from the helper.
+      if (cameSaved && !newer && !unsure && !helper.pending() && !root.querySelector('.voice__btn--on, .claim')) {
         date = readDate() ?? date;
         mountRead(t('entry.saved')).focus();
         // The next change starts from the writing screen as it first was.
@@ -268,7 +282,7 @@ export async function render(root) {
     const draft = getDraft(id);
     if (!me.ok || !draft || draft.owner) return;
     root.querySelector('.claim')?.remove();
-    const ask = claimPanel(me.data.user, [draft], () => render(root));
+    const ask = claimPanel(me.data.user, [draft], () => { if (!left) render(root); });
     if (!ask) return;
     save.classList.remove('btn--primary');
     another.classList.remove('btn--primary'); // one main action: the question
@@ -282,7 +296,7 @@ export async function render(root) {
    */
   const restore = async (n, control) => {
     control.disabled = true;
-    if (area.value !== serverText && (await persist()) !== 'saved') { status.textContent = t('entry.saveFirst'); control.disabled = false; return; }
+    if (area.value !== serverText && ((await persist()) !== 'saved' || area.value !== serverText)) { status.textContent = t('entry.saveFirst'); control.disabled = false; return; }
     const res = await restoreVersion(id, n);
     if (res.ok) {
       area.value = res.data.text;
@@ -302,7 +316,7 @@ export async function render(root) {
     const res = await deleteEntry(id);
     if (res.ok) {
       removeDraft(id);
-      location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
+      if (!left) location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
     } else {
       status.textContent = t('entry.deleteFailed');
       del.disabled = false;

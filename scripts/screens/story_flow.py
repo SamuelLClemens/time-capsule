@@ -18,6 +18,7 @@ import mimetypes
 import socket
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,6 +29,9 @@ STORIES = {}
 WORDS = "A made-up story about a trip to the sea."
 TAPS = []
 NET = {"down": False}
+SLOW = {"save": 0, "load": None}  # seconds before a save is answered; the story whose load is slow
+BROKEN = {"points": False}  # the server fails to say whether a point waits
+SENT = []  # the delayed replies that have gone out, so a test never passes before one arrives
 ANOTHER = "a.btn--primary[href='#entry']:not([hidden])"
 
 
@@ -45,6 +49,12 @@ class Flow(run.Handler):
         if self.command in ("POST", "PATCH"):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
+        if BROKEN["points"] and path == "/api/suggestions":
+            return self.send(500, {"error": "server"})
+        wait = SLOW["save"] if self.command in ("POST", "PATCH") else 3 if self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"] else 0
+        if wait:
+            time.sleep(wait)
+            SENT.append(path)
         if path == "/api/entries" and post and body["id"] in STORIES:  # like the real one: the same id again changes nothing
             return self.send(200, STORIES[body["id"]])
         if path == "/api/entries" and post:
@@ -297,6 +307,119 @@ def saved_story(cdp, base):
     cdp.value("localStorage.clear()")
 
 
+def story(sid, words):
+    """One stored story, with invented words."""
+    return {"id": sid, "profile_id": "p1", "collection_id": "c1", "occurred_at": "1970-06-15", "text": words, "language": "en", "created_at": 1, "updated_at": 1}
+
+
+ONE, TWO = "madeupstory0000001", "madeupstory0000002"
+BOX = "(document.getElementById('story') || {}).value"
+SHEET = "(document.querySelector('.storyread') || {}).textContent || ''"
+
+
+def go(cdp, hash_):
+    """Move to another screen inside the running app, as a tap on a link does."""
+    cdp.value(f"location.hash = {json.dumps(hash_)}")
+    cdp.sleep(700)
+
+
+def press_save(cdp):
+    """Press Save and do not wait for the reply."""
+    cdp.value("[...document.querySelectorAll('button.btn')].find((b) => b.textContent === 'Save').click()")
+    cdp.sleep(300)
+
+
+def replied(cdp):
+    """Wait until the slow reply has gone out and the page has had time to act on it."""
+    for _ in range(50):
+        if SENT:
+            break
+        cdp.sleep(200)
+    cdp.sleep(900)
+
+
+def fresh(cdp, base, hash_):
+    """Two stored stories, nothing kept on the device, the named screen open."""
+    run.STATE["signed_in"], NET["down"] = True, False
+    SLOW.update(save=0, load=None)
+    BROKEN["points"] = False
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    STORIES.clear()
+    STORIES.update({ONE: story(ONE, "Made-up first story."), TWO: story(TWO, "Made-up second story.")})
+    SENT.clear()
+    open_page(cdp, base, "home")
+    open_page(cdp, base, hash_)
+
+
+def late_replies(cdp, base):
+    """A reply that arrives after the person has moved on must not repaint the screen they are on."""
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    typed(cdp, " Added.")
+    SLOW["save"] = 3
+    press_save(cdp)
+    go(cdp, "#timeline")
+    replied(cdp)
+    got = value(cdp, "[location.hash, !!document.querySelector('.entry-list'), !!document.querySelector('.storyread')]")
+    run.check("late Save: the timeline stays on the screen", got == ["#timeline", True, False], json.dumps(got))
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    typed(cdp, " Added.")
+    SLOW["save"] = 3
+    press_save(cdp)
+    go(cdp, f"#entry?id={TWO}")
+    change(cdp)
+    typed(cdp, " Still typing.")
+    replied(cdp)
+    got = value(cdp, f"[location.hash, {BOX}, !!document.querySelector('.storyread')]")
+    run.check("late Save: the other story being edited stays, with its words", got == [f"#entry?id={TWO}", "Made-up second story. Still typing.", False], json.dumps(got))
+    fresh(cdp, base, "home")
+    SLOW["load"] = ONE
+    go(cdp, f"#entry?id={ONE}")
+    go(cdp, f"#entry?id={TWO}")
+    replied(cdp)
+    got = value(cdp, f"[location.hash, {SHEET}]")
+    run.check("late load: the story asked for last stays on the screen", "Made-up second story." in got[1] and "Made-up first story." not in got[1], json.dumps(got))
+
+
+def typed_during_save(cdp, base):
+    """Words or a date changed while Save is on its way are not on the server, so the page must not say they are."""
+    for what in ("words", "date"):
+        fresh(cdp, base, f"entry?id={ONE}")
+        change(cdp)
+        typed(cdp, " Sent.")
+        SLOW["save"] = 2
+        press_save(cdp)
+        if what == "words":
+            typed(cdp, " Late words.")
+        else:
+            cdp.value("(() => { const y = document.getElementById('year'); y.value = '1980'; y.dispatchEvent(new Event('input', { bubbles: true })); })()")
+        replied(cdp)
+        got = value(cdp, f"[{BOX}, (document.getElementById('year') || {{}}).value, document.querySelector('.status').textContent]")
+        newer = bool(got[0]) and (got[0].endswith("Late words.") if what == "words" else got[1] == "1980")
+        run.check(f"typed during Save ({what}): the writing box stays, with the newer {what}", newer, json.dumps(got))
+        run.check(f"typed during Save ({what}): the page does not claim they are saved as a version", "version" not in got[2], got[2])
+        SLOW["save"] = 0
+        open_page(cdp, base, f"entry?id={ONE}")
+        got = value(cdp, f"[{BOX}, (document.getElementById('year') || {{}}).value]")
+        run.check(f"typed during Save ({what}): the newer {what} are still there on return", bool(got[0]) and (got[0].endswith("Late words.") if what == "words" else got[1] == "1980"), json.dumps(got))
+
+
+def points_unknown(cdp, base):
+    """The server cannot say whether a point waits: the page must not behave as if none did."""
+    fresh(cdp, base, "home")
+    BROKEN["points"] = True
+    open_page(cdp, base, f"entry?id={ONE}")
+    got = value(cdp, f"[{BOX}, !!document.querySelector('details.fold--ai[open]'), document.querySelector('.status').textContent]")
+    run.check("points unknown: the story opens with the writing box and the helper open", got[0] == "Made-up first story." and got[1] is True, json.dumps(got))
+    run.check("points unknown: the page says so", "could not answer" in got[2], got[2])
+    typed(cdp, " Added.")
+    save(cdp)
+    run.check("points unknown: Save does not fold the helper away", value(cdp, "!!document.querySelector('details.fold--ai[open]') && !document.querySelector('.storyread')"))
+    BROKEN["points"] = False
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -309,6 +432,9 @@ def main():
             cdp.call(d + ".enable")
         flow(cdp, base)
         saved_story(cdp, base)
+        late_replies(cdp, base)
+        typed_during_save(cdp, base)
+        points_unknown(cdp, base)
         STORIES.clear()
         two_stories(cdp, base, False)
         two_stories(cdp, base, True)

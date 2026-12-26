@@ -40,7 +40,7 @@ export function diffView(segments) {
  * @param {{ id: string, status: HTMLElement, ensureSaved: () => Promise<boolean>, adopt: (text: string) => Promise<void> }} hooks
  *   `ensureSaved` saves typed words first and says whether the story is now on the server; `adopt` shows a kept text in the
  *   writing box and refreshes the version list.
- * @returns {{ node: HTMLElement, refresh: (onServer: boolean) => Promise<void> }}
+ * @returns {{ node: HTMLElement, pending: () => boolean, refresh: (onServer: boolean) => Promise<void> }}
  */
 export function aiSection({ id, status, ensureSaved, adopt }) {
   const node = el('section', { class: 'ai', 'aria-labelledby': 'ai-title', hidden: '' });
@@ -51,6 +51,8 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
   const voice = micFor(request, status);
   voice.querySelector('.voice__note:not([role])')?.remove(); // the voice notice already stands under the story box
   let busy = false;
+  /** What came back is never left inside a closed fold. */
+  const reveal = () => node.closest('details')?.setAttribute('open', '');
 
   /**
    * Show a proposal with Keep and Undo.
@@ -70,6 +72,7 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
     });
     undo.addEventListener('click', () => { host.replaceChildren(); status.textContent = t('storyai.undone'); changeBtn.focus(); });
     host.replaceChildren(el('div', { class: 'ai__proposal' }, [heading, el('p', { class: 'field__hint' }, [t('storyai.legend')]), diffView(p.segments), speakerFor(() => p.text, status), el('div', { class: 'ai__row' }, [keep, undo])]));
+    reveal();
     heading.focus();
   };
 
@@ -90,8 +93,8 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
       const p = res.data;
       status.textContent = '';
       if (p.kind === 'proposal') showProposal(p, madeBy);
-      else if (p.kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
-      else if (p.kind === 'ask') { host.replaceChildren(el('p', { class: 'ai__ask' }, [`${t('storyai.asks')} ${p.question}`]), el('p', { class: 'field__hint' }, [t('storyai.askAnswer')])); request.focus(); }
+      else if (p.kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); reveal(); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
+      else if (p.kind === 'ask') { host.replaceChildren(el('p', { class: 'ai__ask' }, [`${t('storyai.asks')} ${p.question}`]), el('p', { class: 'field__hint' }, [t('storyai.askAnswer')])); reveal(); request.focus(); }
       else status.textContent = t('storyai.declined');
     } finally { busy = false; writeBtn.disabled = false; changeBtn.disabled = false; }
   };
@@ -117,6 +120,8 @@ export function aiSection({ id, status, ensureSaved, adopt }) {
   let asked = false;
   return {
     node,
+    /** True while the helper works, or shows something that waits for the person. */
+    pending: () => busy || points.busy() || !!node.querySelector('.ai__host > *'),
     /** Show the helper only for a story on the server, and only when the model is switched on. */
     async refresh(onServer) {
       if (!onServer) { node.hidden = true; return; }

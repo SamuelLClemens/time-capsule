@@ -35,4 +35,8 @@
   .itvpg .itv__area { max-inline-size: none; }
   .itvpg .itv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); align-items: start; }
   .itvpg .itv__area > :not(.itv__grid, .sea-land) { inline-size: min(100%, var(--measure-story)); align-self: center; }
+  /* The answer's buttons stand under the answer: the second column of the grid. */
+  .itvpg .itv__grid ~ .sea-land .sea-land__inner { padding-inline: calc(50cqw + var(--space-8) / 2) calc(50cqw - min(50cqw - var(--seaside-gutter), 34rem)); }
+  .itvpg .itv__grid ~ .sea-land .boxes .btn { flex-basis: 40%; }
+  .itvpg .itv__area > .itv__grid ~ :not(.sea-land) { inline-size: calc(50% - var(--space-8) / 2); align-self: flex-end; }
 }

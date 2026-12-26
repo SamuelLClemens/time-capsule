@@ -106,6 +106,22 @@
 .storyread__text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .storypg .scene { flex: none; align-self: stretch; block-size: 9rem; margin-inline: calc(50% - 50cqw); margin-block-end: calc(-1 * var(--space-6)); }
 .storypg .voice { margin-block-start: var(--space-2); }
+/* The arrow of a date box stands clear of its border: the browser's own cannot be moved. */
+.storypg select.field__input {
+  appearance: none;
+  padding-inline-end: var(--space-12);
+  background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - var(--space-6)) 50% / 0.5rem 0.5rem no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--ink) 50%) calc(100% - var(--space-6) + 0.5rem) 50% / 0.5rem 0.5rem no-repeat,
+    var(--surface);
+}
+[dir="rtl"] .storypg select.field__input { background-position: calc(var(--space-6) - 0.5rem) 50%, var(--space-6) 50%, 0 0; }
+/* On a wide page the whole sun stands inside the page. */
+@container seaside (min-width: 60rem) {
+  /* The scene clips what would fall below it; a clip on the sun itself would lift it above the sea. */
+  .storypg .scene { direction: ltr; overflow: hidden; }
+  .storypg .scene > :is(:first-child, :nth-child(3)) { inline-size: calc(100% - 9rem); overflow: visible; }
+  .storypg .scene > :nth-child(3) { inline-size: calc(100% - 6.75rem); } /* the glints lie under the middle of the sun */
+}
 .storypg .sea-main .btn:not(.btn--primary) { inline-size: 100%; }
 .storypg .sea-main .boxes .btn { inline-size: auto; }
 .storypg .sea-main .btn--danger { background: transparent; border: var(--frame) solid var(--danger-text); color: var(--danger-text); margin-block-start: var(--space-8); }

@@ -58,7 +58,7 @@
 .seaside .boxes .btn:focus-visible { outline: var(--seaside-edge-width) solid var(--seaside-ink); outline-offset: calc(var(--seaside-edge-width) * -2); }
 .seaside .boxes .boxes__wide { flex-basis: 100%; }
 /* On the story and interview screens the icons are one size, and on a narrow page every box puts its icon on top. */
-.storypg .btn__icon, .itvpg .btn__icon { inline-size: 2rem; block-size: 2rem; }
+:is(.storypg, .itvpg) :is(.btn__icon, .btn .seaside__icon) { inline-size: 2rem; block-size: 2rem; }
 @container seaside (max-width: 40rem) {
   .storypg .boxes .btn, .itvpg .itv__say .btn { flex-direction: column; align-items: flex-start; }
 }
