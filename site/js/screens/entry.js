@@ -316,7 +316,8 @@ export async function render(root) {
     const res = await deleteEntry(id);
     if (res.ok) {
       removeDraft(id);
-      if (!left) location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
+      // Undo is offered also to someone already back on My stories, but nobody is pulled out of another screen.
+      if (!left || location.hash === '#timeline') location.hash = `#timeline?undo=${encodeURIComponent(id)}`;
     } else {
       status.textContent = t('entry.deleteFailed');
       del.disabled = false;

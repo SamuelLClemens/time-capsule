@@ -29,7 +29,7 @@ STORIES = {}
 WORDS = "A made-up story about a trip to the sea."
 TAPS = []
 NET = {"down": False}
-SLOW = {"save": 0, "load": None}  # seconds before a save is answered; the story whose load is slow
+SLOW = {"save": 0, "load": None}  # seconds before a save or a delete is answered; the story whose load is slow
 BROKEN = {"points": False}  # the server fails to say whether a point waits
 SENT = []  # the delayed replies that have gone out, so a test never passes before one arrives
 ANOTHER = "a.btn--primary[href='#entry']:not([hidden])"
@@ -51,7 +51,7 @@ class Flow(run.Handler):
             body = json.loads(self.rfile.read(n) or b"{}")
         if BROKEN["points"] and path == "/api/suggestions":
             return self.send(500, {"error": "server"})
-        wait = SLOW["save"] if self.command in ("POST", "PATCH") else 3 if self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"] else 0
+        wait = SLOW["save"] if self.command in ("POST", "PATCH", "DELETE") else 3 if self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"] else 0
         if wait:
             time.sleep(wait)
             SENT.append(path)
@@ -383,6 +383,18 @@ def late_replies(cdp, base):
     run.check("late load: the story asked for last stays on the screen", "Made-up second story." in got[1] and "Made-up first story." not in got[1], json.dumps(got))
 
 
+def late_delete(cdp, base):
+    """A delete answered after the person went back to My stories still offers Undo."""
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    SLOW["save"] = 3
+    tap(cdp, "button.btn--danger")
+    go(cdp, "#timeline")
+    replied(cdp)
+    got = value(cdp, "[location.hash, [...document.querySelectorAll('button')].some((b) => b.textContent === 'Undo delete')]")
+    run.check("late delete: My stories offers Undo", got == [f"#timeline?undo={ONE}", True], json.dumps(got))
+
+
 def typed_during_save(cdp, base):
     """Words or a date changed while Save is on its way are not on the server, so the page must not say they are."""
     for what in ("words", "date"):
@@ -433,6 +445,7 @@ def main():
         flow(cdp, base)
         saved_story(cdp, base)
         late_replies(cdp, base)
+        late_delete(cdp, base)
         typed_during_save(cdp, base)
         points_unknown(cdp, base)
         STORIES.clear()

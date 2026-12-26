@@ -49,7 +49,7 @@
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "ce595514ff63",
   "js/screens/entry-read.js": "f198637664ac",
-  "js/screens/entry.js": "bfe8f9e7892a",
+  "js/screens/entry.js": "ed73ab032734",
   "js/screens/home.js": "f29716ed5f95",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "638f06939a23",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "63a54dd04166"
+ "version": "c92b6bdbb76a"
 }
