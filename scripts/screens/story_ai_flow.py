@@ -10,6 +10,7 @@ real checks have their own unit tests in scripts/test_story.mjs), signed in, Eng
     person's own words) stays in the list, readable;
   - "Write it as a story" shows a proposed story; Keep makes version 3;
   - a question back, a refusal, the help panel, the allowance message and a stale keep each show plain words;
+  - Keep empties the request box only of the request that made the proposal: words typed since stay;
   - read-aloud plays the proposal; the request box has a microphone;
   - with the interviewer off the helper is hidden; in an interview, "Show a draft so far" appears after three answers,
     pauses the interview (so the voice never reaches the microphone), saves nothing, and reads aloud;
@@ -361,6 +362,40 @@ def late_keep_and_restore(cdp, base):
     FLAGS["late"] = False
 
 
+def box(cdp):
+    return cdp.value("document.getElementById('ai-request').value")
+
+
+def keep_leaves_typed(cdp, base):
+    """Keep removes no words from the request box but the request that made the proposal."""
+    VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+    cdp.value("localStorage.removeItem('tc.drafts')")  # the app is on screen already; the next load is fresh
+    story_flow.open_page(cdp, base, f"entry?id={EID}")
+    story_flow.change(cdp, "fold--ai")
+    for when, label, button in (("shows", "typed while the proposal shows", "Show me the change"), ("flight", "typed while Keep is under way", "Show me the change"),
+                                ("write", "an unsent request, then Keep of a written story", "Write it as a story")):
+        VERS[:] = VERS[:1]
+        type_request(cdp, "and the bus was red" if when == "write" else "it was 1963")
+        tap(cdp, button)
+        story_flow.pause(cdp, 600)
+        if when == "shows":
+            type_request(cdp, "and the bus was red")
+        if when == "flight":
+            FLAGS["late"] = True
+            story_flow.RELEASE.clear()
+            story_flow.SENT.clear()
+        tap(cdp, "Keep this change")
+        if when == "flight":
+            story_flow.pause(cdp, 300)
+            type_request(cdp, "and the bus was red")
+            story_flow.replied(cdp)
+            FLAGS["late"] = False
+        else:
+            story_flow.pause(cdp, 700)
+        run.check(f"{label}: the proposal was kept", len(VERS) == 2 and "Kept" in text(cdp, ".status"), text(cdp, ".status"))
+        run.check(f"{label}: the words stay in the request box", box(cdp) == "and the bus was red", repr(box(cdp)))
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -377,6 +412,7 @@ def main():
         interview_flow.FLAGS["ai_off"] = False
         save_while_busy(cdp, base)
         late_keep_and_restore(cdp, base)
+        keep_leaves_typed(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

@@ -56,12 +56,12 @@
   "js/screens/interview.js": "c0a4256723d0",
   "js/screens/legal.js": "edb3df448524",
   "js/screens/signin.js": "4e352970ff80",
-  "js/screens/story-ai.js": "f0ad96822123",
+  "js/screens/story-ai.js": "e9376c09fb48",
   "js/screens/story-points.js": "4eae010c12b9",
   "js/screens/timeline.js": "cba7197ad87e",
   "js/screens/trip.js": "fe9e8dcb8846",
   "manifest.webmanifest": "a7ffcabde12a",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "9f2e4598949c"
+ "version": "164fcc79d3c1"
 }
