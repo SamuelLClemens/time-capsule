@@ -29,10 +29,48 @@ STORIES = {}
 WORDS = "A made-up story about a trip to the sea."
 TAPS = []
 NET = {"down": False}
-SLOW = {"save": 0, "load": None}  # seconds before a save or a delete is answered; the story whose load is slow
+SLOW = {"save": 0, "load": None}  # true: hold the answer to a save or a delete; the story whose load is held
 BROKEN = {"points": False}  # the server fails to say whether a point waits
-SENT = []  # the delayed replies that have gone out, so a test never passes before one arrives
+SENT = []  # the held replies that have been let go, so a test never passes before one arrives
+RELEASE = threading.Event()  # held requests wait for this, not for a length of time
+HELD = [0]  # requests being held right now
+LOCK = threading.Lock()
+QUICK = [False]  # set by watch(): waits end when the page is quiet. Other flows keep their fixed waits.
+# Counts the page's requests and notes the time of the last one and of the last change on the page.
+WATCH = """(() => { if (window.__net) return; const s = window.__net = { n: 0, t: performance.now() };
+  const mark = () => { s.t = performance.now(); }; const real = window.fetch;
+  window.fetch = function (...a) { s.n++; mark(); return real.apply(this, a).finally(() => { s.n--; mark(); }); };
+  new MutationObserver(mark).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); })()"""
 ANOTHER = "a.btn--primary[href='#entry']:not([hidden])"
+
+
+def hold(path):
+    """Keep this request waiting until the test lets it go."""
+    with LOCK:
+        HELD[0] += 1
+    RELEASE.wait(30)
+    with LOCK:
+        HELD[0] -= 1
+    SENT.append(path)
+
+
+def watch(cdp):
+    """From the next page load on, pause() ends as soon as the page is quiet."""
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=WATCH)
+    QUICK[0] = True
+
+
+def pause(cdp, ms):
+    """Wait until the page is drawn, has no request out (but the held ones) and stops changing; at most ms."""
+    if not QUICK[0]:
+        return cdp.sleep(ms)
+    end = time.time() + ms / 1000
+    cdp.value("window.__net && (window.__net.t = performance.now())")  # quiet counts from now: a click needs a moment to act
+    while time.time() < end:
+        got = cdp.value("window.__net && document.readyState === 'complete' && document.fonts.status === 'loaded' ? [window.__net.n, performance.now() - window.__net.t] : null")
+        if got and got[0] <= HELD[0] and got[1] >= 150:
+            return
+        time.sleep(0.03)
 
 
 class Flow(run.Handler):
@@ -51,10 +89,9 @@ class Flow(run.Handler):
             body = json.loads(self.rfile.read(n) or b"{}")
         if BROKEN["points"] and path == "/api/suggestions":
             return self.send(500, {"error": "server"})
-        wait = SLOW["save"] if self.command in ("POST", "PATCH", "DELETE") else 3 if self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"] else 0
+        wait = SLOW["save"] if self.command in ("POST", "PATCH", "DELETE") else self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"]
         if wait:
-            time.sleep(wait)
-            SENT.append(path)
+            hold(path)
         if path == "/api/entries" and post and body["id"] in STORIES:  # like the real one: the same id again changes nothing
             return self.send(200, STORIES[body["id"]])
         if path == "/api/entries" and post:
@@ -78,17 +115,25 @@ def tap(cdp, selector):
     TAPS.append(selector)
     for kind in ("mousePressed", "mouseReleased"):
         cdp.call("Input.dispatchMouseEvent", type=kind, x=box[0], y=box[1], button="left", clickCount=1)
-    cdp.sleep(500)
+    pause(cdp, 500)
     return True
 
 
-def open_page(cdp, base, hash_):
+def open_page(cdp, base, hash_, lang="en"):
     """Load a page fresh (as after leaving the app and coming back)."""
     cdp.call("Page.navigate", url="about:blank")
-    cdp.sleep(100)
-    cdp.call("Page.navigate", url=f"{base}/?lang=en#{hash_}")
-    run.wait_ready(cdp, base)
-    cdp.sleep(500)
+    while QUICK[0] and cdp.value("location.href") != "about:blank":
+        time.sleep(0.02)
+    if not QUICK[0]:
+        cdp.sleep(100)
+    cdp.call("Page.navigate", url=f"{base}/?lang={lang}#{hash_}")
+    if not QUICK[0]:
+        run.wait_ready(cdp, base)
+        return cdp.sleep(500)
+    end = time.time() + 20
+    while time.time() < end and not cdp.value("location.protocol === 'http:' && !!(document.getElementById('app') || {}).children?.length"):
+        time.sleep(0.05)
+    pause(cdp, 1200)
 
 
 def flow(cdp, base):
@@ -100,7 +145,7 @@ def flow(cdp, base):
     open_page(cdp, base, "home")
     TAPS.clear()
     run.check("home: main emblem found and tapped", tap(cdp, "a.emblem"))
-    cdp.sleep(600)
+    pause(cdp, 600)
     run.check("write: opens the story screen", cdp.value("location.hash") == "#entry", cdp.value("location.hash"))
     run.check("write: the keyboard focus is already in the writing area", cdp.value("document.activeElement && document.activeElement.id") == "story")
     run.check("write: the writing area comes before the date", cdp.value("(() => { const a = document.getElementById('story'), y = document.getElementById('year'); return !!(a.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); })()") is True)
@@ -108,13 +153,13 @@ def flow(cdp, base):
     before = len(TAPS)
     tap(cdp, "button.btn--primary")
     del TAPS[before:]
-    cdp.sleep(300)
+    pause(cdp, 300)
     run.check("empty save: explains what to do", "write something" in (cdp.value("document.querySelector('.status').textContent") or ""))
     run.check("empty save: focus stays in the writing area", cdp.value("document.activeElement && document.activeElement.id") == "story")
     run.check("empty save: nothing was created", not STORIES)
     # Words survive leaving the screen.
     cdp.call("Input.insertText", text=WORDS)
-    cdp.sleep(300)
+    pause(cdp, 300)
     open_page(cdp, base, "entry")
     run.check("kept: typed words are back after leaving the app", cdp.value("document.getElementById('story').value") == WORDS, cdp.value("document.getElementById('story').value"))
     run.check("kept: a notice says so", "kept the words" in (cdp.value("document.querySelector('.status').textContent") or ""))
@@ -123,12 +168,12 @@ def flow(cdp, base):
     open_page(cdp, base, "entry")
     # Save, then Back: the counted taps.
     run.check("save: Save tapped", tap(cdp, "button.btn--primary"))
-    cdp.sleep(700)
+    pause(cdp, 700)
     run.check("save: the story is stored", len(STORIES) == 1 and next(iter(STORIES.values()))["text"] == WORDS)
     run.check("save: the screen says it is saved", "Saved" in (cdp.value("document.querySelector('.status').textContent") or ""))
     run.check("next step: one filled button, and it names the next step", cdp.value("[...document.querySelectorAll('.btn--primary')].filter(e => !e.hidden).map(e => e.textContent).join('|')") == "Tell another story")
     run.check("back: Back to my stories tapped", tap(cdp, "a.btn[href='#timeline']"))
-    cdp.sleep(900)
+    pause(cdp, 900)
     run.check("timeline: the new story is listed", WORDS[:20] in (cdp.value("document.querySelector('.entry-list').textContent") or ""))
     run.check(f"taps from Home to the story on the timeline: {len(TAPS)} (limit 4)", len(TAPS) <= 4, str(TAPS))
     # Deep link.
@@ -142,7 +187,7 @@ def flow(cdp, base):
     open_page(cdp, base, "home")
     run.check("home: today's question is shown", len((cdp.value("(document.querySelector('.ask__text') || {}).textContent") or "")) > 10)
     run.check("home: Answer it tapped", tap(cdp, ".ask a.btn"))
-    cdp.sleep(500)
+    pause(cdp, 500)
     run.check("question: shown above the writing area", "Today's question" in (cdp.value("(document.getElementById('ask-line') || {}).textContent") or ""))
     open_page(cdp, base, "home")
     m = cdp.value(run.MEASURE)
@@ -157,7 +202,7 @@ def unfold(cdp, name):
 def change(cdp, *folds):
     """A saved story opens to read: press "Change something", then open the named parts."""
     tap(cdp, ".story-change")
-    cdp.sleep(500)
+    pause(cdp, 500)
     for name in folds:
         unfold(cdp, name)
 
@@ -166,13 +211,13 @@ def typed(cdp, text):
     """Type at the end of the writing area."""
     cdp.value("(() => { const a = document.getElementById('story'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); })()")
     cdp.call("Input.insertText", text=text)
-    cdp.sleep(300)
+    pause(cdp, 300)
 
 
 def save(cdp):
     """Press Save (it stops being the filled button after the first save); return the status line."""
     cdp.value("[...document.querySelectorAll('button.btn')].find((b) => b.textContent === 'Save').click()")
-    cdp.sleep(900)
+    pause(cdp, 900)
     return cdp.value("document.querySelector('.status').textContent") or ""
 
 
@@ -205,7 +250,7 @@ def two_stories(cdp, base, signed_in):
     typed(cdp, "Made-up story three.")
     save(cdp)
     tap(cdp, "a.btn[href='#timeline']")
-    cdp.sleep(600)
+    pause(cdp, 600)
     rows = cdp.value("[...document.querySelectorAll('.entry-list .entry-link__text')].map((e) => e.textContent).sort()")
     run.check(f"{who}: all three stories are in My stories", rows == ["Made-up story one.", "Made-up story three.", "Made-up story two. With a late ending."], json.dumps(rows))
     open_page(cdp, base, "entry")
@@ -213,7 +258,7 @@ def two_stories(cdp, base, signed_in):
     if signed_in:
         NET["down"] = False
         cdp.value("window.dispatchEvent(new Event('online'))")
-        cdp.sleep(900)
+        pause(cdp, 900)
         texts = sorted(e["text"] for e in STORIES.values())
         run.check("offline: all three stories go online when the connection returns", texts == rows, json.dumps(texts))
 
@@ -231,7 +276,7 @@ def background_upload(cdp, base):
     save(cdp)
     NET["down"] = False
     cdp.value("window.dispatchEvent(new Event('online'))")
-    cdp.sleep(900)
+    pause(cdp, 900)
     run.check("background: the waiting story reached the server", [e["text"] for e in STORIES.values()] == ["Made-up story four."])
     typed(cdp, " And what came next.")
     said = save(cdp)
@@ -249,11 +294,7 @@ def sheet_checks(cdp, base, address, what):
     import interview_flow  # here, not at the top: interview_flow imports this file
     for name, width, theme, lang in (("day", 375, "light", "en"), ("night", 375, "dark", "en"), ("Hebrew", 375, "light", "he"), ("wide", 1280, "light", "en")):
         run.set_env(cdp, width, theme, False)
-        cdp.call("Page.navigate", url="about:blank")
-        cdp.sleep(100)
-        cdp.call("Page.navigate", url=f"{base}/?lang={lang}#{address}")
-        run.wait_ready(cdp, base)
-        cdp.sleep(600)
+        open_page(cdp, base, address, lang)
         if what == "writing screen":
             change(cdp, "fold--ai", "fold--photos", "fold--versions")
         interview_flow.axe_clean(cdp, f"{what}, {name}")
@@ -290,14 +331,14 @@ def saved_story(cdp, base):
     run.check("unsaved draft: the saved story opens with the writing box and the unsaved words", got.endswith("Unsaved ending."), got)
     run.check("unsaved draft: a notice says so", "kept the words" in (value(cdp, "document.querySelector('.status').textContent") or ""))
     run.check("unsaved draft: Save tapped", tap(cdp, "button.btn--primary"))
-    cdp.sleep(900)
+    pause(cdp, 900)
     run.check("after Save: back to the sheet with the new words", "Unsaved ending." in (value(cdp, "(document.querySelector('.storyread__text') || {}).textContent") or ""))
     run.check("after Save: focus on the story title, status says Saved", value(cdp, "document.activeElement === document.querySelector('.storyread h2')") and "Saved" in value(cdp, "document.querySelector('.status').textContent"))
     # Empty Save: the reason is beside the box and both are in view.
     tap(cdp, ".story-change")
     cdp.value("(() => { const a = document.getElementById('story'); a.value = ''; a.dispatchEvent(new Event('input', { bubbles: true })); })()")
     tap(cdp, "button.btn--primary")
-    cdp.sleep(500)
+    pause(cdp, 500)
     seen = value(cdp, "(() => { const e = document.getElementById('story-error'), a = document.getElementById('story'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), b = a.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, box: b.top, h: innerHeight, focus: document.activeElement.id, invalid: a.getAttribute('aria-invalid'), by: a.getAttribute('aria-describedby') }; })()")
     run.check("empty Save: the reason is shown beside the writing box, in view", bool(seen) and seen["top"] >= 0 and seen["bottom"] <= seen["h"] and 0 <= seen["box"] - seen["bottom"] < 40 and seen["box"] < seen["h"] - 60, json.dumps(seen))
     run.check("empty Save: focus moves to the writing box, marked and described", bool(seen) and seen["focus"] == "story" and seen["invalid"] == "true" and "story-error" in seen["by"] and "story-hint" in seen["by"], json.dumps(seen))
@@ -320,28 +361,30 @@ SHEET = "(document.querySelector('.storyread') || {}).textContent || ''"
 def go(cdp, hash_):
     """Move to another screen inside the running app, as a tap on a link does."""
     cdp.value(f"location.hash = {json.dumps(hash_)}")
-    cdp.sleep(700)
+    pause(cdp, 700)
 
 
 def press_save(cdp):
     """Press Save and do not wait for the reply."""
     cdp.value("[...document.querySelectorAll('button.btn')].find((b) => b.textContent === 'Save').click()")
-    cdp.sleep(300)
+    pause(cdp, 300)
 
 
 def replied(cdp):
-    """Wait until the slow reply has gone out and the page has had time to act on it."""
-    for _ in range(50):
+    """Let the held reply go, then wait until the page has had it and acted on it."""
+    RELEASE.set()
+    for _ in range(500):
         if SENT:
             break
-        cdp.sleep(200)
-    cdp.sleep(900)
+        time.sleep(0.02)
+    pause(cdp, 2000)
 
 
 def fresh(cdp, base, hash_):
     """Two stored stories, nothing kept on the device, the named screen open."""
     run.STATE["signed_in"], NET["down"] = True, False
     SLOW.update(save=0, load=None)
+    RELEASE.clear()
     BROKEN["points"] = False
     open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
@@ -357,7 +400,7 @@ def late_replies(cdp, base):
     fresh(cdp, base, f"entry?id={ONE}")
     change(cdp)
     typed(cdp, " Added.")
-    SLOW["save"] = 3
+    SLOW["save"] = True
     press_save(cdp)
     go(cdp, "#timeline")
     replied(cdp)
@@ -366,7 +409,7 @@ def late_replies(cdp, base):
     fresh(cdp, base, f"entry?id={ONE}")
     change(cdp)
     typed(cdp, " Added.")
-    SLOW["save"] = 3
+    SLOW["save"] = True
     press_save(cdp)
     go(cdp, f"#entry?id={TWO}")
     change(cdp)
@@ -387,7 +430,7 @@ def late_delete(cdp, base):
     """A delete answered after the person went back to My stories still offers Undo."""
     fresh(cdp, base, f"entry?id={ONE}")
     change(cdp)
-    SLOW["save"] = 3
+    SLOW["save"] = True
     tap(cdp, "button.btn--danger")
     go(cdp, "#timeline")
     replied(cdp)
@@ -400,7 +443,7 @@ def late_delete_elsewhere(cdp, base):
     for name, hash_ in (("another story", f"#entry?id={TWO}"), ("Home, then a new story", "#entry")):
         fresh(cdp, base, f"entry?id={ONE}")
         change(cdp)
-        SLOW["save"] = 3
+        SLOW["save"] = True
         tap(cdp, "button.btn--danger")
         if hash_ == "#entry":
             go(cdp, "#home")
@@ -423,7 +466,7 @@ def typed_during_save(cdp, base):
         fresh(cdp, base, f"entry?id={ONE}")
         change(cdp)
         typed(cdp, " Sent.")
-        SLOW["save"] = 2
+        SLOW["save"] = True
         press_save(cdp)
         if what == "words":
             typed(cdp, " Late words.")
@@ -464,6 +507,7 @@ def main():
     try:
         for d in ("Page", "Runtime"):
             cdp.call(d + ".enable")
+        watch(cdp)
         flow(cdp, base)
         saved_story(cdp, base)
         late_replies(cdp, base)
