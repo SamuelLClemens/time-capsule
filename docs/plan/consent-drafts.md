@@ -2,10 +2,12 @@
 
 Status: DRAFT. Not in `site/`, not linked, not reachable by the public. Legal item, owner decision, not reviewed
 by a lawyer. Drafts, not legal advice. Counsel: Omer Hanegbi or Omri Siri. The owner reads and OKs each text
-(decision L4, 2026-12-08). The product name is written `[PRODUCT]` so the later rename is one change.
+(decision L4, 2026-12-08). `[NAME]` and `[HELPER]` stand for a person's name that the screen fills in when it is shown.
+`[OWNER: ...]` marks what only the owner can give. The one consent screen that exists today is the start of an
+interview (`interview.consentBody` in `site/data/i18n`); it is not one of these three.
 
 Source of each rule: `legal-answers.md` (answer links, sit together, photos and voice of others, lead feature)
-and the owner answer L3 "Writer decides" (`decisions.md`). None of the three screens exists yet: they belong to
+and the owner answer L3 "Writer decides" (`decisions.md`). None of the three screens below exists yet: they belong to
 slices 21 and 22 and B4-WRITER. Each text says only what those plans promise; "Not backed yet" lists what the
 code cannot do today. Each text is read aloud by the speaker button and is short enough to read in under a minute.
 
@@ -31,7 +33,7 @@ Proposed, not from an owner answer: the "If you say no" line of text 1 (a privat
 **If you say yes.**
 - Your answers are saved as a story that is yours.
 - Nobody sees the story, [NAME] included, until you read it and say yes.
-- Your recording and words are kept on [PRODUCT]'s servers. [OWNER: region, once confirmed.]
+- Your recording and words are kept on be4now's servers. [OWNER: region, once confirmed.]
 - [OWNER: smart helpers and speech to text are your open question 2 (privacy design). Say nothing until you choose.]
 
 **If you say no.** Nothing is recorded. Close the page. [NAME] is not told what you answered, only that the link
