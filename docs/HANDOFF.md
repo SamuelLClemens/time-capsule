@@ -1,28 +1,27 @@
-# Handoff: 2026-12-27 (be4now: plain privacy, terms and about text)
-
-## Last piece: plain legal text (plan A4), PR 163 merged (`447f516`)
-- Live check 24/24; live privacy, terms and about full pages viewed at 375 px, English only, every body string
-  matches `en.json`, no sideways scroll.
-- The about, privacy and terms text (`legal.*`, en and he) and the three drafts in `docs/plan/` now state what the code
-  does; switchable parts are worded as "where switched on". The draft label stays. New Hebrew needs native review.
-- Owner choices and sentences not yet true: workspace `reports/questions/2026-12-27-be4now-privacy-terms.md`.
-- Seen, not changed (outside this piece): `signin.why` still names an email code or Google; `account.exportBody` does
-  not mention the 40 MB photo limit; `delete.m2` says the provider record stays, even where its removal is set up.
+# Handoff: 2026-12-27 (be4now: a year alone is saved as that year)
 
 ## Shipped
-- Home faults: PR 162 merged (`c40b5d9`); live check 24/24 (reported by the manager).
-- In PR 162: Home bubble and roof box overlap, "be4now" split at
-  320 px with 200% text, Skip link, sky theme colour (new `theme` guard), photo hint after a signed-out save,
-  repeated wait label, lost second AI reply, and a refused "Keep" with a second request waiting now shows its message beside the reply.
-- Before that: PR 159 (Keep leaves typed words), PR 157 (story reading page, interview layout, late replies).
+- B4-YEAR-ONLY (plan A1, owner 2026-12-23): PR 165 merged (`1746a37`), live. Changing only the year of a new,
+  unsaved story sets month and day to "Not sure"; the message sits under the date boxes. New test
+  `scripts/screens/year_only_flow.py` (in CI).
+- The same day, earlier: plain privacy, terms and about text (PR 163, `447f516`) and the Home faults
+  (PR 162, `c40b5d9`, which also held the lost second AI reply).
 
-## Verified
-- Two fresh checkers on the rendered screens (stubbed server), 375 and 1440 px, Home also 320, 390 and 430,
-  English and Hebrew, day and night. The second found a false "Saved" message; that change was removed.
-- Not tested: real server, real device, Safari, screen reader, installed app title bar; the new Hebrew string has
-  no native review.
-- Design is still below the owner's bar of 85 (attempt 2 of 3 failed): workspace
-  `reports/be4now-design-2026-12-25/`. After a third failure, find better tools first.
+## Verified (PR 165)
+- CI green; `year_only_flow` 68/68, axe 235/235, `run.py` 1054/1054; a fresh checker and a code review
+  (their three findings fixed before merge).
+- Live: check 24/24. At 375 px, signed out, on www.be4now.com: typing 1974 set both boxes to "Not sure",
+  Save kept it on the device, and My stories shows "1974". Nothing written to the live database.
+- Not proven: real phone (the keyboard may cover the message), Safari, screen reader, 200% text, two tabs.
+- By the owner's rule, as before: a year change after a Save attempt keeps month and day.
+
+## Legal text (PR 163)
+- The `legal.*` text (en, he) and the drafts in `docs/plan/` state what the code does; the draft label stays.
+  New Hebrew needs native review. Open choices: workspace `reports/questions/2026-12-27-be4now-privacy-terms.md`.
+- Seen, not changed: `signin.why` names an email code or Google; `account.exportBody` omits the 40 MB photo
+  limit; `delete.m2` says the provider record stays, even where its removal is set up.
+- Design is below the owner's bar of 85 (attempt 2 of 3): workspace `reports/be4now-design-2026-12-25/`.
+  After a third failure, find better tools first.
 
 ## Open faults (known, not fixed)
 - Signed in, saved offline: the "once it is online" line does not change after reconnect. Words typed after that
@@ -42,7 +41,7 @@ owner's approval of the design system (recorded in the CEO's notes, relayed).
 Fixes (first):
 1. Privacy and terms stay draft: the owner's answers to the question file, native Hebrew review and the
    owner's final read remain (the text we could finish shipped in PR 163).
-2. The year-only date rule (plan A1) and the open faults above.
+2. The open faults above, after plan A0 (check the old findings against the code).
 
 Product choice, not built: if typed words survive Keep, the next Save makes a version without the AI change.
 
@@ -73,21 +72,25 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
 - A new worktree needs `npm ci` before `check.py` (type guard).
 
 ## Unbuilt ideas
-- chat: `local_0d8ef724-ff93-4ee4-908d-58f749842e1d`
+- chat: `local_f1511d05-76cd-4ca1-8bd1-967d305d6476` (before it: `local_0d8ef724-ff93-4ee4-908d-58f749842e1d`)
+- No new idea from the owner in this chat.
 - The merged 2026-12-27 plan is NOT approved to build. Choices 1, 2, 3, 7, 8 are recorded (relayed) in
   `docs/plan/ideas.md`; 4, 5 and 6 are open. An account for choice 8 needs its own yes.
-- Fix `signin.why`, `delete.m2` and `account.exportBody` (see above) once the owner answers.
+- Fix `signin.why`, `delete.m2` and `account.exportBody` once the owner answers.
 
 ## Playbook changes
-- None.
+- One trap: a field message gets its own live region beside the field.
+
+## Open decisions (need the owner)
+1. Choices 4, 5 and 6 of the merged plan (`docs/plan/ideas.md`) | recommended: keep the plan unbuilt until answered.
 
 ## Next session prompt
 ```text
 Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule
 be4now project manager. Read docs/HANDOFF.md, docs/plan/next-2026-12-26.md, CLAUDE.md and the playbook.
-Take only approved work, fixes first; the merged 2026-12-27 plan is not approved to build (choices 4, 5,
-6 open, see docs/plan/ideas.md). A builder builds, a fresh checker checks, merge on green, live check,
-short report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly limit in the CEO's
-latest note; /handoff at 150k context. No live database, DNS or account write without the owner's yes.
-Done when: the slice is merged, verified live and the handoff is correct.
+Next: plan A0, B4-OPEN-FINDINGS (Haiku helper, read only), then the approved fix it points to. The merged
+2026-12-27 plan is not approved to build (choices 4, 5, 6 open). A builder builds, a fresh checker checks,
+merge on green, live check, short report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly
+limit in the CEO's latest note; /handoff at 150k context. No live database, DNS or account write without
+the owner's yes. Done when: the slice is merged, verified live and the handoff is correct.
 ```

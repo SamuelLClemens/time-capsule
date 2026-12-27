@@ -53,6 +53,7 @@ The plain static preview sends no `_headers`, so it never exercises the CSP.
 - The service worker keeps media in its own cache that a deploy never deletes (slice 18).
 - 2026-12-20: the types guard now FAILS when `node_modules/.bin/tsc` is missing (run `npm ci`; `BE4NOW_SKIP_TYPES=1` is a visible local opt-out, never in CI). The limiter fails closed on `auth` (503), open elsewhere. Provider and region facts: `docs/ai-provider-facts.md`.
 - Scripts are Python 3.9: no 3.10+ syntax. No Homebrew on this Mac. Markdown files stay at or under 12,000 bytes.
+- 2026-12-27: a second message in the shared status region replaces the first and may be off screen. Give a field message its own live region beside the field.
 
 ## 8. Needs the owner
 - `.dev.vars` and every secret value: the owner creates and types them. Live database commands: a written yes each time.
