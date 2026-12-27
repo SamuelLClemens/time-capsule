@@ -396,6 +396,76 @@ def keep_leaves_typed(cdp, base):
         run.check(f"{label}: the words stay in the request box", box(cdp) == "and the bus was red", repr(box(cdp)))
 
 
+def ask_during_keep(cdp, base):
+    """A second request sent while Keep is under way shows its reply when Keep returns; typed words survive."""
+    for when, first, second in (("same words", "it was 1963", "it was 1963"), ("a question", "it was 1963", "fix the date"), ("keep fails", "it was 1963", "fix the date")):
+        VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+        cdp.value("localStorage.removeItem('tc.drafts')")
+        story_flow.open_page(cdp, base, f"entry?id={EID}")
+        story_flow.change(cdp, "fold--ai")
+        type_request(cdp, first)
+        tap(cdp, "Show me the change")
+        story_flow.pause(cdp, 600)
+        FLAGS["late"] = True
+        story_flow.RELEASE.clear()
+        DONE.clear()
+        if when == "keep fails":
+            cdp.value("window.__real = window.fetch; window.fetch = (u, o) => String(u).endsWith('/keep') ? new Promise((r) => setTimeout(r, 1200)).then(() => new Response('{}', {status: 500})) : window.__real(u, o)")
+        tap(cdp, "Keep this change")
+        type_request(cdp, second)
+        add_words(cdp, " NEWWORDS")
+        n = len(CALLS)
+        tap(cdp, "Show me the change")
+        story_flow.RELEASE.set()
+        story_flow.pause(cdp, 3000)
+        cdp.sleep(1500)
+        FLAGS["late"] = False
+        label = f"request during Keep ({when})"
+        run.check(f"{label}: the story box keeps the typed words", story_text(cdp).endswith("NEWWORDS"), story_text(cdp))
+        if when == "keep fails":
+            run.check(f"{label}: the first proposal and the request stay, and nothing else is asked",
+                      "could not" in text(cdp, ".status").lower() and cdp.value("!!document.querySelector('.ai__proposal')") and box(cdp) == second and len(CALLS) == n, f"{text(cdp, '.status')!r} {box(cdp)!r}")
+            continue
+        run.check(f"{label}: the second reply is in sight", cdp.value(SEEN) is True, text(cdp, ".status"))
+        run.check(f"{label}: the request box keeps the second request", box(cdp) == second, repr(box(cdp)))
+        if when == "same words":
+            tap(cdp, "Keep this change")
+            story_flow.pause(cdp, 900)
+            keeps = [b for p, b in CALLS if p.endswith("/keep")]
+            run.check(f"{label}: the second proposal was built on the kept version and can be kept", len(VERS) >= 3 and keeps[-1]["base"] > 1, str([(v["n"], v["made_by"]) for v in VERS]))
+    FLAGS["late"] = False
+
+
+def stale_keep_while_asking(cdp, base):
+    """Keep refused (409) while a second request waits: the not-kept message stays, and the second reply shows."""
+    for width in (375, 1440):
+        for what, second, seen in (("a proposal", "it was 1963", "Proposed change"), ("a question", "fix the date", "Which year"), ("declined", "tell a joke", "")):
+            run.set_env(cdp, width, "light", False)
+            VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+            cdp.value("localStorage.removeItem('tc.drafts')")
+            story_flow.open_page(cdp, base, f"entry?id={EID}")
+            story_flow.change(cdp, "fold--ai")
+            type_request(cdp, "it was 1963")
+            tap(cdp, "Show me the change")
+            story_flow.pause(cdp, 600)
+            cdp.value("window.__real = window.fetch; window.fetch = (u, o) => String(u).endsWith('/keep') ? new Promise((r) => setTimeout(r, 1200)).then(() => new Response('{\"error\":\"stale\"}', {status: 409})) : window.__real(u, o)")
+            tap(cdp, "Keep this change")
+            type_request(cdp, second)
+            tap(cdp, "Show me the change")
+            for _ in range(100):  # until the second request is answered: its button works again
+                cdp.sleep(100)
+                if not cdp.value("[...document.querySelectorAll('.ai button')].find((b) => b.textContent === 'Show me the change').disabled"):
+                    break
+            label = f"stale Keep with a request waiting ({what}, {width} px)"
+            said = text(cdp, ".status")
+            run.check(f"{label}: the line still says the change was not kept, and no longer that it works", "was not kept" in said and "Working" not in said, repr(said))
+            seen_note = cdp.value("""(() => { const e = [...document.querySelectorAll('.ai p')].find((p) => p.textContent.includes('was not kept'));
+              if (!e) return null; const r = e.getBoundingClientRect(); return r.height > 0 ? [Math.round(r.top), Math.round(r.bottom), innerHeight] : null; })()""")
+            run.check(f"{label}: the not-kept message is inside the viewport", bool(seen_note) and seen_note[0] >= 0 and seen_note[1] <= seen_note[2], str(seen_note))
+            run.check(f"{label}: the second reply shows", seen in text(cdp, ".ai__host") if seen else "not" in said.replace("was not kept", ""), f"{said!r} {text(cdp, '.ai__host')[:120]!r}")
+    run.set_env(cdp, 375, "light", False)
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -413,6 +483,8 @@ def main():
         save_while_busy(cdp, base)
         late_keep_and_restore(cdp, base)
         keep_leaves_typed(cdp, base)
+        ask_during_keep(cdp, base)
+        stale_keep_while_asking(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

@@ -1,18 +1,28 @@
-# Handoff: 2026-12-26 (be4now: Keep leaves typed words)
+# Handoff: 2026-12-27 (be4now: Home, story and theme faults)
 
 ## Shipped
-- "Keep" on an AI proposal no longer empties words typed in the "Tell me what to change" box
-  (`site/js/screens/story-ai.js`, branch `feat/b4-keep-typed`).
-- Story box: the same fault was already fixed by PR 157 (`hold()` in `entry.js`); no change needed there.
-- Before it (PR 157): story reading page, interview layout, late-reply data safety fixes.
+- Branch `feat/b4-home-faults` (`00bd34c`, `22965de`, `e4ef639`): Home bubble and roof box overlap, "be4now" split at
+  320 px with 200% text, Skip link, sky theme colour (new `theme` guard), photo hint after a signed-out save,
+  repeated wait label, lost second AI reply, and a refused "Keep" with a second request waiting now shows its message beside the reply.
+- Before it: PR 159 (Keep leaves typed words), PR 157 (story reading page, interview layout, late replies).
 
 ## Verified
-- New checks failed 3 of 78 before the fix and pass after. A fresh checker passed it at 375 and 1440 px
-  (stubbed server): `check.py`, story AI 78/78, story 85/85, points 51/51, axe 235/235.
-- Story box: its test fails (8 of 72) when `hold()` is deliberately broken, so it does guard the words.
-- Not tested: real server, phone, microphone, Safari, screen reader; new Hebrew strings have no native review.
+- Two fresh checkers on the rendered screens (stubbed server), 375 and 1440 px, Home also 320, 390 and 430,
+  English and Hebrew, day and night. The second found a false "Saved" message; that change was removed.
+- Not tested: real server, real device, Safari, screen reader, installed app title bar; the new Hebrew string has
+  no native review.
 - Design is still below the owner's bar of 85 (attempt 2 of 3 failed): workspace
   `reports/be4now-design-2026-12-25/`. After a third failure, find better tools first.
+
+## Open faults (known, not fixed)
+- Signed in, saved offline: the "once it is online" line does not change after reconnect. Words typed after that
+  save wait for another Save, while the line still says they will go online.
+- Refused "Keep" with no second request: the message is only in the upper status line, off screen (as before).
+- 1440 px, English, 200% text: the Home bubble overlaps the roof by 51.4 px (unchanged; the test leaves this case out).
+- The bubble tail still touches the roof at 320 and 375 px (read as intended: it points at the house).
+- Minor: the Skip link focus ring cuts across the About header stripes.
+- 404 page and old cream screens sit under a sky-coloured bar.
+- Two one-time test crashes (`story_flow`, `first_view_test`) did not recur in repeat runs; cause unknown.
 
 ## Order of work
 The order is in `docs/plan/next-2026-12-26.md`. The "fixes only" hold of 2026-12-26 ended the same day with the
@@ -20,11 +30,8 @@ owner's approval of the design system (recorded in the CEO's notes, relayed).
 
 ## What still stops be4now from being public
 Fixes (first):
-1. Small Home faults: 4 px bubble overlap on the roof at 390 and 430; "be4now" splits at 320 px with 200% text;
-   the Skip link shows "That page is not here"; theme colour still cream. After a signed-out save the photo
-   hint "Save the story first" still shows. The opened wait setting repeats its label.
-2. Privacy and terms pages are marked draft: finish the text we can, then the owner reads it.
-3. A second AI request sent while Keep is under way loses its on-screen reply (same before; typed words stay).
+1. Privacy and terms pages are marked draft: finish the text we can, then the owner reads it.
+2. The year-only date rule (plan A1) and the open faults above.
 
 Known, a product choice and not built: when typed story words survive Keep, the box shows the old text plus
 those words while the server holds the kept version; the next Save makes a version without the AI change
@@ -40,7 +47,7 @@ Needs the owner:
 - Contact mailbox and backup account (from the CEO's open-work list, not checked here).
 - The design attempt 2 pictures are still owed to the owner; no attempt 3 without the owner.
 
-Before launch: run `/security-review` (not run yet). Open PR 158 (dependency bump) is not reviewed.
+Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is merged.
 The email provider comparison is in closed PR 76.
 
 ## Older local work (checked against git 2026-12-26; remove nothing without the owner's yes)

@@ -46,11 +46,15 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   const node = el('section', { class: 'ai', 'aria-labelledby': 'ai-title', hidden: '' });
   const request = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input', id: 'ai-request', rows: '3', 'aria-describedby': 'ai-request-hint' }));
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
+  // A refused Keep, said again beside the reply: the status line is then far above. Not announced twice.
+  const refused = el('p', { class: 'ai__ask', hidden: '' }, [t('storyai.keepStale')]);
   const writeBtn = button(t('storyai.write'));
   const changeBtn = button(t('storyai.change'));
   const voice = micFor(request, status);
   voice.querySelector('.voice__note:not([role])')?.remove(); // the voice notice already stands under the story box
   let busy = false;
+  /** @type {Promise<'kept' | 'stale' | 'failed'> | null} The Keep under way; after 'failed' its proposal still stands. */
+  let keeping = null;
   /** What came back is never left inside a closed fold. */
   const reveal = () => node.closest('details')?.setAttribute('open', '');
 
@@ -64,15 +68,24 @@ export function aiSection({ id, status, ensureSaved, hold }) {
     const heading = el('h3', { class: 'section-title', tabindex: '-1' }, [t(madeBy === 'ai_draft' ? 'storyai.proposalStory' : 'storyai.proposalChange')]);
     const keep = button(t('storyai.keep'), { tone: 'primary' });
     const undo = button(t('storyai.undo'));
-    keep.addEventListener('click', async () => {
+    const send = async () => {
       keep.disabled = true; undo.disabled = true;
       const adopt = hold();
       const res = await keepChange(id, { text: p.text, made_by: madeBy, base: p.base });
-      if (res.ok) { host.replaceChildren(); if (request.value.trim() === sent) request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return; }
+      // A request already waiting for this Keep owns the words in the box, also when they match the kept ones.
+      if (res.ok) { host.replaceChildren(); if (!busy && request.value.trim() === sent) request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return 'kept'; }
       status.textContent = t(res.status === 409 ? 'storyai.keepStale' : 'storyai.keepFailed');
-      if (res.status === 409) host.replaceChildren(); else { keep.disabled = false; undo.disabled = false; }
+      if (res.status === 409) { host.replaceChildren(); return 'stale'; }
+      keep.disabled = false; undo.disabled = false;
+      return 'failed';
+    };
+    keep.addEventListener('click', async () => {
+      refused.hidden = true;
+      keeping = send();
+      await keeping;
+      keeping = null;
     });
-    undo.addEventListener('click', () => { host.replaceChildren(); status.textContent = t('storyai.undone'); changeBtn.focus(); });
+    undo.addEventListener('click', () => { refused.hidden = true; host.replaceChildren(); status.textContent = t('storyai.undone'); changeBtn.focus(); });
     host.replaceChildren(el('div', { class: 'ai__proposal' }, [heading, el('p', { class: 'field__hint' }, [t('storyai.legend')]), diffView(p.segments), speakerFor(() => p.text, status), el('div', { class: 'ai__row' }, [keep, undo])]));
     reveal();
     heading.focus();
@@ -87,19 +100,32 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   const go = async (run, madeBy, sent = '') => {
     if (busy) return;
     busy = true; writeBtn.disabled = true; changeBtn.disabled = true;
-    host.replaceChildren();
+    refused.hidden = true;
+    let lost = '';
     try {
-      if (!(await ensureSaved())) { status.textContent = t('storyai.saveFirst'); return; }
-      status.textContent = t('storyai.working');
+      // A Keep under way finishes first: it clears the proposal and moves the story this request is built on.
+      const before = keeping ? await keeping : null;
+      if (before === 'failed') return;
+      // A refused Keep is news the person must still see: it stays in front of everything this request says.
+      lost = before === 'stale' ? t('storyai.keepStale') : '';
+      /** @param {string} [words] */
+      const say = (words = '') => { status.textContent = [lost, words].filter(Boolean).join(' '); };
+      host.replaceChildren();
+      if (!(await ensureSaved())) { say(t('storyai.saveFirst')); return; }
+      say(t('storyai.working'));
       const res = await run();
-      if (!res.ok) { status.textContent = t(`storyai.${failureKey(res)}`); return; }
+      if (!res.ok) { say(t(`storyai.${failureKey(res)}`)); return; }
       const p = res.data;
-      status.textContent = '';
+      say();
       if (p.kind === 'proposal') showProposal(p, madeBy, sent);
       else if (p.kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); reveal(); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
       else if (p.kind === 'ask') { host.replaceChildren(el('p', { class: 'ai__ask' }, [`${t('storyai.asks')} ${p.question}`]), el('p', { class: 'field__hint' }, [t('storyai.askAnswer')])); reveal(); request.focus(); }
-      else status.textContent = t('storyai.declined');
-    } finally { busy = false; writeBtn.disabled = false; changeBtn.disabled = false; }
+      else say(t('storyai.declined'));
+    } finally {
+      busy = false; writeBtn.disabled = false; changeBtn.disabled = false;
+      // Last, after a reply has taken the focus, so the message is what stays in view.
+      if (lost) { refused.hidden = false; reveal(); refused.scrollIntoView({ block: 'center' }); }
+    }
   };
 
   writeBtn.addEventListener('click', () => go(() => writeStory({ entry_id: id }), 'ai_draft'));
@@ -117,6 +143,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
     el('p', { class: 'field__hint' }, [t('storyai.writeHint')]),
     el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'ai-request' }, [t('storyai.requestLabel')]), el('p', { class: 'field__hint', id: 'ai-request-hint' }, [t('storyai.requestHint')]), request, voice]),
     changeBtn,
+    refused,
     host,
     ...points.nodes,
   );

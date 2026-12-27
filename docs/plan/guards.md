@@ -17,6 +17,8 @@ a docstring that says why it exists. It prints `ok` or `FAIL` per guard and exit
   in a `wrangler*` config, `site/_headers`, `_redirects`, `_routes.json`, `package.json` or any file in
   `.github/workflows/`. Docs, `.dev.vars.example`, `functions/` and tests are not watched.
   `python3 scripts/test_devflag.py` plants the flag in each watched place in a scratch copy and expects a failure.
+- **theme:** the `theme-color` values in `site/index.html`, `site/404.html` and the manifest match `--seaside-sky`
+  in `site/css/tokens.css` (day and night; the manifest holds the day sky only).
 - **Later:** a contrast guard in slice 4 (ported from Mekong's `scripts/check-contrast.py`); a static
   security scan of `functions/` from slice 6 (tool chosen then).
 - **types (slice 5):** `tsc --noEmit` for each config. It fails when a config exists but `tsc` is missing, so

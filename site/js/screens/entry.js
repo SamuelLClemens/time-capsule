@@ -102,6 +102,8 @@ export async function render(root) {
     : !!kept && kept.kind === 'new' && kept.state === 'pending' && !kept.error && !(lastAccountId() && !kept.owner);
   // A story that was already saved when it was opened goes back to reading after Save; a new one stays put.
   const cameSaved = !!asked && (onServer || saved);
+  /** The last thing the status line said about a save, so it is changed only while it still says that. */
+  let said = '';
 
   const parts = splitDate(date);
   const year = /** @type {HTMLInputElement} */ (el('input', { class: 'field__input', id: 'year', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off' }));
@@ -161,8 +163,12 @@ export async function render(root) {
     clearProblems();
     clearStoryError();
     date = readDate() ?? date;
-    if (!area.value.trim() && !onServer) { removeDraft(id); return; }
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    const was = onDevice();
+    const emptied = !area.value.trim() && !onServer;
+    if (emptied) removeDraft(id); else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    // The photos hint and the line about the save must stay true when the words leave this device, or come back.
+    if (!onServer && onDevice() !== was) photos.refresh(false, onDevice());
+    if (emptied) { if (said && status.textContent === said) status.textContent = ''; return; }
     hint.textContent = t(isDurable() ? 'entry.storyHint' : 'entry.storyHintVolatile');
   };
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
@@ -224,6 +230,9 @@ export async function render(root) {
     };
   };
 
+  /** @returns {boolean} True when the story was saved and this device keeps it, but the server does not have it. */
+  const onDevice = () => saved && !onServer && isDurable() && !!heldDraft(id);
+
   /**
    * Upload what is typed and say how it went.
    * @returns {Promise<'saved'|'offline'|'signedout'|'error'|'held'|'invalid'>}
@@ -260,7 +269,7 @@ export async function render(root) {
       serverDate = when;
       photos.refresh(true);
       helper.refresh(true);
-    }
+    } else if (!onServer) photos.refresh(false, onDevice());
     return result;
   };
 
@@ -277,7 +286,7 @@ export async function render(root) {
     const words = newer ? 'entry.savedSignedOut' : { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', held: 'claim.held', invalid: '' }[result];
     // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
     const lost = (newer || (result !== 'saved' && result !== 'invalid')) && !isDurable();
-    if (words) status.textContent = t(lost ? 'entry.notKept' : words);
+    if (words) status.textContent = said = t(lost ? 'entry.notKept' : words);
     signin.hidden = result !== 'signedout' || !canSignIn;
     // After a save the one filled button names the next step.
     if (!lost && !newer && result !== 'error' && result !== 'invalid') { another.hidden = false; save.classList.remove('btn--primary'); }
@@ -390,7 +399,7 @@ export async function render(root) {
     root.querySelector('.seaside')?.classList.add('storypg');
     if (write) area.focus();
     await showVersions();
-    await photos.refresh(onServer);
+    await photos.refresh(onServer, onDevice());
     await helper.refresh(onServer);
   };
 

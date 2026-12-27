@@ -21,8 +21,7 @@ Recorded 2026-12-09 (audit harvest, owner words of 2026-12-08):
 
 
 Recorded 2026-12-16 (week of 2026-12-14; each leaves this list only when it ships, with its PR):
-- Fix: the signed-out Home page asks `/api/interviews` and gets a 401 (one console error in `live_check.py`, slice 10); ask only when signed in.
-- `/api/health` answers HEAD with 404 (GET is 200); add a HEAD handler or keep the note in `docs/ROLLBACK.md` that health is checked with GET.
+- Shipped in PR 131: the signed-out `/api/interviews` check and HEAD on `/api/health`.
 - Photos: Undo for "Remove this photo" (the accessibility floor prefers undo; today the server erases at once), photos shown on the timeline, and the i18n guard compares en and he only.
 - Offline capture queue (slice 18): a photo or voice clip that fails to upload retries from the device (today it says so and asks to choose it again).
 - Voice (slice 8): the saved voice clip with later upload and our own speech-to-text; both need the live R2, AI key and a live database yes; decide together with slice 10.
@@ -50,3 +49,5 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 - Owner request, 2026-12-20: once this project runs on its real website, translate it fully into every language relevant to it, then run one review agent per language. Each agent reads every page in its language at 375 and 1280 px, checks that the flag icon in the top menu reaches every language and that switching keeps the same page, and reports wrong or unnatural text. Fix what it finds; only then make each language live. Same pattern as Better Volunteer BV-LANG2 and BV-LANG3.
 - Decision 2026-12-22 (owner): on-device speech to text is dropped for now; keep the browser speech service and its privacy line. Trial: best Hebrew word error 39.5% (ESTIMATED from 10 clips, no real phone).
 - Decision 2026-12-23 (owner): on the story page, when a person changes only the year, month and day become "Not sure". Today a new story starts with today's full date, so typing only 1974 saves an exact day in 1974 that the person never gave (`site/js/screens/entry.js`). Rules: only while month and day are untouched; never clear a month or day the person chose; never change the date of a saved story or a kept draft on opening. Done when: year 1974 alone saves "1974", a chosen month or day stays, and it is shown at 375 px. Not built yet.
+- Decision 2026-12-27 (owner, form in the CEO chat, relayed): choice 1 "Family questions (Recommended)": build the story thread with questions from relatives first. Choice 2 "Questions, paper (Recommended)": question deck and one printed page before the family circle. Plan choices 3 to 8 are open. This is not yet a yes to build the merged plan (workspace `reports/be4now-plan-2026-12-27/`).
+- Decision 2026-12-27 (owner, form in the CEO chat, relayed): choice 3, relatives try it "When all is built". Choice 7, paper test in the family trial: "Yes, include (Recommended)". Choice 8, second copy of stories: "Before first story (Recommended)" (the account needs its own yes). Choices 4, 5 and 6 are open. These record choices for the plan; they are not a yes to build the merged plan.

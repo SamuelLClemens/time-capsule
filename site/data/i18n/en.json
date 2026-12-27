@@ -199,6 +199,7 @@
     "title": "Photos",
     "hint": "Photos stay private to you. The copy we keep has no hidden details: the camera information is removed.",
     "saveFirst": "Save the story first. Then you can add photos to it.",
+    "deviceOnly": "This story is saved on this device. You can add photos once it is online.",
     "add": "Add photos",
     "place": "Also keep where each photo was taken",
     "placeHint": "Off unless you tick it. Only places stored in the photo are used.",

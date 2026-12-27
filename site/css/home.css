@@ -3,6 +3,9 @@
 .seaside__main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .seaside__main > * { min-inline-size: 0; }
 
+/* At large text the gutter must not grow with it, or the name breaks in the middle (320 px at 200%). */
+.seaside:not(.seaside--flow) { --seaside-gutter: min(1.5rem, 6.5cqw); }
+
 /* Sky: the name, the line under it, who is signed in */
 .seaside .masthead { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4) var(--seaside-gutter) 0; }
 .seaside .masthead__title { font-size: var(--text-xl); font-weight: 800; color: var(--seaside-ink); }

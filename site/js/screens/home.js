@@ -5,7 +5,7 @@
  * today: stories are kept on this device, and online only when signed in.
  */
 import { getLanguage, listLanguages, setLanguage, t } from '../lib/i18n.js';
-import { arrive, el } from '../lib/ui.js';
+import { arrive, el, skipLink } from '../lib/ui.js';
 import { seasideIcon, seasideScene, tide } from '../lib/scenery.js';
 import { todaysQuestion } from '../lib/ask.js';
 import { hasHiddenWords, listDrafts, ownerlessDrafts, unsentDrafts } from '../lib/store.js';
@@ -141,7 +141,7 @@ export async function render(root, options = {}) {
   const land = el('div', { class: 'seaside__land' }, [start, boxes]);
   root.replaceChildren(
     el('div', { class: 'seaside' }, [
-      el('a', { class: 'skip', href: '#main' }, [t('nav.skip')]),
+      skipLink(t('nav.skip')),
       el('main', { id: 'main', class: 'seaside__main' }, [
         el('header', { class: 'masthead' }, [
           el('h1', { class: 'masthead__title' }, [t('app.name')]),
