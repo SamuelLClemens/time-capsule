@@ -23,15 +23,10 @@
 - Design is below the owner's bar of 85 (attempt 2 of 3): workspace `reports/be4now-design-2026-12-25/`.
   After a third failure, find better tools first.
 
-## Open faults (known, not fixed)
-- Signed in, saved offline: the "once it is online" line does not change after reconnect. Words typed after that
-  save wait for another Save, while the line still says they will go online.
-- Refused "Keep" with no second request: the message is only in the upper status line, off screen (as before).
-- 1440 px, English, 200% text: the Home bubble overlaps the roof by 51.4 px (unchanged; the test leaves this case out).
-- The bubble tail still touches the roof at 320 and 375 px (read as intended: it points at the house).
-- Minor: the Skip link focus ring cuts across the About header stripes.
-- 404 page and old cream screens sit under a sky-coloured bar.
-- Two one-time test crashes (`story_flow`, `first_view_test`) did not recur in repeat runs; cause unknown.
+## Open faults
+Checked against the code (plan A0, PR 167): `docs/plan/open-findings-2026-12-27.md` (19 open, 4 unknown).
+Most harmful: words typed after an offline save are not sent although the screen says they will be, and a
+refused "Keep" message is off screen. No live user meets either while sign-in and AI are off.
 
 ## Order of work
 The order is in `docs/plan/next-2026-12-26.md`. The "fixes only" hold of 2026-12-26 ended the same day with the
@@ -41,7 +36,7 @@ owner's approval of the design system (recorded in the CEO's notes, relayed).
 Fixes (first):
 1. Privacy and terms stay draft: the owner's answers to the question file, native Hebrew review and the
    owner's final read remain (the text we could finish shipped in PR 163).
-2. The open faults above, after plan A0 (check the old findings against the code).
+2. The open faults in the findings file.
 
 Product choice, not built: if typed words survive Keep, the next Save makes a version without the AI change.
 
@@ -88,7 +83,8 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
 ```text
 Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule
 be4now project manager. Read docs/HANDOFF.md, docs/plan/next-2026-12-26.md, CLAUDE.md and the playbook.
-Next: plan A0, B4-OPEN-FINDINGS (Haiku helper, read only), then the approved fix it points to. The merged
+Also read docs/plan/open-findings-2026-12-27.md. Next: open faults 1 and 2 there, if the CEO confirms them as
+the next slice. The merged
 2026-12-27 plan is not approved to build (choices 4, 5, 6 open). A builder builds, a fresh checker checks,
 merge on green, live check, short report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly
 limit in the CEO's latest note; /handoff at 150k context. No live database, DNS or account write without
