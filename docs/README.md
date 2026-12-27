@@ -53,6 +53,7 @@ bytes (about 3,000 tokens), and it fails when a file is missing from this map.
 - `plan/after-launch.md`: work planned after the public launch.
 - `plan/legal.md`: the topics for the legal review, a launch gate. Topics only, no advice.
 - `plan/next-2026-12-26.md`: the verdict, the ordered next slices, the owner questions and the tools each slice uses. Read first.
+- `plan/open-findings-2026-12-27.md`: plan A0 result, each old finding with status and proof.
 - `plan/sign-in-and-saving.md`: the ordered plan and open questions for sign-in and saving (2026-12-25).
 - `plan/decisions.md`: the open decisions, with who decides and by when.
 - `plan/bedtime-stories.md`: the bedtime-story idea (2026-12-25), its verdict and edge cases; backlog only.
