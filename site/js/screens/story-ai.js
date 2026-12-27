@@ -46,8 +46,15 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   const node = el('section', { class: 'ai', 'aria-labelledby': 'ai-title', hidden: '' });
   const request = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input', id: 'ai-request', rows: '3', 'aria-describedby': 'ai-request-hint' }));
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
-  // A refused Keep, said again beside the reply: the status line is then far above. Not announced twice.
-  const refused = el('p', { class: 'ai__ask', hidden: '' }, [t('storyai.keepStale')]);
+  // A refused Keep, said again where the person is looking: the status line is then far above. Not announced twice.
+  const refused = el('p', { class: 'ai__ask', hidden: '' });
+  /** Show why a Keep was refused, in view. @param {'keepStale' | 'keepFailed'} key  The message under "storyai". */
+  const showRefused = (key) => {
+    refused.textContent = t(`storyai.${key}`);
+    refused.hidden = false;
+    reveal();
+    refused.scrollIntoView({ block: 'center' });
+  };
   const writeBtn = button(t('storyai.write'));
   const changeBtn = button(t('storyai.change'));
   const voice = micFor(request, status);
@@ -82,8 +89,12 @@ export function aiSection({ id, status, ensureSaved, hold }) {
     keep.addEventListener('click', async () => {
       refused.hidden = true;
       keeping = send();
-      await keeping;
+      const outcome = await keeping;
       keeping = null;
+      // While a request waits, go() shows a stale refusal itself, after the reply it gets.
+      if (outcome === 'stale' && !busy) { changeBtn.after(refused); changeBtn.focus({ preventScroll: true }); showRefused('keepStale'); }
+      // The proposal stays, so the reason stands right under its buttons.
+      if (outcome === 'failed') { keep.closest('.ai__row')?.after(refused); showRefused('keepFailed'); }
     });
     undo.addEventListener('click', () => { refused.hidden = true; host.replaceChildren(); status.textContent = t('storyai.undone'); changeBtn.focus(); });
     host.replaceChildren(el('div', { class: 'ai__proposal' }, [heading, el('p', { class: 'field__hint' }, [t('storyai.legend')]), diffView(p.segments), speakerFor(() => p.text, status), el('div', { class: 'ai__row' }, [keep, undo])]));
@@ -124,7 +135,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
     } finally {
       busy = false; writeBtn.disabled = false; changeBtn.disabled = false;
       // Last, after a reply has taken the focus, so the message is what stays in view.
-      if (lost) { refused.hidden = false; reveal(); refused.scrollIntoView({ block: 'center' }); }
+      if (lost) { changeBtn.after(refused); showRefused('keepStale'); }
     }
   };
 

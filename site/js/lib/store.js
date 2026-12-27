@@ -353,7 +353,11 @@ export function syncDrafts() {
       else results[id] = draft.owner === who.id ? await upload(draft) : 'held';
     }
     if (Object.values(results).includes('saved')) window.dispatchEvent(new CustomEvent('tc:synced'));
-    scheduleRetry(Object.values(results).includes('offline'));
+    // Words typed while their story was being uploaded still wait: send them too, without another tap.
+    const more = waiting.some(({ id }) => results[id] === 'saved' && heldDraft(id)?.state === 'pending' && !heldDraft(id)?.error);
+    const offline = Object.values(results).includes('offline');
+    if (!offline) retryDelay = 15000; // the connection works: waiting words need no longer pause
+    scheduleRetry(more || offline);
     return results;
   }));
   queue = run.catch(() => {});
@@ -361,8 +365,8 @@ export function syncDrafts() {
 }
 
 /**
- * Try again later while uploads are failing for lack of a connection; back off up to five minutes.
- * @param {boolean} needed  True when some upload just failed to reach the server.
+ * Try again later while uploads are failing for lack of a connection, or words still wait; back off up to five minutes.
+ * @param {boolean} needed  True when some upload just failed to reach the server, or newer words wait.
  * @returns {void}
  */
 function scheduleRetry(needed) {
