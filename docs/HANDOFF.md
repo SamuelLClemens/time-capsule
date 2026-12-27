@@ -1,6 +1,7 @@
 # Handoff: 2026-12-27 (be4now: plain privacy, terms and about text)
 
-## This branch: `feat/b4-plain-texts` (plan A4, not merged)
+## Last piece: plain legal text (plan A4), PR 163 merged (`447f516`)
+- Live check 24/24; live privacy, terms and about read at 375 px, English only, no sideways scroll.
 - The about, privacy and terms text (`legal.*`, en and he) and the three drafts in `docs/plan/` now state what the code
   does; switchable parts are worded as "where switched on". The draft label stays. New Hebrew needs native review.
 - Owner choices and sentences not yet true: workspace `reports/questions/2026-12-27-be4now-privacy-terms.md`.
@@ -12,7 +13,7 @@
 - Branch `feat/b4-home-faults` (`00bd34c`, `22965de`, `e4ef639`): Home bubble and roof box overlap, "be4now" split at
   320 px with 200% text, Skip link, sky theme colour (new `theme` guard), photo hint after a signed-out save,
   repeated wait label, lost second AI reply, and a refused "Keep" with a second request waiting now shows its message beside the reply.
-- Before it: PR 159 (Keep leaves typed words), PR 157 (story reading page, interview layout, late replies).
+- Before that: PR 159 (Keep leaves typed words), PR 157 (story reading page, interview layout, late replies).
 
 ## Verified
 - Two fresh checkers on the rendered screens (stubbed server), 375 and 1440 px, Home also 320, 390 and 430,
