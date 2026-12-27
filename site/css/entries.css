@@ -61,6 +61,8 @@
 /* In a column the row-sized flex basis of .field__input would set the height */
 .field > .field__input { flex: none; }
 .when legend { padding: 0; }
+/* An empty live line must stay in the page, but takes no room */
+.when__note:empty { margin-block-start: calc(-1 * var(--space-2)); }
 .story-input { font-family: var(--font-story); max-inline-size: var(--measure-story); min-block-size: 14rem; line-height: var(--leading-body); }
 
 /* Versions: each is a disclosure that holds the old words and the button to bring them back */

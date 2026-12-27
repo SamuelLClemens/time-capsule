@@ -70,8 +70,8 @@ export async function render(root) {
   // accepted can carry it: a saved story, a trip note and a draft without the mark hold a date that counts as given.
   const marked = kept?.kind === 'new' && kept.state === 'open' && !kept.saved && !kept.collection && !kept.notedAt ? kept.dateGuess ?? '' : '';
   let guess = !kept && !asked ? date : /^\d{4}-\d{2}-\d{2}$/.test(marked) ? marked : '';
-  /** What the status line last said about month and day, so only that is taken away when the person chooses. */
-  let told = '';
+  /** Says, right under the date boxes, what a changed year did to month and day. Empty until then. */
+  const dateNote = el('p', { class: 'field__hint when__note', id: 'date-note', role: 'status' });
   // A point to check that is still open is shown in the writing screen, so the story does not open to read.
   let openPoint = false;
   // The server could not say whether a point waits: act as if one may.
@@ -190,13 +190,18 @@ export async function render(root) {
     month.select.value = m;
     day.select.value = d;
     // Said once, when the boxes change, so a screen reader user learns of it.
-    const said = (/** @type {string} */ label, /** @type {HTMLSelectElement} */ box) => `${t(label)}: ${box.selectedOptions[0].textContent}.`;
-    status.textContent = told = `${said('entry.month', month.select)} ${said('entry.day', day.select)}`;
+    /**
+     * @param {string} label  The i18n key of the box's label.
+     * @param {HTMLSelectElement} box  The box.
+     * @returns {string} The box and what it now shows, as one sentence.
+     */
+    const boxLine = (label, box) => `${t(label)}: ${box.selectedOptions[0].textContent}.`;
+    dateNote.textContent = `${boxLine('entry.month', month.select)} ${boxLine('entry.day', day.select)}`;
   };
   /** The person chose a month or a day: from now on it is theirs. */
   const chose = () => {
     guess = '';
-    if (told && status.textContent === told) status.textContent = '';
+    dateNote.textContent = '';
   };
   // These run before keep(), so it reads the boxes as they now stand.
   year.addEventListener('input', followYear);
@@ -287,6 +292,7 @@ export async function render(root) {
     date = when;
     saved = true;
     guess = ''; // Save accepted the date: from here a corrected year keeps month and day
+    dateNote.textContent = '';
     const sent = area.value; // what goes to the server: more may be typed before the reply
     saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
     // The page now has this story's own address, so "Tell another story" really leads to a new one.
@@ -394,7 +400,7 @@ export async function render(root) {
   const when = el('fieldset', { class: 'when' }, [
     el('legend', { class: 'field__label' }, [t('entry.when')]),
     el('p', { class: 'field__hint' }, [t('entry.whenHint')]),
-    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year, errors.year]), month.box, day.box]),
+    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year, errors.year]), month.box, day.box]), dateNote,
   ]);
   const asking = asked ? null : validQuestion(new URLSearchParams(location.hash.split('?')[1] || '').get('ask'));
   const story = el('div', { class: 'field' }, [

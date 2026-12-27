@@ -94,6 +94,11 @@ def boxes(cdp):
     return cdp.value("['year', 'month', 'day'].map((i) => document.getElementById(i).value)")
 
 
+def note(cdp):
+    """The line under the date boxes."""
+    return cdp.value("document.querySelector('#date-note').textContent") or ""
+
+
 def status(cdp):
     """The status line."""
     return cdp.value("document.querySelector('.status').textContent") or ""
@@ -130,11 +135,11 @@ def only_year(cdp, base):
     eq("part of a year changes nothing", [s[1:] for s in seen[:3]], [["5", "17"]] * 3)
     eq("year only: month and day are Not sure", boxes(cdp), ["1974", "", ""])
     eq("year only: the day box is closed", cdp.value("document.getElementById('day').disabled"), True)
-    eq("year only: the change is said, in a live region", [status(cdp), cdp.value("document.querySelector('.status').getAttribute('role')")], [SAID_BLANK, "status"])
+    eq("year only: the change is said, in a live region", [note(cdp), cdp.value("document.querySelector('#date-note').getAttribute('role')")], [SAID_BLANK, "status"])
     eq("year only: the draft says 1974 and keeps the mark", kept(cdp), ["1974", NOW])
-    cdp.value("document.querySelector('.status').textContent = ''")
+    cdp.value("document.querySelector('#date-note').textContent = ''")
     story_flow.typed(cdp, " More words.")
-    eq("year only: not said again for other typing", status(cdp), "")
+    eq("year only: not said again for other typing", note(cdp), "")
     story_flow.save(cdp)
     eq("year only: saved as 1974", server(), ["1974"])
     sent = cdp.value("window.__sent")
@@ -173,7 +178,7 @@ def chosen(cdp, base):
     story_flow.typed(cdp, "Made-up story, month after year.")
     keys(cdp, "1974")
     choose(cdp, "month", "8")
-    eq("month chosen after the year: the old message is gone", status(cdp), "")
+    eq("month chosen after the year: the old message is gone", note(cdp), "")
     keys(cdp, "2026")
     eq("month chosen after the year: typing the year back keeps it", boxes(cdp), ["2026", "8", ""])
 
@@ -191,7 +196,7 @@ def unchanged(cdp, base):
     keys(cdp, "2026")
     eq("year typed back: today's month and day are back", boxes(cdp), ["2026", "5", "17"])
     eq("year typed back: the day box is open", cdp.value("document.getElementById('day').disabled"), False)
-    eq("year typed back: the change is said", status(cdp), "Month: May. Day: 17.")
+    eq("year typed back: the change is said", note(cdp), "Month: May. Day: 17.")
     eq("year typed back: the draft holds today", kept(cdp), [NOW, NOW])
     story_flow.save(cdp)
     eq("year typed back: saved with today's full date", server(), [NOW])
@@ -211,6 +216,9 @@ def reload(cdp, base):
     eq("reload, nothing changed: today is shown", boxes(cdp), ["2026", "5", "17"])
     keys(cdp, "1974")
     eq("reload, then year: month and day are Not sure", boxes(cdp), ["1974", "", ""])
+    run.check("reload, then year: the kept-words notice stays", bool(status(cdp)) and "Month" not in status(cdp), status(cdp))
+    gap = cdp.value("document.querySelector('#date-note').getBoundingClientRect().top - document.querySelector('#day').getBoundingClientRect().bottom")
+    run.check("reload, then year: the message stands right under the date boxes", bool(note(cdp)) and 0 <= gap < 40, str(gap))
     story_flow.open_page(cdp, base, f"entry?id={drafts(cdp)[0]['id']}")
     eq("reload from Continue: still 1974", boxes(cdp), ["1974", "", ""])
     keys(cdp, "2026")
@@ -314,7 +322,7 @@ def pictures(cdp, base):
         cdp.call("Input.insertText", text="Made-up story.")
         keys(cdp, "1974")
         eq(f"{lang} 375 px: month and day are Not sure", boxes(cdp), ["1974", "", ""])
-        said = status(cdp)
+        said = note(cdp)
         run.check(f"{lang} 375 px: the message is in the page's words", bool(said) and (lang == "en" or "Month" not in said), said)
         m = cdp.value(run.MEASURE)
         run.check(f"{lang} 375 px: no sideways scroll, no small tap targets", m["sideways"] == 0 and not m["small"], json.dumps(m)[:200])

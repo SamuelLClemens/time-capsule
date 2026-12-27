@@ -2,7 +2,7 @@
  "files": {
   "css/app.css": "963e51040ee9",
   "css/components.css": "15741726479a",
-  "css/entries.css": "83bf2c3d2352",
+  "css/entries.css": "1ad6ea04f5bd",
   "css/home.css": "e7d767198b22",
   "css/interview.css": "0a7c891a754a",
   "css/seaside.css": "6d5e64bbc57c",
@@ -49,7 +49,7 @@
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "c0c74ae80c59",
   "js/screens/entry-read.js": "f198637664ac",
-  "js/screens/entry.js": "723895934401",
+  "js/screens/entry.js": "107b13d7539a",
   "js/screens/home.js": "f22ac5738dab",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "638f06939a23",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "843f2ad31d58",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "8d2f6d09aec5"
+ "version": "ea92c485804e"
 }
