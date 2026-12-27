@@ -51,7 +51,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   const voice = micFor(request, status);
   voice.querySelector('.voice__note:not([role])')?.remove(); // the voice notice already stands under the story box
   let busy = false;
-  /** @type {Promise<boolean> | null} The Keep under way; false when it failed and its proposal still stands. */
+  /** @type {Promise<'kept' | 'stale' | 'failed'> | null} The Keep under way; after 'failed' its proposal still stands. */
   let keeping = null;
   /** What came back is never left inside a closed fold. */
   const reveal = () => node.closest('details')?.setAttribute('open', '');
@@ -71,11 +71,11 @@ export function aiSection({ id, status, ensureSaved, hold }) {
       const adopt = hold();
       const res = await keepChange(id, { text: p.text, made_by: madeBy, base: p.base });
       // A request already waiting for this Keep owns the words in the box, also when they match the kept ones.
-      if (res.ok) { host.replaceChildren(); if (!busy && request.value.trim() === sent) request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return true; }
+      if (res.ok) { host.replaceChildren(); if (!busy && request.value.trim() === sent) request.value = ''; await adopt(res.data.text); status.textContent = t('storyai.kept'); return 'kept'; }
       status.textContent = t(res.status === 409 ? 'storyai.keepStale' : 'storyai.keepFailed');
-      if (res.status === 409) { host.replaceChildren(); return true; }
+      if (res.status === 409) { host.replaceChildren(); return 'stale'; }
       keep.disabled = false; undo.disabled = false;
-      return false;
+      return 'failed';
     };
     keep.addEventListener('click', async () => {
       keeping = send();
@@ -99,18 +99,23 @@ export function aiSection({ id, status, ensureSaved, hold }) {
     busy = true; writeBtn.disabled = true; changeBtn.disabled = true;
     try {
       // A Keep under way finishes first: it clears the proposal and moves the story this request is built on.
-      if (keeping && !(await keeping)) return;
+      const before = keeping ? await keeping : null;
+      if (before === 'failed') return;
+      // A refused Keep is news the person must still see: it stays in front of everything this request says.
+      const lost = before === 'stale' ? t('storyai.keepStale') : '';
+      /** @param {string} [words] */
+      const say = (words = '') => { status.textContent = [lost, words].filter(Boolean).join(' '); };
       host.replaceChildren();
-      if (!(await ensureSaved())) { status.textContent = t('storyai.saveFirst'); return; }
-      status.textContent = t('storyai.working');
+      if (!(await ensureSaved())) { say(t('storyai.saveFirst')); return; }
+      say(t('storyai.working'));
       const res = await run();
-      if (!res.ok) { status.textContent = t(`storyai.${failureKey(res)}`); return; }
+      if (!res.ok) { say(t(`storyai.${failureKey(res)}`)); return; }
       const p = res.data;
-      status.textContent = '';
+      say();
       if (p.kind === 'proposal') showProposal(p, madeBy, sent);
       else if (p.kind === 'help') { const panel = helpPanel(); host.replaceChildren(panel); reveal(); /** @type {HTMLElement} */ (panel.querySelector('h2')).focus(); }
       else if (p.kind === 'ask') { host.replaceChildren(el('p', { class: 'ai__ask' }, [`${t('storyai.asks')} ${p.question}`]), el('p', { class: 'field__hint' }, [t('storyai.askAnswer')])); reveal(); request.focus(); }
-      else status.textContent = t('storyai.declined');
+      else say(t('storyai.declined'));
     } finally { busy = false; writeBtn.disabled = false; changeBtn.disabled = false; }
   };
 

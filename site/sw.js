@@ -1,6 +1,6 @@
 /* Service worker: the offline app shell (slice 18). Media and queued captures arrive with their slices.
    VERSION is stamped by scripts/build-manifest.py; a changed file changes it, so the worker updates. */
-const VERSION = "30b16d78fbcb";
+const VERSION = "d41d4a3400ef";
 const SHELL_PREFIX = 'be4now-shell-';
 const SHELL = SHELL_PREFIX + VERSION;
 // Media (voice clips, photos) will live in a cache named 'be4now-media'. A deploy never deletes it:

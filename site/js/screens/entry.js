@@ -51,7 +51,8 @@ export async function render(root) {
   const lang = getLanguage();
   // A reply that arrives after the person has moved on must not repaint the screen they are on.
   let left = false;
-  window.addEventListener('hashchange', () => { left = true; }, { once: true });
+  const gone = new AbortController();
+  window.addEventListener('hashchange', () => { left = true; gone.abort(); }, { once: true });
 
   // A draft made on a trip carries its trip, place and time along; saving from here must not drop them.
   const carry = kept ? { collection: kept.collection, lat: kept.lat, lng: kept.lng, notedAt: kept.notedAt } : {};
@@ -102,6 +103,10 @@ export async function render(root) {
     : !!kept && kept.kind === 'new' && kept.state === 'pending' && !kept.error && !(lastAccountId() && !kept.owner);
   // A story that was already saved when it was opened goes back to reading after Save; a new one stays put.
   const cameSaved = !!asked && (onServer || saved);
+  /** @type {{ kind: string, text: string, date: string } | null} What was saved and still waits to reach the server. */
+  let queued = kept?.state === 'pending' && !kept.error ? { kind: kept.kind, text: kept.text, date: kept.date } : null;
+  /** The last thing the status line said about a save, so it is changed only while it still says that. */
+  let said = '';
 
   const parts = splitDate(date);
   const year = /** @type {HTMLInputElement} */ (el('input', { class: 'field__input', id: 'year', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off' }));
@@ -161,8 +166,12 @@ export async function render(root) {
     clearProblems();
     clearStoryError();
     date = readDate() ?? date;
-    if (!area.value.trim() && !onServer) { removeDraft(id); return; }
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    const was = onDevice();
+    const emptied = !area.value.trim() && !onServer;
+    if (emptied) { removeDraft(id); queued = null; } else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    // The photos hint and the line about the save must stay true when the words leave this device, or come back.
+    if (!onServer && onDevice() !== was) photos.refresh(false, onDevice());
+    if (emptied) { if (said && status.textContent === said) status.textContent = ''; return; }
     hint.textContent = t(isDurable() ? 'entry.storyHint' : 'entry.storyHintVolatile');
   };
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
@@ -249,8 +258,10 @@ export async function render(root) {
     }
     date = when;
     saved = true;
+    queued = null; // this save's own upload is answered here, not by the listener for later ones
     const sent = area.value; // what goes to the server: more may be typed before the reply
-    saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
+    const kind = onServer ? 'edit' : 'new';
+    saveDraft({ id, kind, text: area.value, date, language: lang, state: 'pending', saved, ...carry });
     // The page now has this story's own address, so "Tell another story" really leads to a new one.
     history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     status.textContent = t('entry.saving');
@@ -264,8 +275,27 @@ export async function render(root) {
       photos.refresh(true);
       helper.refresh(true);
     } else if (!onServer) photos.refresh(false, onDevice());
+    if (result === 'offline' || result === 'signedout') queued = { kind, text: sent, date: when };
     return result;
   };
+
+  /** A save that had to wait has reached the server, also when the upload ran by itself: stop saying it waits. */
+  const arrived = () => {
+    const draft = heldDraft(id);
+    // A draft still here means not uploaded, unless a new story's draft became a change (more was typed meanwhile).
+    if (!queued || !status.isConnected || (draft && !(queued.kind === 'new' && draft.kind === 'edit'))) return;
+    onServer = true;
+    serverText = queued.text;
+    serverDate = queued.date;
+    queued = null;
+    del.hidden = false;
+    signin.hidden = true;
+    if (said && status.textContent === said) status.textContent = said = t(draft ? 'entry.savedSignedOut' : 'entry.saved');
+    photos.refresh(true);
+    helper.refresh(true);
+    showVersions();
+  };
+  window.addEventListener('tc:synced', arrived, { signal: gone.signal });
 
   save.addEventListener('click', async () => {
     save.disabled = true;
@@ -280,7 +310,7 @@ export async function render(root) {
     const words = newer ? 'entry.savedSignedOut' : { saved: 'entry.saved', offline: 'entry.savedHere', signedout: canSignIn ? 'entry.savedSignedOut' : 'entry.savedDeviceOnly', error: 'entry.saveError', held: 'claim.held', invalid: '' }[result];
     // When this browser refuses to keep anything, a save that did not reach the server saved nothing: never say so.
     const lost = (newer || (result !== 'saved' && result !== 'invalid')) && !isDurable();
-    if (words) status.textContent = t(lost ? 'entry.notKept' : words);
+    if (words) status.textContent = said = t(lost ? 'entry.notKept' : words);
     signin.hidden = result !== 'signedout' || !canSignIn;
     // After a save the one filled button names the next step.
     if (!lost && !newer && result !== 'error' && result !== 'invalid') { another.hidden = false; save.classList.remove('btn--primary'); }
