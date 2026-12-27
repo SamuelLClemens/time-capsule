@@ -195,6 +195,23 @@ export function arrive(title) {
 }
 
 /**
+ * The skip link of every screen. It moves the keyboard to the main part and leaves the address alone: the address
+ * is the route, so "#main" followed as a link would open another screen.
+ * @param {string} label  The translated link text.
+ * @returns {HTMLElement}
+ */
+export function skipLink(label) {
+  const link = el('a', { class: 'skip', href: '#main' }, [label]);
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    const main = document.getElementById('main');
+    main?.setAttribute('tabindex', '-1');
+    main?.focus();
+  });
+  return link;
+}
+
+/**
  * The poster page every screen shares: skip link, frame, title, stripe band and the main part.
  * @param {HTMLElement} root  The element that holds the screen.
  * @param {string} title  The screen's heading, already translated.
@@ -204,7 +221,7 @@ export function arrive(title) {
  */
 export function screen(root, title, stage, options) {
   root.replaceChildren(
-    el('a', { class: 'skip', href: '#main' }, [options.skip]),
+    skipLink(options.skip),
     el('div', { class: 'page' }, [
       el('div', { class: 'frame' }, [
         el('div', { class: 'frame__inner' }, [

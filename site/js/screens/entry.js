@@ -224,6 +224,9 @@ export async function render(root) {
     };
   };
 
+  /** @returns {boolean} True when the story was saved and this device keeps it, but the server does not have it. */
+  const onDevice = () => saved && !onServer && isDurable() && !!heldDraft(id);
+
   /**
    * Upload what is typed and say how it went.
    * @returns {Promise<'saved'|'offline'|'signedout'|'error'|'held'|'invalid'>}
@@ -260,7 +263,7 @@ export async function render(root) {
       serverDate = when;
       photos.refresh(true);
       helper.refresh(true);
-    }
+    } else if (!onServer) photos.refresh(false, onDevice());
     return result;
   };
 
@@ -390,7 +393,7 @@ export async function render(root) {
     root.querySelector('.seaside')?.classList.add('storypg');
     if (write) area.focus();
     await showVersions();
-    await photos.refresh(onServer);
+    await photos.refresh(onServer, onDevice());
     await helper.refresh(onServer);
   };
 

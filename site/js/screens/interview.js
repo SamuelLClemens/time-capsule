@@ -336,7 +336,10 @@ function session(root, id, turns, resumed) {
 
   const wait = choice('itv-wait-live', t('interview.wait'), pauseOptions(), String(prefs.pause));
   wait.select.addEventListener('change', () => { const s = cleanPause(wait.select.value); writePrefs({ pause: s }); watcher.setPause(s * 1000); });
-  const settings = el('details', { class: 'itv__settings' }, [el('summary', {}, [t('interview.wait')]), wait.box]);
+  // The fold's title is the setting's name: a second copy of the same words above the select is dropped.
+  wait.box.querySelector('label')?.remove();
+  wait.select.setAttribute('aria-labelledby', 'itv-wait-title');
+  const settings = el('details', { class: 'itv__settings' }, [el('summary', { id: 'itv-wait-title' }, [t('interview.wait')]), wait.box]);
   const panelHost = el('div', {});
   // A short draft of the answers so far. It only shows text: nothing is saved, and the answers stay as they were said.
   const draftBtn = button(t('storyai.draftButton'));

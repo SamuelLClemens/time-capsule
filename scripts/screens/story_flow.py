@@ -497,6 +497,49 @@ def points_unknown(cdp, base):
     BROKEN["points"] = False
 
 
+def press_skip(cdp, label):
+    """Enter on the skip link moves the focus to the main part and leaves the route alone."""
+    before = cdp.value("location.hash")
+    cdp.value("document.querySelector('.skip').focus()")
+    for kind in ("keyDown", "keyUp"):
+        cdp.call("Input.dispatchKeyEvent", type=kind, key="Enter", code="Enter", windowsVirtualKeyCode=13, **({"text": "\r"} if kind == "keyDown" else {}))
+    pause(cdp, 500)
+    got = cdp.value("[location.hash, document.activeElement.id, [...document.querySelectorAll('.status')].some((s) => s.textContent.includes('That page is not here'))]")
+    run.check(f"skip link on {label}: same route, focus on the main part, no 'not here' line", got == [before, "main", False], f"{before} -> {got}")
+
+
+def skip_and_photo_hint(cdp, base):
+    """The skip link on each kind of screen, and the photo hint after a save that stays on this device."""
+    run.STATE["signed_in"] = False
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    for page in ("home", "about", "entry"):
+        open_page(cdp, base, page)
+        press_skip(cdp, page)
+    cdp.value("document.getElementById('story').focus()")
+    cdp.call("Input.insertText", text="Made-up words kept here.")
+    press_skip(cdp, "a story with typed words")
+    run.check("skip link: the typed words are still in the box", cdp.value("document.getElementById('story').value") == "Made-up words kept here.")
+    # A fresh page, so these checks stand even when the skip checks above fail.
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    open_page(cdp, base, "entry")
+    typed(cdp, "Made-up words kept here.")
+    photos = "(document.querySelector('.photos') || {}).textContent || ''"
+    run.check("new story: the photos part says to save first", "Save the story first" in cdp.value(photos))
+    tap(cdp, ".sea-land button.btn--primary")
+    pause(cdp, 900)
+    said = cdp.value(photos)
+    run.check("signed-out save: the photos part no longer says to save first", "Save the story first" not in said and "on this device" in said, said)
+    sid = cdp.value("location.hash")
+    open_page(cdp, base, sid[1:])
+    tap(cdp, ".story-change")
+    unfold(cdp, "fold--photos")
+    said = cdp.value(photos)
+    run.check("reopened device-only story: the photos part does not say to save first", "Save the story first" not in said and "on this device" in said, said)
+    cdp.value("localStorage.clear()")
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -519,6 +562,7 @@ def main():
         two_stories(cdp, base, False)
         two_stories(cdp, base, True)
         background_upload(cdp, base)
+        skip_and_photo_hint(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

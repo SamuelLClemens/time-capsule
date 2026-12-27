@@ -3,7 +3,7 @@
  * sky, the main part in one column, and the green "land" that holds a screen's actions. Home builds its own page.
  */
 import { tide } from './scenery.js';
-import { arrive, el } from './ui.js';
+import { arrive, el, skipLink } from './ui.js';
 
 /**
  * @param {HTMLElement} root  The element that holds the screen.
@@ -15,7 +15,7 @@ import { arrive, el } from './ui.js';
 export function seasideScreen(root, title, stage, options) {
   root.replaceChildren(
     el('div', { class: 'seaside seaside--flow' }, [
-      el('a', { class: 'skip', href: '#main' }, [options.skip]),
+      skipLink(options.skip),
       el('header', { class: 'sea-head' }, [el('h1', { class: 'sea-head__title' }, [title])]),
       el('main', { id: 'main', class: 'stage stage--wide sea-main' }, stage),
     ]),

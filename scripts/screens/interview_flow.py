@@ -356,6 +356,14 @@ def flow(cdp, base):
     run.check("resume: no new start request, and the stored answers are listed", len([1 for m_, p, _ in LOG if m_ == "POST" and p == "/api/interviews"]) == 1 and "by the window" in text(cdp, ".itv__answers"))
     m = cdp.value(run.MEASURE)
     run.check("interview screen: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:400])
+    # The wait setting says its name once, and the select still has that name.
+    cdp.value("document.querySelector('.itv__settings summary').click()")
+    named = cdp.value("""(() => { const d = document.querySelector('.itv__settings'), s = d.querySelector('select'), name = d.querySelector('summary').textContent;
+      return [[...d.querySelectorAll('summary, label')].filter((e) => e.textContent === name && e.getClientRects().length).length,
+        (document.getElementById(s.getAttribute('aria-labelledby')) || s.labels[0] || {}).textContent === name]; })()""")
+    run.check("settings: the opened wait setting shows its label once and the select keeps the name", named == [1, True], str(named))
+    story_flow.press_skip(cdp, "a live interview")
+    run.check("skip link: the interview goes on", text(cdp, "#itv-q") == QUESTIONS[ai_before % len(QUESTIONS)])
     # Words not yet sent survive a reload.
     cdp.value("document.getElementById('itv-answer').focus()")
     cdp.call("Input.insertText", text="Words I had not sent yet.")

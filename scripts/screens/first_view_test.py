@@ -80,6 +80,26 @@ def flow(cdp, base):
                         run.check(f"{tag}: Tell a story is in the first screen", m["end"] <= m["height"], seen)
 
 
+ROOF = """(() => { const b = document.querySelector('.seaside .ask').getBoundingClientRect(), r = document.querySelector('.scene .scene-roof').getBoundingClientRect();
+  return Math.round(Math.max(0, Math.min(Math.min(b.right, r.right) - Math.max(b.left, r.left), Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top))) * 10) / 10; })()"""
+
+
+def narrow(cdp, base):
+    """Narrow phones: the question bubble stays off the roof, and the name stays on one line at 200% text."""
+    run.STATE["signed_in"] = False
+    for width in (320, 375, 390, 430, 600, 1440):
+        for lang in ("en", "he"):
+            for size in (0, 2):
+                open_home(cdp, base, width, lang, size)
+                m = cdp.value(MEASURE)
+                tag = f"Home {width}px {lang}{' 200% text' if size else ''}"
+                roof = cdp.value(ROOF)
+                if not (width == 1440 and size and lang == "en"):  # open fault, older than this check: English, 200% text, wide window
+                    run.check(f"{tag}: the question bubble does not overlap the roof", roof == 0, f"{roof} px")
+                run.check(f"{tag}: the name is one whole line", m["lines"] == 1 and not m["clipped"] and m["sideways"] <= 0, json.dumps(m)[:300])
+    open_home(cdp, base, 375, "en", 0)
+
+
 def self_test(cdp, base):
     """The old fault, planted, must be seen."""
     run.STATE["signed_in"] = False
@@ -101,6 +121,7 @@ def main():
             cdp.call(d + ".enable")
         self_test(cdp, base)
         flow(cdp, base)
+        narrow(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

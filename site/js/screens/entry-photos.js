@@ -19,7 +19,7 @@ const MAX_PER_STORY = 20;
 /**
  * @param {string} entryId  The story's id.
  * @param {HTMLElement} status  The screen's status line (spoken by assistive technology).
- * @returns {{ node: HTMLElement, refresh: (saved: boolean) => Promise<void> }}
+ * @returns {{ node: HTMLElement, refresh: (saved: boolean, onDevice?: boolean) => Promise<void> }}
  */
 export function photosSection(entryId, status) {
   const node = el('section', { class: 'photos', 'aria-labelledby': 'photos-title' });
@@ -90,10 +90,11 @@ export function photosSection(entryId, status) {
   /**
    * Show the right state: a hint before the first save, the photos after it.
    * @param {boolean} saved  True when the story is on the server.
+   * @param {boolean} [onDevice]  True when it was saved, but so far on this device only.
    */
-  const refresh = async (saved) => {
+  const refresh = async (saved, onDevice = false) => {
     node.replaceChildren(el('h2', { class: 'section-title', id: 'photos-title' }, [t('photos.title')]));
-    if (!saved) { node.append(el('p', { class: 'field__hint' }, [t('photos.saveFirst')])); return; }
+    if (!saved) { node.append(el('p', { class: 'field__hint' }, [t(onDevice ? 'photos.deviceOnly' : 'photos.saveFirst')])); return; }
     node.append(el('p', { class: 'field__hint' }, [t('photos.hint')]));
     // The place box exists only for an adult profile; any doubt leaves it out.
     const [entry, me] = await Promise.all([getEntry(entryId), getMe()]);
