@@ -325,6 +325,16 @@ def pictures(cdp, base):
             (Path(os.environ["SHOTS"]) / f"year-only-{lang}-375.png").write_bytes(base64.b64decode(png))
 
 
+def midnight(cdp, base):
+    """Midnight passes while the page is open: typing the year back gives the day the page opened with."""
+    fresh(cdp, base)
+    story_flow.typed(cdp, "Made-up story written late.")
+    cdp.value(CLOCK % (2026, 4, 18))
+    keys(cdp, "1974")
+    keys(cdp, "2026")
+    eq("past midnight: the day the page opened with comes back", boxes(cdp), ["2026", "5", "17"])
+
+
 def leap(cdp, base):
     """Today is 29 February."""
     ident = script(cdp, CLOCK % (2028, 1, 29))
@@ -350,9 +360,10 @@ def main():
         for d in ("Page", "Runtime"):
             cdp.call(d + ".enable")
         run.set_env(cdp, 375, "light", False)
+        story_flow.watch(cdp)
         script(cdp, SPY)
         ident = script(cdp, CLOCK % (2026, 4, 17))
-        for part in (only_year, chosen, unchanged, reload, never_changed, after_save, refused, pictures):
+        for part in (only_year, chosen, unchanged, reload, never_changed, after_save, refused, pictures, midnight):
             part(cdp, base)
         unscript(cdp, ident)
         leap(cdp, base)
