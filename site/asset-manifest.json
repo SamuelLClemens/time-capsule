@@ -36,7 +36,7 @@
   "js/lib/scenery.js": "81f4fe888cca",
   "js/lib/seaside.js": "1f8de5e16302",
   "js/lib/speak.js": "982a904194aa",
-  "js/lib/store.js": "7d6ce1c904d2",
+  "js/lib/store.js": "2644b98c19d5",
   "js/lib/textsize-control.js": "c0de41db4624",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
@@ -49,7 +49,7 @@
   "js/screens/collections.js": "79827f439605",
   "js/screens/entry-photos.js": "c0c74ae80c59",
   "js/screens/entry-read.js": "f198637664ac",
-  "js/screens/entry.js": "e0d18325c6e1",
+  "js/screens/entry.js": "723895934401",
   "js/screens/home.js": "f22ac5738dab",
   "js/screens/interview-notes.js": "ff4a774420b2",
   "js/screens/interview-panels.js": "638f06939a23",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "843f2ad31d58",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "5f7129a94215"
+ "version": "8d2f6d09aec5"
 }

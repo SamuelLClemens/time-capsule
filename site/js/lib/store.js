@@ -20,6 +20,7 @@ import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
  * @property {string} text
  * @property {string} date  YYYY, YYYY-MM or YYYY-MM-DD.
  * @property {string} language
+ * @property {string} [dateGuess]  Today's date, while month and day of a new story are only that default. Never uploaded.
  * @property {string} [collection]  A trip (or other collection) the note belongs to; the default collection when absent.
  * @property {number} [lat]  The place, only when the person turned it on for a trip note.
  * @property {number} [lng]
