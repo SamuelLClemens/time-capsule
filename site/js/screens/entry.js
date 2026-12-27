@@ -4,6 +4,8 @@
  * the person presses Save, so nothing typed is lost to a reload, an update or a lost connection.
  * A saved story opens to read (entry-read.js); the writing screen shows when the person asks for it, or when
  * unsaved words or an open question wait.
+ * A new story starts with today's date. Changing only the year turns month and day into "not sure", so a day the
+ * person never gave is not saved; a month or day they chose stays.
  * Photos are in entry-photos.js. The microphone and the read-aloud speaker are lib/voice-ui.js.
  */
 import { lastAccountId } from '../lib/account.js';
@@ -64,6 +66,12 @@ export async function render(root) {
   let text = kept ? kept.text : '';
   let notice = kept ? t('entry.kept') : '';
   let storyLang = kept?.language ?? lang;
+  // Today's date while month and day are only that default, otherwise empty. Only a new story that Save has not
+  // accepted can carry it: a saved story, a trip note and a draft without the mark hold a date that counts as given.
+  const marked = kept?.kind === 'new' && kept.state === 'open' && !kept.saved && !kept.collection && !kept.notedAt ? kept.dateGuess ?? '' : '';
+  let guess = !kept && !asked ? date : /^\d{4}-\d{2}-\d{2}$/.test(marked) ? marked : '';
+  /** Says, right under the date boxes, what a changed year did to month and day. Empty until then. */
+  const dateNote = el('p', { class: 'field__hint when__note', id: 'date-note', role: 'status' });
   // A point to check that is still open is shown in the writing screen, so the story does not open to read.
   let openPoint = false;
   // The server could not say whether a point waits: act as if one may.
@@ -164,13 +172,41 @@ export async function render(root) {
     clearStoryError();
     date = readDate() ?? date;
     const was = onDevice();
+    const mark = guess ? { dateGuess: guess } : {};
     const emptied = !area.value.trim() && !onServer;
-    if (emptied) removeDraft(id); else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry });
+    if (emptied) removeDraft(id); else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry, ...mark });
     // The photos hint and the line about the save must stay true when the words leave this device, or come back.
     if (!onServer && onDevice() !== was) photos.refresh(false, onDevice());
     if (emptied) { if (said && status.textContent === said) status.textContent = ''; return; }
     hint.textContent = t(isDurable() ? 'entry.storyHint' : 'entry.storyHintVolatile');
   };
+  /** The year alone was changed: month and day are not sure, or today's again when today's year is typed back. */
+  const followYear = () => {
+    const usable = guess && joinDate({ y: year.value, m: '', d: '' });
+    if (!usable) return;
+    const first = splitDate(guess);
+    const [m, d] = usable === first.y ? [first.m, first.d] : ['', ''];
+    if (month.select.value === m && day.select.value === d) return;
+    month.select.value = m;
+    day.select.value = d;
+    // Said once, when the boxes change, so a screen reader user learns of it.
+    /**
+     * @param {string} label  The i18n key of the box's label.
+     * @param {HTMLSelectElement} box  The box.
+     * @returns {string} The box and what it now shows, as one sentence.
+     */
+    const boxLine = (label, box) => `${t(label)}: ${box.selectedOptions[0].textContent}.`;
+    dateNote.textContent = `${boxLine('entry.month', month.select)} ${boxLine('entry.day', day.select)}`;
+  };
+  /** The person chose a month or a day: from now on it is theirs. */
+  const chose = () => {
+    guess = '';
+    dateNote.textContent = '';
+  };
+  // These run before keep(), so it reads the boxes as they now stand.
+  year.addEventListener('input', followYear);
+  month.select.addEventListener('input', chose);
+  day.select.addEventListener('input', chose);
   for (const node of [year, month.select, day.select, area]) node.addEventListener('input', keep);
 
   const save = button(t('entry.save'), { tone: 'primary' });
@@ -255,6 +291,8 @@ export async function render(root) {
     }
     date = when;
     saved = true;
+    guess = ''; // Save accepted the date: from here a corrected year keeps month and day
+    dateNote.textContent = '';
     const sent = area.value; // what goes to the server: more may be typed before the reply
     saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'pending', saved, ...carry });
     // The page now has this story's own address, so "Tell another story" really leads to a new one.
@@ -362,7 +400,7 @@ export async function render(root) {
   const when = el('fieldset', { class: 'when' }, [
     el('legend', { class: 'field__label' }, [t('entry.when')]),
     el('p', { class: 'field__hint' }, [t('entry.whenHint')]),
-    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year, errors.year]), month.box, day.box]),
+    el('div', { class: 'when__row' }, [el('div', { class: 'field' }, [el('label', { class: 'field__label', for: 'year' }, [t('entry.year')]), year, errors.year]), month.box, day.box]), dateNote,
   ]);
   const asking = asked ? null : validQuestion(new URLSearchParams(location.hash.split('?')[1] || '').get('ask'));
   const story = el('div', { class: 'field' }, [

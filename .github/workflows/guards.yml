@@ -65,7 +65,8 @@ jobs:
     # B4-SCREENS: every screen in headless Chrome (preinstalled on ubuntu-latest) against a local stub of the site
     # with invented data: 0 px sideways scroll, 0 tap targets under 64 px, 0 console errors, and the update test.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 25, not 20: this job took 17 min 39 s on main on 2026-12-27, before the year-only test (about 1 min).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,6 +89,10 @@ jobs:
       - name: Clear errors
         if: ${{ !cancelled() }}
         run: python3 -I scripts/screens/clear_errors_flow.py
+      # B4-YEAR-ONLY: changing only the year of a new story saves the year alone; chosen and saved dates never change.
+      - name: Year only date
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/screens/year_only_flow.py
       # Slice 9b: photos on the entry screen: EXIF read, clean upload, place only when ticked, 375 px.
       - name: Photo flow
         if: ${{ !cancelled() }}
