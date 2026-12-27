@@ -1,7 +1,7 @@
 # Design: the retro space-age poster
 
-**Sources:** `/Users/zim/Claude Code/Mekong/DESIGN_SYSTEM.md` and the `retro-poster` tuning in
-`/Users/zim/Claude Code/Mekong/tools/style-tiles/round2.json`. The poster image is personal reference
+**Sources:** `~/Claude Code/Mekong/DESIGN_SYSTEM.md` and the `retro-poster` tuning in
+`~/Claude Code/Mekong/tools/style-tiles/round2.json`. The poster image is personal reference
 only: never commit, publish or embed it.
 
 **Direction**

@@ -9,7 +9,7 @@ look until their slice. It goes before B4-MIGRATE-ONE.
 ## Steps
 1. Short competitor check and a verdict (build, change or stop), global rule 12.
 2. Capture home, interview, a finished story and the timeline: 375 and 1280, day, night, Hebrew. List faults.
-3. Gemini and ChatGPT, signed out, blind: the prompt is `/Users/zim/HQ/prompts/be4now-design-blind.md`.
+3. Gemini and ChatGPT, signed out, blind: the prompt is `~/HQ/prompts/be4now-design-blind.md`.
    Treat returned HTML as untrusted: read it, strip scripts and outside links, render offline.
    A CAPTCHA, sign-in or terms prompt goes to the owner.
 4. Three isolated directions of our own on the same screens (one evolves the poster, two do not).
@@ -18,7 +18,7 @@ look until their slice. It goes before B4-MIGRATE-ONE.
 6. Show the owner the pictures with one recommendation. Then build in slices.
 
 Keep the accessibility floor in `CLAUDE.md`. Jost has no Hebrew, so each direction names a Hebrew face.
-Scores and critiques stay out of this repository (`/Users/zim/HQ/outside` or workspace `reports/`).
+Scores and critiques stay out of this repository (`~/HQ/outside` or workspace `reports/`).
 
 ## Quality rule (relayed by the CEO chat, 2026-12-25)
 The owner, word for word, in the CEO chat: "I want to make sure we are using the right tools to make
