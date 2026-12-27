@@ -22,7 +22,7 @@ Legal and privacy items are options for the owner. They are not legal advice and
 
 ## 9. Source index
 
-Read in full or by grep for this merge (link, do not delete). Paths relative to `/Users/zim/Claude Code/time-capsule` unless absolute.
+Read in full or by grep for this merge (link, do not delete). Paths relative to `~/Claude Code/time-capsule` unless absolute.
 
 Project docs
 - `docs/DESIGN.md` (style gate, O4, slice 4 components)
@@ -37,12 +37,12 @@ Project docs
 - Related, not read in full: `docs/privacy-signal.md`, `docs/privacy-sources.md`, `docs/audit-shots/`, `docs/research/naming-shortlist-2026-12-15.md`, `docs/plan/consent-drafts.md`, `docs/plan/privacy-draft.md`, `docs/plan/terms-draft.md`, `site/css/tokens.css`
 
 Shared files (private, workspace root, outside this repository: do not copy into it)
-- `/Users/zim/Claude Code/reports/design-upgrade-plan-2026-12-18.md` (section 3 method, scorecard, sections 4 and 5e be4now brief, decisions list)
-- `/Users/zim/Claude Code/reports/design-leaders-2026-12-10.md` (11 leaders, principles 1 to 12)
-- `/Users/zim/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`
-- `/Users/zim/Claude Code/docs/DESIGN-CHECKLIST.md` (Almanac-specific; method parts only)
+- `~/Claude Code/reports/design-upgrade-plan-2026-12-18.md` (section 3 method, scorecard, sections 4 and 5e be4now brief, decisions list)
+- `~/Claude Code/reports/design-leaders-2026-12-10.md` (11 leaders, principles 1 to 12)
+- `~/Claude Code/reports/ui-libraries-lessons-2026-12-17.md`
+- `~/Claude Code/docs/DESIGN-CHECKLIST.md` (Almanac-specific; method parts only)
 
-Memory notes (`/Users/zim/.claude/projects/-Users-zim-Claude-Code/memory/`)
+Memory notes (`~/.claude/projects/-Users-<user>-Claude-Code/memory/`)
 - `design-brief-and-choiceful-libraries.md`, `design-loop-fresh-critic.md`, `design-model-best-designed-sites.md`, `privacy-model-signal-not-social-networks.md`
 
 After this merge, this file is the first read for design; the sources above remain as detail and history.

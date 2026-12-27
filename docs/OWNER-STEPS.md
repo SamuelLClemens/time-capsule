@@ -94,7 +94,7 @@ Why: live sign-in answers "unavailable" until these values exist. The full reaso
 Nothing was deleted. Each holds no unshipped work (0 commits ahead of main, 0 changed files, checked
 2026-12-05). Deleting one means removing its folder and its local branch. Answer "delete" or "keep" per row.
 
-| Folder (inside `/Users/zim/Claude Code/time-capsule/.claude/worktrees/`) | Local branch | Last commit | Unshipped work |
+| Folder (inside `~/Claude Code/time-capsule/.claude/worktrees/`) | Local branch | Last commit | Unshipped work |
 |---|---|---|---|
 | `amazing-morse-5f5e45` | `claude/recursing-mirzakhani-f25bbe` | `678838b`, 2026-12-04 | none |
 | `vibrant-feistel-dcdee0` | `claude/vibrant-hellman-7e3da7` | `678838b`, 2026-12-04 | none |

@@ -5,7 +5,7 @@ interview, speech, writing, photos and optional location, then turn it into keep
 Public web app on Cloudflare Pages; phone and desktop are equal targets; 11 UI languages at launch.
 
 ## Start every session
-- Open the session in this folder (`/Users/zim/Claude Code/time-capsule`), not the parent. The parent is the
+- Open the session in this folder (`~/Claude Code/time-capsule`), not the parent. The parent is the
   Nomadic Almanac repo, and this file and `.claude/launch.json` only load from here.
 - Read this file and `docs/HANDOFF.md`, then the slice's row in `docs/PLAN.md`, its file in `docs/plan/slices/`,
   and only the parts its "Read also" line names. Find a section with grep before opening a whole file, and

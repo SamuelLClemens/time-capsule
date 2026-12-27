@@ -10,7 +10,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 - End: `/handoff` lists what changed in this file. The owner has the final say on every decision.
 
 ## 1. Start of session
-1. Open the session in `/Users/zim/Claude Code/time-capsule`, not the parent (the parent is another repo).
+1. Open the session in `~/Claude Code/time-capsule`, not the parent (the parent is another repo).
 2. Model and effort question first (global rule 2). Sonnet builds; Opus for planning and hard bugs.
 3. Read plan limits. Read `docs/HANDOFF.md`, then only the slice row in `docs/PLAN.md` and its file.
 4. `git fetch`, `git branch --show-current`, `git status`. Branch `feat/<slice>`, never `main`.

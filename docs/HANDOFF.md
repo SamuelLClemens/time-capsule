@@ -64,6 +64,6 @@ The email provider comparison is in closed PR 76.
 ```text
 be4now project manager. Read docs/HANDOFF.md, docs/plan/next-2026-12-26.md, CLAUDE.md and the playbook.
 Take the plan in order, fixes first: a builder builds, a fresh checker checks, merge on green, live
-check, short report to the CEO session (id: line 1 of /Users/zim/HQ/CEO-NOW.md). Sonnet, medium. Stop and
+check, short report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Sonnet, medium. Stop and
 /handoff at 73% weekly use or 150k context. No live database, DNS or account write without the owner's yes.
 ```
