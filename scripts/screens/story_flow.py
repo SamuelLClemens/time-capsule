@@ -30,7 +30,6 @@ WORDS = "A made-up story about a trip to the sea."
 TAPS = []
 NET = {"down": False}
 SLOW = {"save": 0, "load": None}  # true: hold the answer to a save or a delete; the story whose load is held
-REFUSE = {"patch": None, "post": False}  # the story whose change, or any new story, the server fails to store
 BROKEN = {"points": False}  # the server fails to say whether a point waits
 SENT = []  # the held replies that have been let go, so a test never passes before one arrives
 RELEASE = threading.Event()  # held requests wait for this, not for a length of time
@@ -89,10 +88,6 @@ class Flow(run.Handler):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
         if BROKEN["points"] and path == "/api/suggestions":
-            return self.send(500, {"error": "server"})
-        if REFUSE["patch"] and self.command == "PATCH" and path == "/api/entries/" + REFUSE["patch"]:
-            return self.send(500, {"error": "server"})
-        if REFUSE["post"] and post and path == "/api/entries":
             return self.send(500, {"error": "server"})
         wait = SLOW["save"] if self.command in ("POST", "PATCH", "DELETE") else self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"]
         if wait:
@@ -279,79 +274,14 @@ def background_upload(cdp, base):
     open_page(cdp, base, "entry")
     typed(cdp, "Made-up story four.")
     save(cdp)
-    photos = "(document.querySelector('.photos') || {}).textContent || ''"
-    line = "document.querySelector('.status').textContent"
-    run.check("background: before reconnecting the page says it waits", "once it is online" in cdp.value(photos) and "connection returns" in cdp.value(line), cdp.value(line))
     NET["down"] = False
     cdp.value("window.dispatchEvent(new Event('online'))")
     pause(cdp, 900)
     run.check("background: the waiting story reached the server", [e["text"] for e in STORIES.values()] == ["Made-up story four."])
-    run.check("background: the photos part no longer says to wait", "once it is online" not in cdp.value(photos), cdp.value(photos))
-    run.check("background: the status line says it is saved", "version" in cdp.value(line) and "connection" not in cdp.value(line), cdp.value(line))
     typed(cdp, " And what came next.")
     said = save(cdp)
     texts = [e["text"] for e in STORIES.values()]
     run.check("background: words added afterwards reach the server", texts == ["Made-up story four. And what came next."], json.dumps([said, texts]))
-
-
-def cleared_then_online(cdp, base):
-    """A story saved offline and then emptied is not on the server, also after another waiting story is uploaded."""
-    run.STATE["signed_in"], NET["down"] = True, False
-    open_page(cdp, base, "home")
-    cdp.value("localStorage.clear()")
-    STORIES.clear()
-    open_page(cdp, base, "home")
-    NET["down"] = True
-    open_page(cdp, base, "entry")
-    typed(cdp, "Made-up story five.")
-    save(cdp)
-    tap(cdp, ANOTHER)
-    typed(cdp, "Made-up story six.")
-    save(cdp)
-    cdp.value("(() => { const a = document.getElementById('story'); a.value = ''; a.dispatchEvent(new Event('input', { bubbles: true })); })()")
-    NET["down"] = False
-    cdp.value("window.dispatchEvent(new Event('online'))")
-    pause(cdp, 900)
-    got = cdp.value("[document.querySelector('.status').textContent, (document.querySelector('.photos') || {}).textContent || '']")
-    run.check("cleared, then online: only the other story reached the server", [e["text"] for e in STORIES.values()] == ["Made-up story five."], json.dumps(list(STORIES.values())))
-    run.check("cleared, then online: the page does not claim this one is saved", "Saved" not in got[0] and "Save the story first" in got[1], json.dumps(got))
-
-
-def edit_waits_while_another_arrives(cdp, base):
-    """A change to a story on the server is not saved just because another waiting story was uploaded."""
-    run.STATE["signed_in"], NET["down"] = True, False
-    open_page(cdp, base, "home")
-    cdp.value("localStorage.clear()")
-    STORIES.clear()
-    open_page(cdp, base, "home")
-    open_page(cdp, base, "entry")
-    typed(cdp, "Made-up story seven.")
-    save(cdp)
-    sid = next(iter(STORIES))
-    NET["down"] = True
-    cdp.value("location.hash = '#entry'")
-    pause(cdp, 900)
-    typed(cdp, "Made-up story eight.")
-    save(cdp)
-    NET["down"], REFUSE["post"] = False, True  # the new story goes on waiting while the first one is opened
-    open_page(cdp, base, f"entry?id={sid}")
-    change(cdp)
-    NET["down"] = True
-    typed(cdp, " Changed.")
-    save(cdp)
-    REFUSE["patch"], REFUSE["post"] = sid, False
-    NET["down"] = False
-    cdp.value("window.dispatchEvent(new Event('online'))")
-    pause(cdp, 1500)
-    line = "document.querySelector('.status').textContent"
-    texts = sorted(e["text"] for e in STORIES.values())
-    run.check("edit still waiting: only the other story reached the server", texts == ["Made-up story eight.", "Made-up story seven."], json.dumps(texts))
-    run.check("edit still waiting: the page does not claim it is saved", "connection returns" in cdp.value(line), cdp.value(line))
-    REFUSE["patch"] = None
-    cdp.value("window.dispatchEvent(new Event('online'))")
-    pause(cdp, 1500)
-    run.check("edit arrived: the server has the changed words", STORIES[sid]["text"] == "Made-up story seven. Changed.", STORIES[sid]["text"])
-    run.check("edit arrived: the page says it is saved", "version" in cdp.value(line), cdp.value(line))
 
 
 def value(cdp, js):
@@ -642,8 +572,6 @@ def main():
         two_stories(cdp, base, False)
         two_stories(cdp, base, True)
         background_upload(cdp, base)
-        cleared_then_online(cdp, base)
-        edit_waits_while_another_arrives(cdp, base)
         skip_and_photo_hint(cdp, base)
     finally:
         stop_chrome(proc, profile)

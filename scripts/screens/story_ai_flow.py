@@ -459,6 +459,9 @@ def stale_keep_while_asking(cdp, base):
             label = f"stale Keep with a request waiting ({what}, {width} px)"
             said = text(cdp, ".status")
             run.check(f"{label}: the line still says the change was not kept, and no longer that it works", "was not kept" in said and "Working" not in said, repr(said))
+            seen_note = cdp.value("""(() => { const e = [...document.querySelectorAll('.ai p')].find((p) => p.textContent.includes('was not kept'));
+              if (!e) return null; const r = e.getBoundingClientRect(); return r.height > 0 ? [Math.round(r.top), Math.round(r.bottom), innerHeight] : null; })()""")
+            run.check(f"{label}: the not-kept message is inside the viewport", bool(seen_note) and seen_note[0] >= 0 and seen_note[1] <= seen_note[2], str(seen_note))
             run.check(f"{label}: the second reply shows", seen in text(cdp, ".ai__host") if seen else "not" in said.replace("was not kept", ""), f"{said!r} {text(cdp, '.ai__host')[:120]!r}")
     run.set_env(cdp, 375, "light", False)
 
