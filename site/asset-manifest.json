@@ -8,8 +8,8 @@
   "css/seaside.css": "6d5e64bbc57c",
   "css/tokens.css": "1f9b224b6428",
   "css/trips.css": "981086e848ac",
-  "data/i18n/en.json": "e1b53da12d7a",
-  "data/i18n/he.json": "5d343320d4fd",
+  "data/i18n/en.json": "d04cbe2a8e8c",
+  "data/i18n/he.json": "36ca99abe9be",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "fonts/rubik-hebrew.woff2": "4b2be79b8873",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "843f2ad31d58",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "de1ef06ff284"
+ "version": "5f7129a94215"
 }
