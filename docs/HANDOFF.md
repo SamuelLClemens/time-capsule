@@ -3,12 +3,13 @@
 ## Shipped
 - PR 168 (`9047af5`): words typed after an offline save are sent; a refused Keep is in view. Live check 24/24.
 - PR 171 (`34a369e`): queued photos are kept, AI allowance counted correctly, a removed address is signed out.
-- PR 172 (`feat/b4-batch2`): findings 3 to 7, photos on the timeline, purge and upload hardening. NOT merged
-  in the 2026-12-28 window (one screen check failed on test timing; the re-run ends after the 14:40 UTC limit).
+- PR 172 (`1dabca4`): findings 3 to 7, photos on the timeline, purge and upload hardening. CI green (guards,
+  screens, Pages). Merged 14:46 UTC on the CEO chat's order, after that chat's earlier 14:40 limit.
+  Live check after the merge: 24/24. The `main` CI run was still going when this was written.
 
 ## Verified
-- PR 171: CI green (guards, screens). PR 172: API 253/253, `test_*.mjs` and `check.py` pass locally; its
-  screen suites run in CI only (the local Chrome lock stayed busy). Merge it only when CI is green.
+- PR 171 and 172: CI green (guards, screens). PR 172 also API 253/253, `test_*.mjs` and `check.py` locally;
+  its screen suites ran in CI only (the local Chrome lock stayed busy).
 - Security review 2026-12-28: code reading only; no cross-account access or committed secret found. Not
   checked: diff, interview and story rules, most screens, `offline.js`, live configuration, dependencies.
 - Not proven: real phone, Safari, screen reader, the behaviour on the live site (sign-in is off), pictures of
