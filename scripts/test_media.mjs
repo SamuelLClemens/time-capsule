@@ -87,6 +87,24 @@ const { addPhoto } = await import('../functions/_lib/media.js');
   check('insert fails because the row is already there: success, and the object is kept', raced.ok === true && raced.created === false && objects.size === 1);
 }
 
+// POST /api/media needs a declared length, so the size limit is known before the body is read.
+{
+  const { sqlite, env } = makeDb();
+  env.AUTH_ALLOWLIST = 'u@test.invalid';
+  sqlite.exec("INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('u','u@test.invalid','test','u','en',1)");
+  const { createSession } = await import('../functions/_lib/session.js');
+  const { onRequestPost } = await import('../functions/api/media/index.js');
+  const origin = 'https://be4now.test';
+  const token = /__Host-session=([^;]+)/.exec(await createSession(env, new Request(origin), 'u'))[1];
+  const send = async (length) => (await onRequestPost({ env, request: new Request(`${origin}/api/media`, {
+    method: 'POST', body: 'x', headers: { Cookie: `__Host-session=${token}`, Origin: origin, ...(length === null ? {} : { 'Content-Length': length }) },
+  }) })).status;
+  check('upload without Content-Length is refused (411)', await send(null) === 411);
+  check('upload with a Content-Length that is not a number is refused (411)', await send('abc') === 411);
+  check('upload that declares too much is refused (413)', await send('99999999') === 413);
+  check('upload with a plain length goes on to the form check (400 here)', await send('1') === 400);
+}
+
 // The device queue: a photo leaves it only when the server has it; a final refusal stays, marked, for the person to see.
 {
   const rows = new Map();
