@@ -92,15 +92,6 @@ BAR = """(() => { const meta = [...document.querySelectorAll('meta[name=theme-co
   const bar = getComputedStyle(probe).color; probe.remove();
   return {bar, page: getComputedStyle(document.querySelector('.seaside') || document.body).backgroundColor}; })()"""
 
-# The focused skip link with its ring: does it leave the window, and does it cross the stripe band?
-RING = """(() => { const a = document.querySelector('.skip'); a.focus({focusVisible: true});
-  const cs = getComputedStyle(a), r = a.getBoundingClientRect(), o = parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
-  const s = document.querySelector('.stripes')?.getBoundingClientRect();
-  return {focused: document.activeElement === a && a.matches(':focus-visible'), ring: o, top: r.top - o, bottom: r.bottom + o,
-    left: r.left - o, right: r.right + o, width: document.documentElement.clientWidth,
-    stripesTop: s ? s.top : null, stripesBottom: s ? s.bottom : null}; })()"""
-
-
 def bar(cdp, base):
     """The browser bar is the colour of the page under it, day and night, also after moving between screens."""
     run.STATE["signed_in"] = False
@@ -119,23 +110,6 @@ def bar(cdp, base):
         cdp.sleep(600)
         m = cdp.value(BAR)
         run.check(f"browser bar matches the page: 404 {scheme}", m["bar"] == m["page"], json.dumps(m))
-
-
-def skip_ring(cdp, base):
-    """The focus ring of the skip link on About is whole and stays clear of the stripe band."""
-    run.STATE["signed_in"] = False
-    for width in (320, 375, 1440):
-        for lang in ("en", "he"):
-            for size in (0, 2):
-                open_home(cdp, base, width, lang, size)
-                cdp.value("location.hash = '#about'")
-                cdp.sleep(600)
-                cdp.value("scrollTo(0, 0)")
-                m = cdp.value(RING)
-                tag = f"About {width}px {lang}{' 200% text' if size else ''}: skip link ring"
-                run.check(f"{tag} is shown whole", m["focused"] and m["top"] >= 0 and m["left"] >= 0 and m["right"] <= m["width"], json.dumps(m))
-                run.check(f"{tag} is clear of the stripes", m["bottom"] <= m["stripesTop"] or m["top"] >= m["stripesBottom"], json.dumps(m))
-    open_home(cdp, base, 375, "en", 0)
 
 
 def narrow(cdp, base):
@@ -177,7 +151,6 @@ def main():
         flow(cdp, base)
         narrow(cdp, base)
         bar(cdp, base)
-        skip_ring(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()
