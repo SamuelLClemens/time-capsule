@@ -9,7 +9,9 @@ Against a stateful local stub (invented data, 127.0.0.1 only) it proves, signed 
   - the story opens again from its own address (deep link) with its words, and Back leads to the timeline;
   - signed out and offline, "Tell another story" opens an empty page after a save on this device, also when more words
     were typed after that save, and every story stays in My stories (B4-TWO-STORIES);
-  - words added after a waiting story was uploaded in the background reach the server on the next Save.
+  - words added after a waiting story was uploaded in the background reach the server on the next Save;
+  - a waiting story left with an unusable date or an emptied box still goes online, and one the server refuses
+    is no longer promised.
 Python 3.9, standard library only. Usage: python3 -I scripts/screens/story_flow.py   (CHROME=/path to pick a browser)
 """
 import http.server
@@ -31,6 +33,7 @@ TAPS = []
 NET = {"down": False}
 SLOW = {"save": 0, "load": None}  # true: hold the answer to a save or a delete; the story whose load is held
 BROKEN = {"points": False}  # the server fails to say whether a point waits
+REFUSE = {"on": False}  # the server refuses every story it is sent
 SENT = []  # the held replies that have been let go, so a test never passes before one arrives
 RELEASE = threading.Event()  # held requests wait for this, not for a length of time
 HELD = [0]  # requests being held right now
@@ -92,6 +95,8 @@ class Flow(run.Handler):
         wait = SLOW["save"] if self.command in ("POST", "PATCH", "DELETE") else self.command == "GET" and SLOW["load"] and path == "/api/entries/" + SLOW["load"]
         if wait:
             hold(path)
+        if REFUSE["on"] and self.command in ("POST", "PATCH") and path.startswith("/api/entries"):
+            return self.send(400, {"error": "bad_request"})
         if path == "/api/entries" and post and body["id"] in STORIES:  # like the real one: the same id again changes nothing
             return self.send(200, STORIES[body["id"]])
         if path == "/api/entries" and post:
@@ -385,7 +390,7 @@ def fresh(cdp, base, hash_):
     run.STATE["signed_in"], NET["down"] = True, False
     SLOW.update(save=0, load=None)
     RELEASE.clear()
-    BROKEN["points"] = False
+    BROKEN["points"] = REFUSE["on"] = False
     open_page(cdp, base, "home")
     cdp.value("localStorage.clear()")
     STORIES.clear()
@@ -711,6 +716,108 @@ def skip_and_photo_hint(cdp, base):
     cdp.value("localStorage.clear()")
 
 
+def set_year(cdp, v):
+    """Type this into the year box."""
+    cdp.value(f"(() => {{ const y = document.getElementById('year'); y.value = '{v}'; y.dispatchEvent(new Event('input', {{ bubbles: true }})); }})()")
+
+
+def empty_box(cdp):
+    """Clear the writing area."""
+    cdp.value("(() => { const a = document.getElementById('story'); a.value = ''; a.dispatchEvent(new Event('input', { bubbles: true })); })()")
+
+
+def new_offline(cdp, base, words):
+    """A new story, saved with no connection."""
+    run.STATE["signed_in"], NET["down"], REFUSE["on"] = True, False, False
+    open_page(cdp, base, "home")
+    cdp.value("localStorage.clear()")
+    STORIES.clear()
+    open_page(cdp, base, "home")
+    NET["down"] = True
+    open_page(cdp, base, "entry")
+    typed(cdp, words)
+    save(cdp)
+
+
+def edit_offline(cdp, base, words):
+    """A change to a stored story, saved with no connection."""
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    NET["down"] = True
+    typed(cdp, words)
+    save(cdp)
+
+
+def left_unusable(cdp, base):
+    """A waiting story, then an unusable date or an empty box, then the person leaves: the words still go."""
+    for how in ("leave, then reconnect", "reconnect, then leave", "full reload"):
+        edit_offline(cdp, base, " Saved offline.")
+        set_year(cdp, "197")
+        if how == "leave, then reconnect":
+            go(cdp, "#home")
+            reconnect(cdp)
+        elif how == "reconnect, then leave":
+            reconnect(cdp)
+            go(cdp, "#home")
+            pause(cdp, 900)
+        else:
+            NET["down"] = False
+            open_page(cdp, base, "home")
+            pause(cdp, 900)
+        got = [STORIES[ONE]["text"], STORIES[ONE]["occurred_at"]]
+        run.check(f"unusable year, {how}: the saved words reach the server with the last usable date", got == ["Made-up first story. Saved offline.", "1970-06-15"], json.dumps(got))
+
+    edit_offline(cdp, base, " Saved offline.")
+    empty_box(cdp)
+    go(cdp, "#home")
+    reconnect(cdp)
+    run.check("emptied change, leave: the words of the last Save reach the server", STORIES[ONE]["text"] == "Made-up first story. Saved offline.", repr(STORIES[ONE]["text"]))
+
+    new_offline(cdp, base, "Made-up first try.")
+    empty_box(cdp)
+    typed(cdp, "Made-up second try.")
+    go(cdp, "#home")
+    reconnect(cdp)
+    texts = [e["text"] for e in STORIES.values()]
+    run.check("new story emptied and typed again, leave: the words reach the server", texts == ["Made-up second try."], json.dumps(texts))
+
+    # The Save itself fails after the person has left, with an unusable year on the screen they left.
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    typed(cdp, " Sent.")
+    cdp.value("window.__real = window.fetch; window.fetch = (u, o) => o && o.method === 'PATCH' ? new Promise((r, no) => setTimeout(() => no(new TypeError('down')), 1500)) : window.__real(u, o)")
+    press_save(cdp)
+    set_year(cdp, "197")
+    go(cdp, "#home")
+    cdp.sleep(2000)  # the held request is the page's own stub, which pause() does not see
+    cdp.value("window.fetch = window.__real")
+    reconnect(cdp)
+    run.check("Save fails after leaving with an unusable year: the words still go", STORIES[ONE]["text"] == "Made-up first story. Sent.", repr(STORIES[ONE]["text"]))
+
+
+def refused(cdp, base):
+    """A waiting story the server refuses on reconnect: the screen stops saying it will go online."""
+    note = "(document.querySelector('.entry-list') || {}).textContent || ''"
+    for kind in ("new", "edit"):
+        if kind == "new":
+            new_offline(cdp, base, "Made-up refused words.")
+        else:
+            edit_offline(cdp, base, " Made-up refused words.")
+        want = value(cdp, BOX)
+        REFUSE["on"] = True
+        reconnect(cdp)
+        said = state(cdp)[0]
+        run.check(f"refused ({kind}): the line no longer says it will go online", "will go online" not in said, said)
+        run.check(f"refused ({kind}): the line says the server did not accept it", "did not accept" in said, said)
+        run.check(f"refused ({kind}): the words stay in the box and on the device", value(cdp, BOX) == want and want in value(cdp, "Object.values(JSON.parse(localStorage.getItem('tc.drafts')).drafts).map((d) => d.text).join('|')"))
+        run.check(f"refused ({kind}): Save is the one filled button again", value(cdp, "[...document.querySelectorAll('.btn--primary')].filter(e => !e.hidden).map(e => e.textContent).join('|')") == "Save")
+        if kind == "new":
+            typed(cdp, " More.")
+            go(cdp, "#timeline")
+            run.check("refused, then typed: My stories still says it is not saved online", "Not saved online yet" in value(cdp, note) and "Waiting to be saved" not in value(cdp, note), value(cdp, note))
+        REFUSE["on"] = False
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -736,6 +843,8 @@ def main():
         offline_then_more(cdp, base)
         stale_and_broken(cdp, base)
         corrected_during_other_upload(cdp, base)
+        left_unusable(cdp, base)
+        refused(cdp, base)
         skip_and_photo_hint(cdp, base)
     finally:
         stop_chrome(proc, profile)

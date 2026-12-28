@@ -2,7 +2,7 @@
  * The question of the day: one of ten prompts, chosen from the calendar day on this device (no account, no
  * network, nothing stored). The same question shows all day, in the language of the screen.
  */
-export const QUESTIONS = 10;
+const QUESTIONS = 10;
 
 /**
  * @param {Date} [now]  The moment to use; the clock by default.

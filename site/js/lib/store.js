@@ -29,6 +29,8 @@ import { clearPhotoQueue, initPhotoQueue } from './photo-queue.js';
  * @property {boolean} [saved]  The person has pressed Save on it, so it has its own place in My stories and never
  *   comes back into a new page, even while later words are still being typed.
  * @property {string} [error]  Set when the server refused this draft; it is kept, never discarded.
+ * @property {string} [promised]  The words Save said would go online, set while the draft is 'open' only because the
+ *   date or the box on screen cannot be used. settleDrafts() lets it wait again once no screen holds it.
  * @property {number} rev  Counts changes, so an upload never removes words typed after it began.
  * @property {number} savedAt  Milliseconds since 1970.
  * @property {string | null} [owner]  The account's id; null or absent for words written signed out.
@@ -52,7 +54,7 @@ const MIGRATIONS = [
     return doc;
   },
 ];
-export const SCHEMA_VERSION = MIGRATIONS.length;
+const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** @type {{ drafts: Record<string, Draft> } | null} */
 let memory = null;
@@ -113,7 +115,7 @@ function persist() {
  * Quiet by design: an unsupported browser, a refusal or an error changes nothing and shows nothing.
  * @returns {void}
  */
-export function requestPersistence() {
+function requestPersistence() {
   try {
     if (localStorage.getItem(PERSIST_KEY)) return;
     localStorage.setItem(PERSIST_KEY, '1');
@@ -335,7 +337,8 @@ async function adoptEdits() {
 
 /**
  * Upload every pending draft, one at a time, in the order they were saved. Calls queue up, so two never overlap.
- * Dispatches "tc:synced" on the window when anything reached the server.
+ * Dispatches "tc:synced" on the window when anything reached the server or was refused and flagged; its detail is
+ * the outcome per draft id.
  * @returns {Promise<Record<string, SyncResult>>}  The outcome per draft id.
  */
 export function syncDrafts() {
@@ -352,9 +355,10 @@ export function syncDrafts() {
       if (who.status !== 'in') results[id] = who.status === 'out' ? 'signedout' : 'offline';
       else results[id] = draft.owner === who.id ? await upload(draft) : 'held';
     }
-    if (Object.values(results).includes('saved')) window.dispatchEvent(new CustomEvent('tc:synced'));
-    // Words typed while their story was being uploaded still wait: send them too, without another tap.
-    const more = waiting.some(({ id }) => results[id] === 'saved' && heldDraft(id)?.state === 'pending' && !heldDraft(id)?.error);
+    const told = Object.entries(results).some(([id, r]) => r === 'saved' || (r === 'error' && !!heldDraft(id)?.error));
+    if (told) window.dispatchEvent(new CustomEvent('tc:synced', { detail: results }));
+    // Words typed while their story was being uploaded (also a refused upload) still wait: send them too.
+    const more = waiting.some(({ id }) => (results[id] === 'saved' || results[id] === 'error') && heldDraft(id)?.state === 'pending' && !heldDraft(id)?.error);
     const offline = Object.values(results).includes('offline');
     if (!offline) retryDelay = 15000; // the connection works: waiting words need no longer pause
     scheduleRetry(more || offline);
@@ -362,6 +366,26 @@ export function syncDrafts() {
   }));
   queue = run.catch(() => {});
   return run;
+}
+
+/**
+ * No screen holds these back any more: words that Save promised to send wait again, with the last usable date the
+ * draft holds. An emptied box never sends nothing: the words of that Save go instead.
+ * @param {string} [id]  One draft; every draft when absent (the app has just started).
+ * @returns {boolean}  True when some draft waits again.
+ */
+export function settleDrafts(id) {
+  let any = false;
+  for (const d of allDrafts()) {
+    if ((id && d.id !== id) || !d.promised || d.state !== 'open' || d.error) continue;
+    if (!d.text.trim()) d.text = d.promised;
+    d.state = 'pending';
+    d.rev += 1;
+    delete d.promised;
+    any = true;
+  }
+  if (any) persist();
+  return any;
 }
 
 /**
@@ -449,6 +473,7 @@ export async function clearPersonalData() {
  */
 export function initStore() {
   load();
+  settleDrafts(); // closed or reloaded while a date or box was unusable
   syncDrafts();
   initPhotoQueue();
   window.addEventListener('online', () => { syncDrafts(); });
