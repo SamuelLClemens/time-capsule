@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
  * Multipart form: `file` (a JPEG), `entry_id`, `id` (client-chosen, so a retry changes nothing), and optionally
  * `taken_at`, and `lat` with `lng` (only when the person chose to keep the place).
  * @param {{ request: Request, env: import('../../_lib/db.js').Env }} context  The Pages Functions context.
- * @returns {Promise<Response>}  The photo (201 new, 200 repeat), 400, 401, 403, 404, 413, or 429.
+ * @returns {Promise<Response>}  The photo (201 new, 200 repeat), 400, 401, 403, 404, 413, 429, or 503.
  */
 export async function onRequestPost({ request, env }) {
   const user = await requireUser(env, request);
@@ -42,5 +42,6 @@ export async function onRequestPost({ request, env }) {
   if (result.ok) return json(result.photo, result.created ? 201 : 200);
   if (result.error === 'bad_file') return json({ error: 'bad_file' }, 400);
   if (result.error === 'too_many') return json({ error: 'too_many' }, 400);
+  if (result.error === 'unavailable') return json({ error: 'unavailable' }, 503);
   return notFound();
 }

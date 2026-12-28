@@ -119,7 +119,7 @@ export function cleanPhotoFields(fields) {
  * @param {string} entryId  The story the photo belongs to.
  * @param {Uint8Array} bytes  The uploaded file.
  * @param {{ id: string, takenAt: string | null, lat: number | null, lng: number | null }} meta  Clean form values.
- * @returns {Promise<{ ok: true, created: boolean, photo: Photo } | { ok: false, error: 'not_found' | 'bad_file' | 'too_many' }>}  The result.
+ * @returns {Promise<{ ok: true, created: boolean, photo: Photo } | { ok: false, error: 'not_found' | 'bad_file' | 'too_many' | 'unavailable' }>}  The result.
  */
 export async function addPhoto(env, user, entryId, bytes, meta) {
   if (!env.MEDIA || !(await canAccess(env, user, 'entry', entryId, 'write'))) return { ok: false, error: 'not_found' };
@@ -142,8 +142,16 @@ export async function addPhoto(env, user, entryId, bytes, meta) {
       'INSERT INTO media (id, profile_id, entry_id, kind, r2_key, bytes, width, height, taken_at, lat, lng, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     ).bind(meta.id, owner.profile_id, entryId, 'photo', key, bytes.length, size.width, size.height, meta.takenAt, meta.lat, meta.lng, Math.floor(Date.now() / 1000)).run();
   } catch {
-    await env.MEDIA.delete(key); // no row, no object
-    return { ok: false, error: 'not_found' };
+    // The row may exist all the same (two tabs sent this id). The object goes only when no row points at it; when
+    // that cannot be read, it stays. Anything else is answered "unavailable", so the device keeps the photo.
+    const rows = await db(env).prepare('SELECT id, entry_id, bytes, width, height, taken_at, lat, lng, r2_key FROM media WHERE id = ? OR r2_key = ?').bind(meta.id, key).all().catch(() => null);
+    if (!rows) return { ok: false, error: 'unavailable' };
+    const found = /** @type {(Photo & { r2_key: string })[]} */ (/** @type {unknown} */ (rows.results ?? []));
+    if (!found.some((r) => r.r2_key === key)) await env.MEDIA.delete(key);
+    const same = found.find((r) => r.id === meta.id && r.entry_id === entryId);
+    if (!same || !(await canAccess(env, user, 'media', meta.id, 'write'))) return { ok: false, error: 'unavailable' };
+    const { r2_key: _key, ...photo } = same;
+    return { ok: true, created: false, photo };
   }
   return { ok: true, created: true, photo: { id: meta.id, entry_id: entryId, bytes: bytes.length, width: size.width, height: size.height, taken_at: meta.takenAt, lat: meta.lat, lng: meta.lng } };
 }

@@ -65,4 +65,65 @@ log.length = 0;
 await eraseEntryMedia({ DB: mkdb([]) }, 'e1');
 check('erase: a story with no photos needs no bucket and touches nothing', log.length === 0);
 
+// A failed INSERT must never lose a photo (the same id from two tabs, or a transient D1 error).
+const { makeDb } = await import('./fake_d1.mjs');
+const { addPhoto } = await import('../functions/_lib/media.js');
+{
+  const { sqlite, env } = makeDb();
+  sqlite.exec("INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('u','u@test.invalid','test','u','en',1)");
+  sqlite.exec("INSERT INTO profiles (id, user_id, kind, name, locale, created_at) VALUES ('p','u','adult','','en',1)");
+  sqlite.exec("INSERT INTO collections (id, profile_id, type, title, created_at) VALUES ('c','p','life_story','t',1)");
+  sqlite.exec("INSERT INTO entries (id, profile_id, collection_id, occurred_at, text, created_at, updated_at) VALUES ('e','p','c','1990','words',1,1)");
+  const objects = new Set();
+  const MEDIA = { async put(k) { objects.add(k); }, async delete(k) { objects.delete(k); } };
+  const user = { id: 'u', email: '', locale: 'en' };
+  const meta = { id, takenAt: null, lat: null, lng: null };
+  const failing = (before) => ({ MEDIA, DB: { ...env.DB, prepare: (sql) => (sql.startsWith('INSERT INTO media')
+    ? { bind: (...a) => ({ run: async () => { await before(sql, a); throw new Error('d1'); } }) }
+    : env.DB.prepare(sql)) } });
+  const transient = await addPhoto(failing(async () => {}), user, 'e', jpeg(), meta);
+  check('insert fails and no row exists: answered unavailable (to be retried), the object is removed', transient.ok === false && transient.error === 'unavailable' && objects.size === 0);
+  const raced = await addPhoto(failing(async (sql, a) => { await env.DB.prepare(sql).bind(...a).run(); }), user, 'e', jpeg(), meta);
+  check('insert fails because the row is already there: success, and the object is kept', raced.ok === true && raced.created === false && objects.size === 1);
+}
+
+// The device queue: a photo leaves it only when the server has it; a final refusal stays, marked, for the person to see.
+{
+  const rows = new Map();
+  const request = (result) => { const r = { result }; queueMicrotask(() => r.onsuccess?.()); return r; };
+  const store = { put: (v) => { rows.set(v.id, v); return request(v.id); }, getAll: () => request([...rows.values()]), delete: (k) => { rows.delete(k); return request(undefined); } };
+  globalThis.indexedDB = { open: () => request({ transaction: () => ({ objectStore: () => store }) }) };
+  globalThis.window = { dispatchEvent: () => true, addEventListener: () => {} };
+  let answer = 201;
+  let posts = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url) === '/api/me') return Response.json({ user: { id: 'u' }, profiles: [] });
+    posts += 1;
+    return Response.json({}, { status: answer });
+  };
+  const q = await import('../site/js/lib/photo-queue.js');
+  const photo = (pid) => ({ id: pid, entryId: 'e', blob: new Blob(['x']), takenAt: null, place: null });
+  for (const status of [429, 401, 503]) {
+    rows.clear(); answer = status;
+    await q.queuePhoto(photo('one'), 'u');
+    await q.flushPhotos();
+    check(`queue: a ${status} answer keeps the photo waiting`, rows.size === 1 && !rows.get('one').refused);
+  }
+  rows.clear(); answer = 400;
+  await q.queuePhoto(photo('one'), 'u');
+  await q.flushPhotos();
+  check('queue: a final refusal keeps the photo, marked with the refusal', rows.get('one')?.refused === 400);
+  posts = 0;
+  await q.flushPhotos();
+  check('queue: a refused photo is not sent again by itself', posts === 0 && rows.size === 1);
+  answer = 201;
+  await q.retryPhotos('e');
+  check('queue: trying again sends it and empties the queue', posts === 1 && rows.size === 0);
+  answer = 404;
+  await q.queuePhoto(photo('two'), 'u');
+  await q.flushPhotos();
+  await q.dropRefused('e');
+  check('queue: the person can remove a refused photo', rows.size === 0);
+}
+
 process.exit(failed ? 1 : 0);

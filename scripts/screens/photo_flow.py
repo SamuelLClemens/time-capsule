@@ -27,7 +27,7 @@ import run  # noqa: E402
 import story_flow  # noqa: E402
 from cdp import start_chrome, stop_chrome  # noqa: E402
 
-OFFLINE = {"on": False}  # while on, the media upload answers 503 (the server cannot be reached)
+OFFLINE = {"on": False, "status": 503}  # while on, the media upload answers this status
 PHOTOS = {}      # id -> {"fields": {...}, "bytes": b"..."}
 STORIES = story_flow.STORIES
 
@@ -75,7 +75,7 @@ class Flow(story_flow.Flow):
             n = int(self.headers.get("Content-Length") or 0)
             if OFFLINE["on"]:
                 self.rfile.read(n)
-                return self.send(503, {"error": "unavailable"})
+                return self.send(OFFLINE["status"], {"error": "unavailable"})
             fields, blob = parse_multipart(self.rfile.read(n), self.headers.get("Content-Type", ""))
             PHOTOS[fields["id"]] = {"fields": fields, "bytes": blob}
             return self.send(200, {"photo": self.row(fields["id"])})
@@ -190,6 +190,21 @@ def flow(cdp, base):
     run.check("online: the waiting photo is uploaded once and the queue is empty", len(PHOTOS) == before + 1 and cdp.value(idb, wait=True) == 0, str(len(PHOTOS)))
     cdp.sleep(500)
     run.check("online: the list now shows it and no waiting line", cdp.value("document.querySelectorAll('.photo').length") == before + 1 and "waiting" not in (cdp.value("document.querySelector('.photos__grid').textContent") or ""))
+    # A rate limit keeps the photo; a final refusal is shown to the person and goes only when they say so.
+    OFFLINE.update(on=True, status=429)
+    add_photo(cdp)
+    cdp.sleep(600)
+    run.check("rate limit: the photo waits on the device", cdp.value(idb, wait=True) == 1)
+    OFFLINE["status"] = 400
+    cdp.value("window.dispatchEvent(new Event('online'))")
+    cdp.sleep(1500)
+    grid = "(document.querySelector('.photos__grid').textContent || '')"
+    run.check("refused: the photo is still on the device and the screen says so", cdp.value(idb, wait=True) == 1 and "could not be added to this story: 1" in cdp.value(grid))
+    run.check("refused: it can be tried again or removed", cdp.value(f"{grid}.includes('Try adding them again') && {grid}.includes('Remove them from this device')") is True)
+    cdp.value("document.querySelector('.photos__grid .btn--danger').click()")
+    cdp.sleep(900)
+    run.check("refused: removing empties the queue and the line goes", cdp.value(idb, wait=True) == 0 and "could not be added" not in cdp.value(grid))
+    OFFLINE.update(on=False, status=503)
     run.USER["profiles"][0]["kind"] = "child"
     story_flow.open_page(cdp, base, f"entry?id={next(iter(STORIES))}")
     cdp.sleep(600)

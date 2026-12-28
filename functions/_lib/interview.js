@@ -10,6 +10,7 @@
  * The AI never writes the person's story: the only text it produces is a question. The person's own notes from earlier
  * interviews (`interview_summary.js`, never a deleted one) go into the prompt so the next interview can follow up.
  */
+import { refundable } from './ai.js';
 import { b64url } from './crypto.js';
 import { canAccess } from './access.js';
 import { cleanId } from './entries.js';
@@ -209,8 +210,8 @@ export async function takeTurn(env, user, id, input, client) {
       messages: buildMessages(turns.filter((t) => t.kind !== 'fallback')),
       maxTokens: 1000,
     });
-  } catch {
-    await refundCall(env, user);
+  } catch (error) {
+    if (refundable(error)) await refundCall(env, user);
     return { ok: false, error: 'unavailable' };
   }
   const personRaisedPainful = turns.some((t) => t.kind === 'painful');

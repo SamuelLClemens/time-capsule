@@ -4,8 +4,8 @@
  * the consent rule (a yes per use) and the safety words (`_lib/interview_rules.js`). Order of every call:
  *   1. access (`canAccess`), then consent and the shape of the input;
  *   2. safety on the person's own words, before any model call: self-harm shows help and nothing is sent;
- *   3. AI off answers `ai_off`; then the allowance and budget are counted; then the model is called (a failure gives
- *      the call back);
+ *   3. AI off answers `ai_off`; then the allowance and budget are counted; then the model is called (no answer from the
+ *      provider gives the call back);
  *   4. the answer is checked (`story_rules.js`): an invented fact, a lost phrase or a change that cannot be placed
  *      exactly is refused, and the person sees a plain message instead.
  * Nothing here saves a story. The answer is a PROPOSAL with a highlighted comparison; the person's Keep saves it as a
@@ -13,6 +13,7 @@
  * written to.
  */
 import { canAccess } from './access.js';
+import { refundable } from './ai.js';
 import { wordDiff } from './diff.js';
 import { getEntry, MAX_TEXT, updateEntry } from './entries.js';
 import { detectSelfHarm } from './interview_rules.js';
@@ -59,7 +60,7 @@ export async function answersOf(env, interviewId) {
 }
 
 /**
- * Count one model call, run it, give it back on failure.
+ * Count one model call, run it, give it back when the provider did not answer.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {AiClient | null} client  The client, or null while AI is off.
@@ -72,8 +73,8 @@ export async function ask(env, user, client, request) {
   if (!reserved.ok) return { ok: false, error: reserved.reason };
   try {
     return { ok: true, text: await client.complete(request) };
-  } catch {
-    await refundCall(env, user);
+  } catch (error) {
+    if (refundable(error)) await refundCall(env, user);
     return { ok: false, error: 'unavailable' };
   }
 }

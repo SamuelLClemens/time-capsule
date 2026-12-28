@@ -20,7 +20,16 @@ const STORE = 'photos';
  * @property {{ lat: number, lng: number } | null} place
  * @property {number} queuedAt
  * @property {string | null} [owner]  The account's id; absent on photos queued by an earlier version.
+ * @property {number} [refused]  The status of a final refusal: the photo stays here until the person decides.
  */
+
+/**
+ * @param {number} status  The upload's status; 0 when the server could not be reached.
+ * @returns {boolean}  True when a later try can succeed, so the photo keeps waiting.
+ */
+export function keepsPhoto(status) {
+  return status === 0 || status === 401 || status === 429 || status >= 500;
+}
 
 /** @type {Promise<IDBDatabase | null> | null} */
 let opened = null;
@@ -89,32 +98,59 @@ export async function waitingPhotos(entryId) {
 }
 
 /**
- * Upload every waiting photo, oldest first. A photo leaves the queue when the server has it or refuses it for good
- * (the story is gone, the file is not accepted); a missing connection or a sign-in prompt keeps it and stops.
- * Dispatches "tc:photos-synced" on the window when anything was sent.
+ * Upload every waiting photo, oldest first. A photo leaves the queue only when the server has it. A missing
+ * connection, a sign-in prompt, a rate limit or a server fault keeps it and stops; a final refusal (the story is
+ * gone or full, the file is not accepted) keeps it marked `refused`, for the person to see and decide.
+ * Dispatches "tc:photos-synced" on the window when anything was sent or refused.
  * @returns {Promise<number>}  How many photos reached the server.
  */
 export async function flushPhotos() {
   if (flushing) return 0;
   flushing = true;
   let sent = 0;
+  let refused = 0;
   try {
     for (const p of await waitingPhotos()) {
+      if (p.refused) continue;
       const who = await checkAccount();
       if (who.status !== 'in') break;
       if (p.owner && p.owner !== who.id) continue;
       // A photo with no owner goes only to a story this account can open; otherwise it is kept.
       if (!p.owner && !(await getEntry(p.entryId)).ok) continue;
       const res = await uploadPhoto({ id: p.id, entryId: p.entryId, blob: p.blob, takenAt: p.takenAt, place: p.place }, p.owner || who.id);
-      if (res.ok) sent += 1;
-      else if (res.status === 0 || res.status === 401 || res.status === 429 || res.status >= 500) break;
-      await run('readwrite', (s) => s.delete(p.id));
+      if (res.ok) {
+        sent += 1;
+        await run('readwrite', (s) => s.delete(p.id));
+      } else if (keepsPhoto(res.status)) break;
+      else {
+        refused += 1;
+        await run('readwrite', (s) => s.put({ ...p, refused: res.status }));
+      }
     }
   } finally {
     flushing = false;
   }
-  if (sent) window.dispatchEvent(new CustomEvent('tc:photos-synced'));
+  if (sent || refused) window.dispatchEvent(new CustomEvent('tc:photos-synced'));
   return sent;
+}
+
+/**
+ * The person asks to try a story's refused photos again (after making room, or bringing the story back).
+ * @param {string} entryId  The story.
+ * @returns {Promise<void>}
+ */
+export async function retryPhotos(entryId) {
+  for (const { refused, ...p } of await waitingPhotos(entryId)) if (refused) await run('readwrite', (s) => s.put(p));
+  await flushPhotos();
+}
+
+/**
+ * The person removes a story's refused photos from this device.
+ * @param {string} entryId  The story.
+ * @returns {Promise<void>}
+ */
+export async function dropRefused(entryId) {
+  for (const p of await waitingPhotos(entryId)) if (p.refused) await run('readwrite', (s) => s.delete(p.id));
 }
 
 /**
