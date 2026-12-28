@@ -3,10 +3,10 @@
  * A photo needs a story on the server (it belongs to it), so before the first save this part only says so.
  * The browser reads the date and place from the original, then uploads a resized copy with no hidden details
  * (lib/photos.js). The place is sent only when the person ticks the box, which is off by default, and the box is
- * absent for a child's profile. A failed upload says so plainly and keeps nothing half done: choose the photo again.
+ * absent for a child's profile. A photo that cannot be sent yet waits on this device; one the server refuses is shown, never dropped silently.
  */
 import { lastAccountId } from '../lib/account.js';
-import { queuePhoto, waitingPhotos } from '../lib/photo-queue.js';
+import { dropRefused, keepsPhoto, queuePhoto, retryPhotos, waitingPhotos } from '../lib/photo-queue.js';
 import { deletePhoto, getEntry, getMe, listPhotos, uploadPhoto } from '../lib/api.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { preparePhoto } from '../lib/photos.js';
@@ -53,8 +53,9 @@ export function photosSection(entryId, status) {
       const photoId = newEntryId();
       const res = await uploadPhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place }, owner);
       if (res.ok) known += 1;
-      else if ((res.status === 0 || res.status >= 500) && await queuePhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place }, owner)) {
-        status.textContent = t('photos.queued'); failed = true; // kept on this device, uploaded when the connection returns
+      else if (keepsPhoto(res.status) && await queuePhoto({ id: photoId, entryId, blob: prepared.blob, takenAt: facts.takenAt, place }, owner)) {
+        known += 1; // a waiting photo takes a place too
+        status.textContent = t('photos.queued'); failed = true; // kept on this device, uploaded later
       } else { status.textContent = t('photos.failed'); failed = true; }
     }
     if (!failed) status.textContent = t('photos.added');
@@ -62,15 +63,27 @@ export function photosSection(entryId, status) {
     add.disabled = false;
   });
 
-  /** Draw the photos the server holds for this story. */
+  let held = 0; // photos the server holds, as last listed
+
+  /** Draw the photos the server holds for this story, and those still on this device. */
   const show = async () => {
     const res = await listPhotos(entryId);
-    const waiting = (await waitingPhotos(entryId)).length;
+    const onDevice = await waitingPhotos(entryId);
+    const refused = onDevice.filter((p) => p.refused).length;
+    const waiting = onDevice.length - refused;
+    if (res.ok) held = res.data.photos.length;
+    known = held + waiting;
     grid.replaceChildren();
     if (waiting) grid.append(el('li', {}, [el('p', { class: 'field__hint', role: 'status' }, [`${t('photos.waiting')} ${waiting}`])]));
+    if (refused) {
+      const again = button(t('photos.retry'));
+      const discard = button(t('photos.discard'), { tone: 'danger' });
+      again.addEventListener('click', async () => { again.disabled = true; await retryPhotos(entryId); await show(); });
+      discard.addEventListener('click', async () => { discard.disabled = true; await dropRefused(entryId); await show(); });
+      grid.append(el('li', {}, [el('p', { class: 'field__hint', role: 'alert' }, [`${t('photos.refused')} ${refused}`]), again, discard]));
+    }
     if (!res.ok) { grid.append(el('li', {}, [el('p', { class: 'field__hint' }, [t('photos.listFailed')])])); return; }
-    known = res.data.photos.length;
-    if (!known) grid.append(el('li', {}, [el('p', { class: 'field__hint' }, [t('photos.none')])]));
+    if (!held) grid.append(el('li', {}, [el('p', { class: 'field__hint' }, [t('photos.none')])]));
     res.data.photos.forEach((p, i) => {
       const when = p.taken_at ? `${t('photos.taken')}: ${new Intl.DateTimeFormat(getLanguage(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(p.taken_at))}` : '';
       const img = el('img', { class: 'photo__img', src: `/api/media/${encodeURIComponent(p.id)}`, alt: `${t('photos.alt')} ${i + 1}${p.taken_at ? `, ${p.taken_at}` : ''}`, loading: 'lazy', width: String(p.width), height: String(p.height) });

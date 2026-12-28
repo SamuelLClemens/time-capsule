@@ -8,8 +8,8 @@
   "css/seaside.css": "6d5e64bbc57c",
   "css/tokens.css": "1f9b224b6428",
   "css/trips.css": "981086e848ac",
-  "data/i18n/en.json": "d04cbe2a8e8c",
-  "data/i18n/he.json": "36ca99abe9be",
+  "data/i18n/en.json": "07887eef0795",
+  "data/i18n/he.json": "c1189f8d0162",
   "data/languages.json": "cbf40c45f9ac",
   "fonts/jost-variable.woff2": "22f00b0535a2",
   "fonts/rubik-hebrew.woff2": "4b2be79b8873",
@@ -31,7 +31,7 @@
   "js/lib/listen.js": "f17dacea01d7",
   "js/lib/mark.js": "20df48fba0ab",
   "js/lib/offline.js": "a1c1826b0558",
-  "js/lib/photo-queue.js": "d7d8b2ad4141",
+  "js/lib/photo-queue.js": "aec3a27c3568",
   "js/lib/photos.js": "2ab2b8c66179",
   "js/lib/scenery.js": "81f4fe888cca",
   "js/lib/seaside.js": "1f8de5e16302",
@@ -47,7 +47,7 @@
   "js/screens/account-delete.js": "532b5f71318f",
   "js/screens/account.js": "8d6909f55ba1",
   "js/screens/collections.js": "79827f439605",
-  "js/screens/entry-photos.js": "c0c74ae80c59",
+  "js/screens/entry-photos.js": "a2f5115bc8ed",
   "js/screens/entry-read.js": "f198637664ac",
   "js/screens/entry.js": "455a2c2d8395",
   "js/screens/home.js": "f22ac5738dab",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "843f2ad31d58",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "b4c7a8f3a098"
+ "version": "354f33d21b2a"
 }
