@@ -789,7 +789,7 @@ def left_unusable(cdp, base):
     press_save(cdp)
     set_year(cdp, "197")
     go(cdp, "#home")
-    cdp.sleep(2000)  # the held request is the page's own stub, which pause() does not see
+    cdp.sleep(4000)  # two held requests of 1.5 s each (the Save, then the retry); pause() does not see the page's own stub
     cdp.value("window.fetch = window.__real")
     reconnect(cdp)
     run.check("Save fails after leaving with an unusable year: the words still go", STORIES[ONE]["text"] == "Made-up first story. Sent.", repr(STORIES[ONE]["text"]))
