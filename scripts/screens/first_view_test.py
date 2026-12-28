@@ -84,18 +84,72 @@ ROOF = """(() => { const b = document.querySelector('.seaside .ask').getBounding
   return Math.round(Math.max(0, Math.min(Math.min(b.right, r.right) - Math.max(b.left, r.left), Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top))) * 10) / 10; })()"""
 
 
+LONG_QUESTION = "(() => { document.querySelector('.seaside .ask__text').textContent = 'What is a song that belongs to a certain year of your life, and why?'; return true; })()"
+
+# The browser bar (the theme-color that applies to this scheme) and the ground the page is drawn on, both as rgb().
+BAR = """(() => { const meta = [...document.querySelectorAll('meta[name=theme-color]')].find((m) => matchMedia(m.media).matches);
+  const probe = document.createElement('i'); probe.style.color = meta.content; document.body.append(probe);
+  const bar = getComputedStyle(probe).color; probe.remove();
+  return {bar, page: getComputedStyle(document.querySelector('.seaside') || document.body).backgroundColor}; })()"""
+
+# The focused skip link with its ring: does it leave the window, and does it cross the stripe band?
+RING = """(() => { const a = document.querySelector('.skip'); a.focus({focusVisible: true});
+  const cs = getComputedStyle(a), r = a.getBoundingClientRect(), o = parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
+  const s = document.querySelector('.stripes')?.getBoundingClientRect();
+  return {focused: document.activeElement === a && a.matches(':focus-visible'), ring: o, top: r.top - o, bottom: r.bottom + o,
+    left: r.left - o, right: r.right + o, width: document.documentElement.clientWidth,
+    stripesTop: s ? s.top : null, stripesBottom: s ? s.bottom : null}; })()"""
+
+
+def bar(cdp, base):
+    """The browser bar is the colour of the page under it, day and night, also after moving between screens."""
+    run.STATE["signed_in"] = False
+    for scheme in ("light", "dark"):
+        run.set_env(cdp, 375, scheme, False)
+        cdp.call("Page.navigate", url="about:blank")
+        cdp.sleep(100)
+        cdp.call("Page.navigate", url=f"{base}/?lang=en#home")
+        run.wait_ready(cdp, base)
+        for screen in ("home", "about", "home", "timeline", "signin", "entry", "collections", "account", "privacy"):
+            cdp.value(f"location.hash = '#{screen}'")
+            cdp.sleep(600)
+            m = cdp.value(BAR)
+            run.check(f"browser bar matches the page: {screen} {scheme}", m["bar"] == m["page"], json.dumps(m))
+        cdp.call("Page.navigate", url=f"{base}/404.html")
+        cdp.sleep(600)
+        m = cdp.value(BAR)
+        run.check(f"browser bar matches the page: 404 {scheme}", m["bar"] == m["page"], json.dumps(m))
+
+
+def skip_ring(cdp, base):
+    """The focus ring of the skip link on About is whole and stays clear of the stripe band."""
+    run.STATE["signed_in"] = False
+    for width in (320, 375, 1440):
+        for lang in ("en", "he"):
+            for size in (0, 2):
+                open_home(cdp, base, width, lang, size)
+                cdp.value("location.hash = '#about'")
+                cdp.sleep(600)
+                cdp.value("scrollTo(0, 0)")
+                m = cdp.value(RING)
+                tag = f"About {width}px {lang}{' 200% text' if size else ''}: skip link ring"
+                run.check(f"{tag} is shown whole", m["focused"] and m["top"] >= 0 and m["left"] >= 0 and m["right"] <= m["width"], json.dumps(m))
+                run.check(f"{tag} is clear of the stripes", m["bottom"] <= m["stripesTop"] or m["top"] >= m["stripesBottom"], json.dumps(m))
+    open_home(cdp, base, 375, "en", 0)
+
+
 def narrow(cdp, base):
     """Narrow phones: the question bubble stays off the roof, and the name stays on one line at 200% text."""
     run.STATE["signed_in"] = False
-    for width in (320, 375, 390, 430, 600, 1440):
+    for width in (320, 375, 390, 430, 600, 768, 1024, 1280, 1440):
         for lang in ("en", "he"):
             for size in (0, 2):
                 open_home(cdp, base, width, lang, size)
                 m = cdp.value(MEASURE)
                 tag = f"Home {width}px {lang}{' 200% text' if size else ''}"
+                cdp.value(LONG_QUESTION)  # the day's question changes; the widest bubble must not depend on the date
                 roof = cdp.value(ROOF)
-                if not (width == 1440 and size and lang == "en"):  # open fault, older than this check: English, 200% text, wide window
-                    run.check(f"{tag}: the question bubble does not overlap the roof", roof == 0, f"{roof} px")
+                run.check(f"{tag}: the question bubble does not overlap the roof", roof == 0, f"{roof} px")
                 run.check(f"{tag}: the name is one whole line", m["lines"] == 1 and not m["clipped"] and m["sideways"] <= 0, json.dumps(m)[:300])
     open_home(cdp, base, 375, "en", 0)
 
@@ -122,6 +176,8 @@ def main():
         self_test(cdp, base)
         flow(cdp, base)
         narrow(cdp, base)
+        bar(cdp, base)
+        skip_ring(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

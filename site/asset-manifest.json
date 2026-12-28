@@ -6,7 +6,7 @@
   "css/home.css": "e7d767198b22",
   "css/interview.css": "0a7c891a754a",
   "css/seaside.css": "6d5e64bbc57c",
-  "css/tokens.css": "1f9b224b6428",
+  "css/tokens.css": "23a111ed7e82",
   "css/trips.css": "981086e848ac",
   "data/i18n/en.json": "d04cbe2a8e8c",
   "data/i18n/he.json": "36ca99abe9be",
@@ -19,7 +19,7 @@
   "icons/icon-512.png": "c50e2e9a4317",
   "icons/icon-maskable-512.png": "025295f9cc7a",
   "icons/logo.svg": "bc0960eebdf0",
-  "index.html": "11c1cbf3c054",
+  "index.html": "1f04b7eab2dc",
   "js/app.js": "79902bf9bdbc",
   "js/lib/account.js": "d909075c9cba",
   "js/lib/api.js": "e88d974c7412",
@@ -40,7 +40,7 @@
   "js/lib/textsize-control.js": "c0de41db4624",
   "js/lib/textsize.js": "cef0a0e97c61",
   "js/lib/tripmap.js": "1ecab38f4858",
-  "js/lib/ui.js": "af59cc5424f9",
+  "js/lib/ui.js": "4d96a93c6949",
   "js/lib/voice-ui.js": "6ae748f34cc6",
   "js/lib/voice.js": "55bb2b5c0932",
   "js/lib/wake.js": "0b8c94ac978b",
@@ -63,5 +63,5 @@
   "manifest.webmanifest": "843f2ad31d58",
   "robots.txt": "16ceb5ee3e0d"
  },
- "version": "b4c7a8f3a098"
+ "version": "9e169775110d"
 }
