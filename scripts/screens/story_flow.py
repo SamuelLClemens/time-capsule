@@ -586,6 +586,37 @@ def stale_and_broken(cdp, base):
     run.check("offline more: a date corrected after reconnect is still sent", STORIES[ONE]["occurred_at"].startswith("1971") and "Saved offline." in STORIES[ONE]["text"], json.dumps(STORIES[ONE]))
 
 
+def corrected_during_other_upload(cdp, base):
+    """A date corrected while another story is on its way still gets its own try."""
+    fresh(cdp, base, f"entry?id={TWO}")
+    change(cdp)
+    NET["down"] = True
+    typed(cdp, " The other waits.")
+    save(cdp)
+    NET["down"] = False
+    go(cdp, "#home")
+    go(cdp, f"#entry?id={ONE}")
+    change(cdp)
+    NET["down"] = True
+    typed(cdp, " Saved offline.")
+    save(cdp)
+    year = "(v) => { const y = document.getElementById('year'); y.value = v; y.dispatchEvent(new Event('input', { bubbles: true })); }"
+    cdp.value(f"({year})('197')")
+    SENT.clear()
+    RELEASE.clear()
+    SLOW["save"] = True
+    reconnect(cdp)
+    cdp.value(f"({year})('1971')")
+    cdp.sleep(500)
+    SLOW["save"] = 0
+    replied(cdp)
+    for _ in range(100):
+        if STORIES[ONE]["occurred_at"].startswith("1971"):
+            break
+        cdp.sleep(250)
+    run.check("offline more: a date corrected during another upload is still sent", STORIES[ONE]["occurred_at"].startswith("1971") and "The other waits." in STORIES[TWO]["text"], json.dumps([STORIES[ONE], STORIES[TWO]["text"]]))
+
+
 def typed_during_save(cdp, base):
     """Words or a date changed while Save is on its way are not on the server, so the page must not say they are."""
     for what in ("words", "date"):
@@ -704,6 +735,7 @@ def main():
         background_upload(cdp, base)
         offline_then_more(cdp, base)
         stale_and_broken(cdp, base)
+        corrected_during_other_upload(cdp, base)
         skip_and_photo_hint(cdp, base)
     finally:
         stop_chrome(proc, profile)

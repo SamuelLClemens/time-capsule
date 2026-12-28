@@ -369,7 +369,8 @@ export function syncDrafts() {
  * @returns {void}
  */
 export function retryLater() {
-  if (!retryTimer) scheduleRetry(true);
+  // After any run under way: a run ends by setting or clearing the timer itself.
+  (queue ?? Promise.resolve()).then(() => { if (!retryTimer) scheduleRetry(true); });
 }
 
 /**
