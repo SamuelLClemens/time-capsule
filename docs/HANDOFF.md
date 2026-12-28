@@ -1,36 +1,25 @@
-# Handoff: 2026-12-27 (be4now: a year alone is saved as that year)
+# Handoff: 2026-12-28 (be4now: words typed after an offline save are sent; a refused Keep is in view)
 
 ## Shipped
-- B4-YEAR-ONLY (plan A1, owner 2026-12-23): PR 165 merged (`1746a37`), live. Changing only the year of a new,
-  unsaved story sets month and day to "Not sure"; the message sits under the date boxes. New test
-  `scripts/screens/year_only_flow.py` (in CI).
-- The same day, earlier: plain privacy, terms and about text (PR 163, `447f516`) and the Home faults
-  (PR 162, `c40b5d9`, which also held the lost second AI reply).
+- Open faults 1 and 2 | `fix/b4-offline-words-keep` | PR 168 merged (`9047af5`), live.
+- The same PR: "The project in one minute" in the playbook, older text moved to `docs/PLAYBOOK-ARCHIVE.md`,
+  and the owner's answers of 2026-12-27 in `docs/plan/decisions.md`.
 
-## Verified (PR 165)
-- CI green; `year_only_flow` 68/68, axe 235/235, `run.py` 1054/1054; a fresh checker and a code review
-  (their three findings fixed before merge).
-- Live: check 24/24. At 375 px, signed out, on www.be4now.com: typing 1974 set both boxes to "Not sure",
-  Save kept it on the device, and My stories shows "1974". Nothing written to the live database.
-- Not proven: real phone (the keyboard may cover the message), Safari, screen reader, 200% text, two tabs.
-- By the owner's rule, as before: a year change after a Save attempt keeps month and day.
+## Verified (PR 168)
+- CI green (guards, screens). Locally 14 screen suites passed: `story_flow` 110/110, `story_ai_flow` 109/109,
+  `run.py` 1054/1054, axe 235/235. The new checks fail without the code they cover.
+- A checker tried to break it: refused Keep passed at 375 and 1440 px, 200% text and Hebrew night. It found
+  three faults in the first fix (all fixed); the last one, fixed after its final run, has its own test.
+- Live: check 24/24; `entry.js`, `store.js`, `story-ai.js`, `sw.js` and the manifest match the merge commit.
+- Not proven: the behaviour itself on the live site (sign-in is off), real phone, Safari, screen reader,
+  real network loss, two tabs, another account with a waiting story.
 
-## Legal text (PR 163)
-- The `legal.*` text (en, he) and the drafts in `docs/plan/` state what the code does; the draft label stays.
-  New Hebrew needs native review. Open choices: workspace `reports/questions/2026-12-27-be4now-privacy-terms.md`.
-- Seen, not changed: `signin.why` names an email code or Google; `account.exportBody` omits the 40 MB photo
-  limit; `delete.m2` says the provider record stays, even where its removal is set up.
+## Still from before
+- Legal text (PR 163) stays a draft; new Hebrew needs native review.
 - Design is below the owner's bar of 85 (attempt 2 of 3): workspace `reports/be4now-design-2026-12-25/`.
-  After a third failure, find better tools first.
-
-## Open faults
-Checked against the code (plan A0, PR 167): `docs/plan/open-findings-2026-12-27.md` (19 open, 4 unknown).
-Most harmful: words typed after an offline save are not sent although the screen says they will be, and a
-refused "Keep" message is off screen. No live user meets either while sign-in and AI are off.
-
-## Order of work
-The order is in `docs/plan/next-2026-12-26.md`. The "fixes only" hold of 2026-12-26 ended the same day with the
-owner's approval of the design system (recorded in the CEO's notes, relayed).
+- Open faults: `docs/plan/open-findings-2026-12-27.md`; items 6 and 7 are new (unsent words after an unusable
+  date and leaving the screen; "will go online" after a refused upload).
+- The order of work is in `docs/plan/next-2026-12-26.md`.
 
 ## What still stops be4now from being public
 Fixes (first):
@@ -67,26 +56,36 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
 - A new worktree needs `npm ci` before `check.py` (type guard).
 
 ## Unbuilt ideas
-- chat: `local_f1511d05-76cd-4ca1-8bd1-967d305d6476` (before it: `local_0d8ef724-ff93-4ee4-908d-58f749842e1d`)
-- No new idea from the owner in this chat.
-- The merged 2026-12-27 plan is NOT approved to build. Choices 1, 2, 3, 7, 8 are recorded (relayed) in
-  `docs/plan/ideas.md`; 4, 5 and 6 are open. An account for choice 8 needs its own yes.
-- Fix `signin.why`, `delete.m2` and `account.exportBody` once the owner answers.
+- chat: `local_717e94d4-64cf-4f45-9e59-8c4ed2241897`
+- Queued (owner answers 2026-12-27, relayed; `docs/plan/decisions.md`, `ideas.md`): put the operator name and
+  info@be4now.com on the pages; rewrite untrue page sentences, build the features, restore the promises; add an
+  under-16 age check; show one Hebrew serif in the next design pictures; keep voice recordings (decision only:
+  do not build or enable storage yet).
+- "Build" means branch, tests and PR only. Each live database file, deploy setting, provider, account or cost
+  needs its own yes.
+- The merged 2026-12-27 plan is NOT approved. Choices 4, 5 and 6 are open.
+
+## Traps
+- `gh pr merge --delete-branch` removes a linked worktree of the branch. GitHub removes the remote branch itself.
+- One headless Chrome at a time across projects: waits of an hour happened. Start long suites in the background.
+- `/usr/bin/python3` runs `live_check.py`. A new worktree needs `npm ci` before `check.py`.
+- gitleaks can read a manifest line (`css/tokens.css` plus its hash) as a key.
+- Remove no old worktree, branch or stash without the owner's yes (list: `git worktree list`, `git branch`).
 
 ## Playbook changes
-- One trap: a field message gets its own live region beside the field.
+- Added "The project in one minute"; older text moved to `docs/PLAYBOOK-ARCHIVE.md`. Its fresh-eyes test
+  by a helper was not run.
 
 ## Open decisions (need the owner)
-1. Choices 4, 5 and 6 of the merged plan (`docs/plan/ideas.md`) | recommended: keep the plan unbuilt until answered.
+1. Choices 4, 5 and 6 of the merged plan | recommended: keep the plan unbuilt until answered.
+2. Voice recordings against "no voice clip is stored", and consent per story | recommended: decide before any build.
 
 ## Next session prompt
 ```text
 Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule
-be4now project manager. Read docs/HANDOFF.md, docs/plan/next-2026-12-26.md, CLAUDE.md and the playbook.
-Also read docs/plan/open-findings-2026-12-27.md. Next: open faults 1 and 2 there, if the CEO confirms them as
-the next slice. The merged
-2026-12-27 plan is not approved to build (choices 4, 5, 6 open). A builder builds, a fresh checker checks,
-merge on green, live check, short report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly
-limit in the CEO's latest note; /handoff at 150k context. No live database, DNS or account write without
-the owner's yes. Done when: the slice is merged, verified live and the handoff is correct.
+be4now project manager. Read CLAUDE.md, the playbook, docs/HANDOFF.md and the 2026-12-27 part of
+docs/plan/decisions.md. Next slice, if the CEO confirms it: the text slice (operator name, info@be4now.com,
+untrue page sentences rewritten, en and he). Done when: merged on green CI, verified at 375 and 1440 px and
+live. Out of scope: voice storage, live database, DNS, accounts, the merged plan. A fresh checker checks.
+Report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly limit in the CEO's latest note.
 ```
