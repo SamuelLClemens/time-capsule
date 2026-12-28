@@ -16,7 +16,7 @@ import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { land, seasideScreen } from '../lib/seaside.js';
 import { stopSpeaking } from '../lib/speak.js';
-import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, retryLater, saveDraft, syncDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
 import { button, el, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
@@ -112,6 +112,13 @@ export async function render(root) {
   const cameSaved = !!asked && (onServer || saved);
   /** The last thing the status line said about a save, so it is changed only while it still says that. */
   let said = '';
+  // A Save found no connection, so the story is promised to go online later: words typed from then on go with it.
+  // Never for words written signed out, which are sent only after a yes.
+  // Read from the draft as it is now: a background upload may have sent it while this screen was loading.
+  const waits = getDraft(id);
+  let promised = waits?.state === 'pending' && !waits.error && !!waits.owner;
+  /** True while Save waits for its reply: what is typed then is not part of it. */
+  let saving = false;
 
   const parts = splitDate(date);
   const year = /** @type {HTMLInputElement} */ (el('input', { class: 'field__input', id: 'year', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off' }));
@@ -165,6 +172,8 @@ export async function render(root) {
     area.removeAttribute('aria-invalid');
     area.setAttribute('aria-describedby', 'story-hint');
   };
+  /** @returns {boolean} True when what is in the boxes may wait for upload without another press of Save. */
+  const mayWait = () => promised && !!area.value.trim() && !dateProblem({ y: year.value, m: month.select.value, d: day.select.value });
   /** Keep the words on this device. Called on every change; a date that is not usable yet keeps the last good one. */
   const keep = () => {
     syncDay();
@@ -174,7 +183,10 @@ export async function render(root) {
     const was = onDevice();
     const mark = guess ? { dateGuess: guess } : {};
     const emptied = !area.value.trim() && !onServer;
-    if (emptied) removeDraft(id); else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: 'open', saved, ...carry, ...mark });
+    if (heldDraft(id)?.error) promised = false; // the server refused it: only Save sends it again
+    if (emptied) { promised = false; removeDraft(id); } else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: mayWait() ? 'pending' : 'open', saved, ...carry, ...mark });
+    // The date or the box may have been unusable when the connection came back: make sure another try is due.
+    if (!emptied && mayWait()) retryLater();
     // The photos hint and the line about the save must stay true when the words leave this device, or come back.
     if (!onServer && onDevice() !== was) photos.refresh(false, onDevice());
     if (emptied) { if (said && status.textContent === said) status.textContent = ''; return; }
@@ -298,8 +310,15 @@ export async function render(root) {
     // The page now has this story's own address, so "Tell another story" really leads to a new one.
     history.replaceState(null, '', `#entry?id=${encodeURIComponent(id)}`);
     status.textContent = t('entry.saving');
+    promised = false;
+    saving = true;
     const results = await syncDrafts();
+    saving = false;
     const result = results[id] ?? (heldDraft(id) ? 'offline' : 'saved');
+    const draft = heldDraft(id);
+    promised = result === 'offline' && !!draft?.owner;
+    // Words typed while the reply was awaited are part of the same promise.
+    if (draft && draft.state === 'open' && mayWait()) saveDraft({ ...draft, state: 'pending' });
     if (result === 'saved') {
       onServer = true;
       del.hidden = false;
@@ -310,6 +329,26 @@ export async function render(root) {
     } else if (!onServer) photos.refresh(false, onDevice());
     return result;
   };
+
+  /** A waiting story reached the server while this screen is open: the screen says so and treats it as stored. */
+  const synced = () => {
+    if (!promised || saving) return;
+    const draft = heldDraft(id);
+    if (draft && draft.kind !== 'edit') return; // another story was sent, not this one
+    if (!draft && !area.value.trim()) return;
+    onServer = true;
+    del.hidden = false;
+    if (draft) return; // newer words still wait
+    promised = false;
+    serverText = area.value;
+    serverDate = readDate() ?? date;
+    photos.refresh(true);
+    helper.refresh(true);
+    if (said && status.textContent === said) status.textContent = said = t('entry.saved');
+    showVersions();
+  };
+  window.addEventListener('tc:synced', synced);
+  window.addEventListener('hashchange', () => { window.removeEventListener('tc:synced', synced); }, { once: true });
 
   save.addEventListener('click', async () => {
     save.disabled = true;

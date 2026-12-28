@@ -466,6 +466,29 @@ def stale_keep_while_asking(cdp, base):
     run.set_env(cdp, 375, "light", False)
 
 
+def lone_refused_keep(cdp, base):
+    """A refused Keep with nothing else waiting: the reason is on screen, not only in the far status line."""
+    for width in (375, 1440):
+        for code, words in ((409, "was not kept"), (500, "could not keep")):
+            run.set_env(cdp, width, "light", False)
+            VERS[:] = [{"n": 1, "text": ORIGINAL, "made_by": "person"}]
+            cdp.value("localStorage.removeItem('tc.drafts')")
+            story_flow.open_page(cdp, base, f"entry?id={EID}")
+            story_flow.change(cdp, "fold--ai")
+            type_request(cdp, "it was 1963")
+            tap(cdp, "Show me the change")
+            story_flow.pause(cdp, 600)
+            cdp.value("window.__real = window.fetch; window.fetch = (u, o) => String(u).endsWith('/keep') ? Promise.resolve(new Response('{\"error\":\"stale\"}', {status: %d})) : window.__real(u, o)" % code)
+            tap(cdp, "Keep this change")
+            story_flow.pause(cdp, 900)
+            got = cdp.value("""(() => { const e = [...document.querySelectorAll('.ai p')].find((p) => !p.hidden && p.textContent.includes(%s));
+              if (!e) return null; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              return [Math.round(r.top), Math.round(r.bottom), innerHeight, r.height > 0 && (hit === e || e.contains(hit))]; })()""" % json.dumps(words))
+            label = f"lone refused Keep ({code}, {width} px)"
+            run.check(f"{label}: the reason is on screen and uncovered", bool(got) and got[0] >= 0 and got[1] <= got[2] and got[3], str(got))
+    run.set_env(cdp, 375, "light", False)
+
+
 def main():
     """Run the flow; return the exit code."""
     mimetypes.add_type("application/javascript", ".js")
@@ -485,6 +508,7 @@ def main():
         keep_leaves_typed(cdp, base)
         ask_during_keep(cdp, base)
         stale_keep_while_asking(cdp, base)
+        lone_refused_keep(cdp, base)
     finally:
         stop_chrome(proc, profile)
         srv.shutdown()

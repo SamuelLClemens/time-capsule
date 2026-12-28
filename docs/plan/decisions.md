@@ -35,3 +35,18 @@
   the owner approves or edits them.
 - Delete time: "Keep 30 days". A deleted story leaves the live site at once and every other copy within 30 days.
 - The answers above are owner decisions, not reviewed by a lawyer.
+
+## Owner answers of 2026-12-27 (given in the CEO chat, relayed to this project)
+- AI model stays at $0 until the family has used the family-made Thread.
+- Hebrew typeface: keep Rubik; show one Hebrew serif as an option in the next design pictures.
+- Privacy, Terms and About choices: open, the owner is answering them in the CEO chat.
+- These answers do not approve the merged plan and do not start a new slice.
+- Voice recordings, the owner's words: "keep the recordings". Legal contacts were not asked. This conflicts with
+  "no voice clip is stored" (`CLAUDE.md`, pages text); neither is changed until the slice that builds it.
+- Operator or creator name on the pages: Samuel Clemens.
+- Contact address: open. A placeholder stays; no personal email address goes in the repository or on a page.
+- Under 16: add an age check step. Nobody has confirmed that removing the rule is free of legal issues.
+- Page sentences that are not yet true: rewrite them now, build the missing features, then restore each promise.
+- Order: after the current slice. No new slice after 92% weekly usage; the rest waits in the backlog.
+- Contact address (2026-12-27, relayed): the owner chose a new contact mailbox and will create it. Keep the placeholder until the address arrives through the CEO chat; no personal address anywhere.
+- Public contact address (2026-12-27, relayed): info@be4now.com replaces the placeholder on the pages, in the queued text slice. Forwarding rule exists (read by the CEO chat); delivery not tested. The destination inbox is not written anywhere.

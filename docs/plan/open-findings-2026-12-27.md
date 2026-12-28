@@ -1,15 +1,15 @@
 # Open findings (plan A0, checked 2026-12-27 against `38c4898`)
 
 Read from code, git and PR text. No screen was rendered, no test but `check.py` was run, no live system was read.
-Line format: item | status | proof | home. Sign-in and AI are off on the live site, so faults 1 and 2 reach no
-live user today. They must be fixed before sign-in is switched on (before B6).
+Line format: item | status | proof | home. Faults 1 and 2 were fixed on 2026-12-27 (see Shipped); the
+numbers of the others stay as they were.
 
 ## Open small fixes, no owner decision, ranked by user harm
-1. Signed in, saved offline, then more typing: the new words are not sent, yet "will go online" stays | open | `site/js/screens/entry.js:177` sets `open`; `site/js/lib/store.js:346` sends only `pending`; line set at `entry.js:324`; no `tc:synced` listener in `entry.js` | A2 (reopen)
-2. Refused "Keep" with no second request: message only in the status line, off screen | open | `site/js/screens/story-ai.js:77-78`; the nearby line shows only for a waiting request | A2 (reopen)
 3. Home bubble overlaps the roof at 1440 px, English, 200% text (51.4 px in `HANDOFF.md`) | open | `scripts/screens/first_view_test.py:97` skips this case | A2 (reopen)
 4. 404 page and old cream screens (those built by `screen()`) sit under a sky-coloured bar | open | `site/404.html:7` sky colour, `site/404.html:12-14` old stylesheets; `site/index.html:7` | later (seaside rest)
 5. Three needless exports left from B4-M1 | open | `site/js/lib/ask.js:5`, `site/js/lib/store.js:55` and `:116` | later
+6. Signed in, a waiting story, then an unusable date or empty box, then leaving the screen: the words stay on the device until Save is pressed again | open (read from code and a probe) | `site/js/screens/entry.js` `keep` | later
+7. A story refused on reconnect (for example 400) still says "will go online" | open (older behaviour) | `site/js/lib/store.js` `syncDrafts` sends `tc:synced` only when something arrived | later
 
 ## Other open items
 - B4-IDS, create: a free id answers 201, a taken one 404 | open (accepted: ids are random 128-bit) | `scripts/test_ids.mjs:74` | later
@@ -32,6 +32,8 @@ live user today. They must be fixed before sign-in is switched on (before B6).
 - Real-phone proof of updates, speed, photos, voice; rollback drill | unknown (needs a phone and the live site) | `ideas.md` | needs the owner
 
 ## Shipped
+- Fault 1, words typed after an offline save are sent on reconnect | shipped, branch `fix/b4-offline-words-keep` | `scripts/screens/story_flow.py` (`offline_then_more`)
+- Fault 2, a refused "Keep" is shown beside the button and scrolled into view | shipped, branch `fix/b4-offline-words-keep` | `scripts/screens/story_ai_flow.py` (`lone_refused_keep`)
 - B4-IDS, read, change and delete of a foreign id answer like a missing one | shipped, PR 102 (test note PR 106) | `scripts/test_ids.mjs:56-67`
 - Sign-in item of `ideas.md` (only one found): signed-out `/api/interviews`, and HEAD on health | shipped, PR 131 | `functions/api/health.js:22`
 - Audit F1, year field at 200% text | shipped, PR 132 (not re-measured) | `site/css/entries.css:59-60`
