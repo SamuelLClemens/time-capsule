@@ -5,20 +5,19 @@ Line format: item | status | proof | home. Faults 1 and 2 were fixed on 2026-12-
 numbers of the others stay as they were.
 
 ## Open small fixes, no owner decision, ranked by user harm
-3. Home bubble overlaps the roof at 1440 px, English, 200% text (51.4 px in `HANDOFF.md`) | open | `scripts/screens/first_view_test.py:97` skips this case | A2 (reopen)
-4. 404 page and old cream screens (those built by `screen()`) sit under a sky-coloured bar | open | `site/404.html:7` sky colour, `site/404.html:12-14` old stylesheets; `site/index.html:7` | later (seaside rest)
-5. Three needless exports left from B4-M1 | open | `site/js/lib/ask.js:5`, `site/js/lib/store.js:55` and `:116` | later
-6. Signed in, a waiting story, then an unusable date or empty box, then leaving the screen: the words stay on the device until Save is pressed again | open (read from code and a probe) | `site/js/screens/entry.js` `keep` | later
-7. A story refused on reconnect (for example 400) still says "will go online" | open (older behaviour) | `site/js/lib/store.js` `syncDrafts` sends `tc:synced` only when something arrived | later
+Items 3 to 7 were fixed on 2026-12-28 (see Shipped); the numbers below stay.
+8. A story deleted for good while its photos still wait: the refused photos stay on the device, and only that story's screen shows the notice | open | `site/js/lib/photo-queue.js` `flushPhotos` | later
+9. My stories says "Waiting to be saved online" for a draft where Save was never pressed | open (read from code) | `site/js/screens/timeline.js` | later
+10. An Undo between the file delete and the row delete of a purge can still lose photos (two stores, not atomic) | open (small window) | `functions/_lib/purge.js` | later
 
 ## Other open items
 - B4-IDS, create: a free id answers 201, a taken one 404 | open (accepted: ids are random 128-bit) | `scripts/test_ids.mjs:74` | later
 - Photo Undo for "Remove this photo" | open | `site/js/screens/entry-photos.js:80` deletes at once; `functions/_lib/media.js:189-190` erases file and row; `migrations/0006_media.sql` has no `deleted_at` | later (needs a schema change, so a live yes)
-- Photos on the timeline | open | `site/js/screens/timeline.js:35-44` draws date, words and note only | later
 - Audit F4, desktop width: My stories and story pages use one column | open | `site/css/entries.css:16` | later (Group C)
 - Photos total over 40 MB are left out of the download; `account.exportBody` says "every story" and not this | open | `functions/_lib/account.js:16`, `site/data/i18n/en.json:154` | needs the owner (HANDOFF)
 - `signin.why` promises an email code; the owner chose Google only | open | `site/data/i18n/en.json:71`, `sign-in-and-saving.md` answer 1 | needs the owner (HANDOFF says wait)
 - `delete.m2` says the provider record stays, also where removal is set up | open | `en.json:173`, `functions/_lib/account.js:200-201` | needs the owner
+- No per-account limit on stories or storage (security review 2026-12-28) | open | `functions/_lib/entries.js`, `media.js` | needs the owner (the limit values)
 - `rotateSession` has no caller | open | `functions/_lib/session.js:101` | later (with B4-WRITER)
 - Interview started from an uploaded photo | open | `functions/_lib/interview_rules.js:15` has a `photo` trigger; `site/js/screens/interview.js` has no photo | later
 - Saved voice clip, later upload, own speech-to-text | open (on-device dropped 2026-12-22) | `CLAUDE.md:21` "no voice clip is stored" | later
@@ -32,6 +31,11 @@ numbers of the others stay as they were.
 - Real-phone proof of updates, speed, photos, voice; rollback drill | unknown (needs a phone and the live site) | `ideas.md` | needs the owner
 
 ## Shipped
+- Items 3 and 4 (bubble and roof at large text; browser bar colour) | shipped 2026-12-28, PR 172 | `scripts/screens/first_view_test.py`
+- Items 5 to 7 (exports; unsent words; refused story) | shipped 2026-12-28, PR 172 | `scripts/screens/story_flow.py`
+- Photos on the timeline | shipped 2026-12-28, PR 172 | `scripts/screens/photo_flow.py`
+- Security review: queued photos kept, AI allowance, removed address signed out | shipped, PR 171 (`34a369e`)
+- Security review: purge spares a restored story; upload needs a declared size | shipped, PR 172 | `scripts/test_purge.mjs`, `test_media.mjs`
 - Fault 1, words typed after an offline save are sent on reconnect | shipped, branch `fix/b4-offline-words-keep` | `scripts/screens/story_flow.py` (`offline_then_more`)
 - Fault 2, a refused "Keep" is shown beside the button and scrolled into view | shipped, branch `fix/b4-offline-words-keep` | `scripts/screens/story_ai_flow.py` (`lone_refused_keep`)
 - B4-IDS, read, change and delete of a foreign id answer like a missing one | shipped, PR 102 (test note PR 106) | `scripts/test_ids.mjs:56-67`

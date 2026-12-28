@@ -39,6 +39,8 @@
   white-space: pre-line;
 }
 .entry-link__note { color: var(--ink-soft); font-size: var(--text-s); }
+.entry-link__photos { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.entry-link__photo { inline-size: 5rem; block-size: 5rem; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-2); }
 
 /* Undo bar after a delete: it stays until it is used */
 .undo {

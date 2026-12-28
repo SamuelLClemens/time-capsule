@@ -179,14 +179,15 @@ export async function listCollections(env, user, profileId) {
 }
 
 /**
- * The timeline: a profile's live entries, newest event first. Each carries an excerpt, not the whole text.
+ * The timeline: a profile's live entries, newest event first. Each carries an excerpt, not the whole text, and the
+ * ids of its photos (ids only; the files are read through the ownership-checked media route).
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {string} profileId  The profile.
  * @param {number} limit  At most this many (1 to 100).
  * @param {number} offset  Skip this many.
  * @param {string | null} [collectionId]  Only this collection's entries (it must belong to the same profile, else the list is empty).
- * @returns {Promise<(Omit<Entry, 'text'> & { excerpt: string })[] | null>}  The entries, or null when the profile is not theirs.
+ * @returns {Promise<(Omit<Entry, 'text'> & { excerpt: string, photos: string[] })[] | null>}  The entries, or null when the profile is not theirs.
  */
 export async function listEntries(env, user, profileId, limit, offset, collectionId = null) {
   if (!(await canAccess(env, user, 'profile', profileId, 'read'))) return null;
@@ -194,7 +195,12 @@ export async function listEntries(env, user, profileId, limit, offset, collectio
     'SELECT id, profile_id, collection_id, kind, occurred_at, substr(text, 1, 300) AS excerpt, language, lat, lng, place, created_at, updated_at, deleted_at '
     + 'FROM entries WHERE profile_id = ?1 AND deleted_at IS NULL AND (?4 IS NULL OR collection_id = ?4) ORDER BY occurred_at DESC, created_at DESC, id DESC LIMIT ?2 OFFSET ?3',
   ).bind(profileId, limit, offset, collectionId).all();
-  return /** @type {any} */ (results);
+  // One bound value (a JSON list) for any page size: D1 limits how many parameters a query may have. The ids come
+  // from the rows above, so they are all this person's own stories.
+  const { results: media } = await db(env).prepare(
+    "SELECT id, entry_id FROM media WHERE kind = 'photo' AND entry_id IN (SELECT value FROM json_each(?)) ORDER BY created_at, id",
+  ).bind(JSON.stringify(results.map((r) => r.id))).all();
+  return /** @type {any} */ (results.map((r) => ({ ...r, photos: media.filter((m) => m.entry_id === r.id).map((m) => m.id) })));
 }
 
 /**
@@ -302,21 +308,24 @@ export async function deleteEntry(env, user, id) {
 
 /**
  * Delete one story for good: the entry and every version are erased now (this is what "off the record" uses for
- * a finished story; an interview answer and its recording follow with the interview slice). Works on a live or a
- * soft-deleted entry. Nothing can be undone afterwards.
+ * a finished story; an interview answer and its recording follow with the interview slice). Works only on a story
+ * already deleted (soft delete), so one brought back with Undo is never erased. Nothing can be undone afterwards.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {string} id  The entry id.
- * @returns {Promise<boolean>}  True when it existed, was theirs, and is now gone.
+ * @returns {Promise<'purged' | 'not_found' | 'not_deleted'>}  'not_found' when missing or not theirs.
  */
 export async function purgeEntry(env, user, id) {
-  if (!(await canAccess(env, user, 'entry', id, 'write'))) return false;
+  if (!(await canAccess(env, user, 'entry', id, 'write'))) return 'not_found';
+  const row = await db(env).prepare('SELECT deleted_at FROM entries WHERE id = ?').bind(id).first();
+  if (!row) return 'not_found';
+  if (row.deleted_at === null) return 'not_deleted';
   await eraseEntryMedia(env, id);
   await db(env).batch([
-    db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
-    db(env).prepare('DELETE FROM entries WHERE id = ?').bind(id),
+    db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ? AND EXISTS (SELECT 1 FROM entries WHERE id = ? AND deleted_at IS NOT NULL)').bind(id, id),
+    db(env).prepare('DELETE FROM entries WHERE id = ? AND deleted_at IS NOT NULL').bind(id),
   ]);
-  return true;
+  return (await db(env).prepare('SELECT 1 AS n FROM entries WHERE id = ?').bind(id).first()) ? 'not_deleted' : 'purged';
 }
 
 /**

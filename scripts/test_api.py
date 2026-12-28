@@ -348,7 +348,10 @@ def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
     check("it cannot be undone", a.call("POST", f"/api/entries/{eb}/undelete", {})[0] == 404)
     check("its rows are gone from the database, versions included",
           db_count(persist, "SELECT COUNT(*) FROM entries WHERE id = ?", eb) == 0 and db_count(persist, "SELECT COUNT(*) FROM entry_versions WHERE entry_id = ?", eb) == 0)
-    check("A removes a live story for good, and it leaves the timeline", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 200
+    check("a live story cannot be deleted for good (409), and it stays", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 409
+          and a.call("GET", f"/api/entries/{ek}")[0] == 200)
+    check("A deletes it, then removes it for good, and it leaves the timeline", a.call("DELETE", f"/api/entries/{ek}")[0] == 200
+          and a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 200
           and ek not in [e["id"] for e in a.call("GET", f"/api/entries?profile={child}")[1]["entries"]])
     check("purging twice is 404", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 404)
     check("B's story is untouched by A's purges", b.call("GET", f"/api/entries/{b_entry}")[0] == 200)
@@ -601,8 +604,14 @@ def media_tests(port, persist, a, b, pa):
     check("B gets 404 for A's photo, the same as for a missing one", status == 404 and raw_get(b, f"/api/media/{new_id()}")[0] == 404)
     check("A lists the story's two photos", len(a.call("GET", f"/api/media?entry={entry}")[1]["photos"]) == 2)
     check("B cannot list A's story's photos (404)", b.call("GET", f"/api/media?entry={entry}")[0] == 404)
+    listed = lambda: next(e for e in a.call("GET", f"/api/entries?profile={pa}&limit=100")[1]["entries"] if e["id"] == entry)
+    check("A's timeline names the story's photo ids, oldest first, and nothing else about them", sorted(listed().get("photos", [])) == sorted([p1, p2]))
+    mine = json.dumps(b.call("GET", "/api/entries?limit=100")[1])
+    status, refused = b.call("GET", f"/api/entries?profile={pa}")
+    check("B's timeline gets nothing of A's photos (own list, and 404 for A's profile)", p1 not in mine and p2 not in mine and status == 404 and p1 not in json.dumps(refused))
     check("B cannot delete A's photo (404)", b.call("DELETE", f"/api/media/{p1}")[0] == 404 and raw_get(a, f"/api/media/{p1}")[0] == 200)
     check("A deletes one photo", a.call("DELETE", f"/api/media/{p2}")[0] == 200 and raw_get(a, f"/api/media/{p2}")[0] == 404 and r2_objects(persist) == before + 1)
+    check("a removed photo leaves the timeline", listed().get("photos") == [p1])
     a.call("DELETE", f"/api/entries/{entry}")
     check("a soft-deleted story keeps its photo for Undo", raw_get(a, f"/api/media/{p1}")[0] == 200)
     check("delete for good erases the story, its photo row and its object", a.call("POST", f"/api/entries/{entry}/purge")[0] in (200, 204)

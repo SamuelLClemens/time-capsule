@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
  * Multipart form: `file` (a JPEG), `entry_id`, `id` (client-chosen, so a retry changes nothing), and optionally
  * `taken_at`, and `lat` with `lng` (only when the person chose to keep the place).
  * @param {{ request: Request, env: import('../../_lib/db.js').Env }} context  The Pages Functions context.
- * @returns {Promise<Response>}  The photo (201 new, 200 repeat), 400, 401, 403, 404, 413, 429, or 503.
+ * @returns {Promise<Response>}  The photo (201 new, 200 repeat), 400, 401, 403, 404, 411, 413, 429, or 503.
  */
 export async function onRequestPost({ request, env }) {
   const user = await requireUser(env, request);
@@ -31,7 +31,9 @@ export async function onRequestPost({ request, env }) {
   if (bad) return bad;
   const limited = await rateLimit(env, request, 'media');
   if (limited) return limited;
-  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_PHOTO_BYTES + 4096) return json({ error: 'too_large' }, 413);
+  const length = request.headers.get('Content-Length') ?? '';
+  if (!/^\d+$/.test(length)) return json({ error: 'length_required' }, 411); // no declared size, nothing is read
+  if (Number(length) > MAX_PHOTO_BYTES + 4096) return json({ error: 'too_large' }, 413);
   const form = await request.formData().catch(() => null);
   const file = form?.get('file');
   const entry = cleanId(form?.get('entry_id'));

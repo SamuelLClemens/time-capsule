@@ -118,7 +118,7 @@
   --seaside-scene: clamp(190px, 22vw, 320px);   /* the art does not grow with the text size */
   --seaside-overlap: clamp(138px, calc(20em - 294px), 188px);                     /* how far the question sits above the foot of the scene */
   --seaside-overlap-narrow: 172px;
-  --seaside-ask-inset: clamp(40px, calc(100% - 11em), 140px);
+  --seaside-ask-inset: clamp(40px, calc(100% - 11em), calc(var(--seaside-scene) * 14 / 19));   /* up to the house's end edge, which grows with the scene */
   --seaside-tail: 52px;
   --seaside-tide: 28px;
   --seaside-radius: 8px;

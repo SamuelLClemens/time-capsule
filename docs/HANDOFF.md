@@ -1,24 +1,24 @@
-# Handoff: 2026-12-28 (be4now: words typed after an offline save are sent; a refused Keep is in view)
+# Handoff: 2026-12-28 (be4now: open faults, security review fixes, photos on the timeline)
 
 ## Shipped
-- Open faults 1 and 2 | `fix/b4-offline-words-keep` | PR 168 merged (`9047af5`), live.
-- The same PR: "The project in one minute" in the playbook, older text moved to `docs/PLAYBOOK-ARCHIVE.md`,
-  and the owner's answers of 2026-12-27 in `docs/plan/decisions.md`.
+- PR 168 (`9047af5`): words typed after an offline save are sent; a refused Keep is in view. Live check 24/24.
+- PR 171 (`34a369e`): queued photos are kept, AI allowance counted correctly, a removed address is signed out.
+- PR 172 (`feat/b4-batch2`): findings 3 to 7, photos on the timeline, purge and upload hardening. NOT merged
+  in the 2026-12-28 window (one screen check failed on test timing; the re-run ends after the 14:40 UTC limit).
 
-## Verified (PR 168)
-- CI green (guards, screens). Locally 14 screen suites passed: `story_flow` 110/110, `story_ai_flow` 109/109,
-  `run.py` 1054/1054, axe 235/235. The new checks fail without the code they cover.
-- A checker tried to break it: refused Keep passed at 375 and 1440 px, 200% text and Hebrew night. It found
-  three faults in the first fix (all fixed); the last one, fixed after its final run, has its own test.
-- Live: check 24/24; `entry.js`, `store.js`, `story-ai.js`, `sw.js` and the manifest match the merge commit.
-- Not proven: the behaviour itself on the live site (sign-in is off), real phone, Safari, screen reader,
-  real network loss, two tabs, another account with a waiting story.
+## Verified
+- PR 171: CI green (guards, screens). PR 172: API 253/253, `test_*.mjs` and `check.py` pass locally; its
+  screen suites run in CI only (the local Chrome lock stayed busy). Merge it only when CI is green.
+- Security review 2026-12-28: code reading only; no cross-account access or committed secret found. Not
+  checked: diff, interview and story rules, most screens, `offline.js`, live configuration, dependencies.
+- Not proven: real phone, Safari, screen reader, the behaviour on the live site (sign-in is off), pictures of
+  the new timeline thumbnails and layout fixes (no screenshot was looked at), skip link ring (unknown).
+- Before sign-in is turned on: check `AUTH_ALLOWLIST`; an empty or wrong value signs everyone out.
 
 ## Still from before
 - Legal text (PR 163) stays a draft; new Hebrew needs native review.
 - Design is below the owner's bar of 85 (attempt 2 of 3): workspace `reports/be4now-design-2026-12-25/`.
-- Open faults: `docs/plan/open-findings-2026-12-27.md`; items 6 and 7 are new (unsent words after an unusable
-  date and leaving the screen; "will go online" after a refused upload).
+- Open faults: `docs/plan/open-findings-2026-12-27.md`; items 8 to 10 are new.
 - The order of work is in `docs/plan/next-2026-12-26.md`.
 
 ## What still stops be4now from being public
@@ -80,12 +80,13 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
 
 ## Open decisions (need the owner)
 1. Voice recordings against "no voice clip is stored", and consent per story | recommended: decide before any build.
+2. Limits per account on stories and photo storage | recommended: set them before sign-in opens.
 
 ## Next session prompt
 ```text
 Model: Sonnet. Effort: low. Open in: /Users/zim/Claude Code/time-capsule
-be4now project manager. Read CLAUDE.md, the playbook and docs/HANDOFF.md. Start no new slice: the CEO chat
-says to stop, and the owner answered "Not now" to the privacy text step. Wait for the next order from the
+be4now project manager. Read CLAUDE.md, the playbook and docs/HANDOFF.md. Start no new slice without an order;
+the owner answered "Not now" to the privacy text step. Ask the
 CEO chat (id: line 1 of ~/HQ/CEO-NOW.md). Out of scope without the owner's yes: voice storage, live
 database, DNS, accounts, the merged plan.
 ```

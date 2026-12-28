@@ -9,6 +9,8 @@ Against a stateful local stub (invented data, 127.0.0.1 only) it proves, in a re
   - with the box ticked the place from the original is sent (5 decimals);
   - the stored copy displays (the image decodes) with its date and an alt text, and Remove erases it;
   - for a child's profile the place box is absent;
+  - the timeline shows each story's photos, lazy loaded, from the media route, with a text alternative, and a
+    story without photos shows none; at 375 and 1440 px there is no sideways scroll;
   - 0 px sideways scroll and no tap target under 64 px with photos showing.
 Python 3.9, standard library only. Usage: python3 -I scripts/screens/photo_flow.py   (CHROME=/path to pick a browser)
 """
@@ -79,6 +81,10 @@ class Flow(story_flow.Flow):
             fields, blob = parse_multipart(self.rfile.read(n), self.headers.get("Content-Type", ""))
             PHOTOS[fields["id"]] = {"fields": fields, "bytes": blob}
             return self.send(200, {"photo": self.row(fields["id"])})
+        if path == "/api/entries" and self.command == "GET":  # like the real one: each story names its photo ids
+            rows = [{"id": e["id"], "occurred_at": e["occurred_at"], "excerpt": e["text"], "created_at": 1,
+                     "photos": [i for i, p in PHOTOS.items() if p["fields"].get("entry_id") == e["id"]]} for e in STORIES.values()]
+            return self.send(200, {"entries": rows + [{"id": "NOPHOTOSSTORY000", "occurred_at": "2001", "excerpt": "A made-up story without pictures.", "created_at": 1, "photos": []}]})
         if path == "/api/media":
             return self.send(200, {"photos": [self.row(i) for i in PHOTOS]})
         if path.startswith("/api/media/"):
@@ -204,7 +210,34 @@ def flow(cdp, base):
     cdp.value("document.querySelector('.photos__grid .btn--danger').click()")
     cdp.sleep(900)
     run.check("refused: removing empties the queue and the line goes", cdp.value(idb, wait=True) == 0 and "could not be added" not in cdp.value(grid))
+    # Waiting photos take places: with 20 waiting on the device, no more are accepted.
+    OFFLINE["status"] = 503
+    fill = ("new Promise((r) => { const q = indexedDB.open('be4now-outbox'); q.onsuccess = () => { const t = q.result.transaction('photos', 'readwrite'); const s = t.objectStore('photos');"
+            f" for (let i = 0; i < 20; i++) s.put({{ id: 'waiting-photo-' + (100 + i), entryId: {json.dumps(next(iter(STORIES)))}, blob: new Blob(['x']), takenAt: null, place: null, queuedAt: i }});"
+            " t.oncomplete = () => { window.dispatchEvent(new CustomEvent('tc:photos-synced')); r(true); }; }; })")
+    cdp.value(fill, wait=True)
+    cdp.sleep(900)
+    add_photo(cdp)
+    run.check("limit: waiting photos count toward the 20", "most photos" in cdp.value("document.querySelector('.status').textContent") and cdp.value(idb, wait=True) == 20)
+    cdp.value("new Promise((r) => { const q = indexedDB.open('be4now-outbox'); q.onsuccess = () => { const t = q.result.transaction('photos', 'readwrite'); t.objectStore('photos').clear(); t.oncomplete = () => { window.dispatchEvent(new CustomEvent('tc:photos-synced')); r(true); }; }; })", wait=True)
+    cdp.sleep(900)
     OFFLINE.update(on=False, status=503)
+    for width in (375, 1440):
+        run.set_env(cdp, width, "light", False)
+        story_flow.open_page(cdp, base, "timeline")
+        cdp.value("document.querySelector('.entry-link__photos')?.scrollIntoView()")
+        cdp.sleep(700)
+        imgs = cdp.value("[...document.querySelectorAll('.entry-link__photos img')].map((i) => [i.getAttribute('src'), i.alt, i.loading, i.naturalWidth > 0, i.getBoundingClientRect().width])") or []
+        want = sorted(f"/api/media/{i}" for i in PHOTOS)
+        run.check(f"timeline {width}px: every photo of the story is shown from the media route", sorted(i[0] for i in imgs) == want, str(imgs))
+        run.check(f"timeline {width}px: lazy, decoded, small, each with its own text alternative",
+                  bool(imgs) and all(i[2] == "lazy" and i[3] and 0 < i[4] <= 128 for i in imgs) and [i[1] for i in imgs] == [f"Photo {n} of {len(imgs)}" for n in range(1, len(imgs) + 1)], str(imgs))
+        run.check(f"timeline {width}px: a story without photos has no photo strip", cdp.value("document.querySelectorAll('.entry-link').length") == len(STORIES) + 1 and cdp.value("document.querySelectorAll('.entry-link__photos').length") == 1)
+        m = cdp.value(run.MEASURE)
+        run.check(f"timeline {width}px: sideways scroll 0 px, tap targets under 64 px = 0", m["sideways"] == 0 and not m["small"], json.dumps(m)[:300])
+        if len(sys.argv) > 1:
+            Path(f"{sys.argv[1]}.{width}.png").write_bytes(base64.b64decode(cdp.call("Page.captureScreenshot", format="png")["data"]))
+    run.set_env(cdp, 375, "light", False)
     run.USER["profiles"][0]["kind"] = "child"
     story_flow.open_page(cdp, base, f"entry?id={next(iter(STORIES))}")
     cdp.sleep(600)

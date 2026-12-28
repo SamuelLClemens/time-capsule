@@ -29,13 +29,16 @@ export async function purgeExpired(env, nowSeconds = Math.floor(Date.now() / 100
   const cutoff = nowSeconds - RETENTION_DAYS * 86400;
   const rows = await db(env).prepare('SELECT id FROM entries WHERE deleted_at IS NOT NULL AND deleted_at <= ? LIMIT 500').bind(cutoff).all();
   const ids = /** @type {{ id: string }[]} */ (rows.results ?? []).map((r) => r.id);
+  let erased = 0;
   for (const id of ids) {
-    await eraseEntryMedia(env, id); // photos first; a failure here keeps the story for the next run
+    await eraseEntryMedia(env, id, cutoff); // photos first; a failure here keeps the story for the next run
+    // Every step asks again whether the story is still deleted, as Undo may have arrived since the list was read.
     await db(env).batch([
-      db(env).prepare('INSERT OR IGNORE INTO purge_log (entry_id, purged_at) VALUES (?, ?)').bind(id, nowSeconds),
-      db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
+      db(env).prepare('INSERT OR IGNORE INTO purge_log (entry_id, purged_at) SELECT id, ? FROM entries WHERE id = ? AND deleted_at IS NOT NULL AND deleted_at <= ?').bind(nowSeconds, id, cutoff),
+      db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ? AND EXISTS (SELECT 1 FROM entries WHERE id = ? AND deleted_at IS NOT NULL AND deleted_at <= ?)').bind(id, id, cutoff),
       db(env).prepare('DELETE FROM entries WHERE id = ? AND deleted_at IS NOT NULL AND deleted_at <= ?').bind(id, cutoff),
     ]);
+    if (!(await db(env).prepare('SELECT 1 AS n FROM entries WHERE id = ?').bind(id).first())) erased += 1;
   }
-  return { erased: ids.length };
+  return { erased };
 }
