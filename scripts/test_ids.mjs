@@ -22,6 +22,7 @@ for (const u of ['a', 'b']) {
   sqlite.exec(`INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('${u}','${u}@test.invalid','test','${u}','en',${now})`);
   sqlite.exec(`INSERT INTO profiles (id, user_id, kind, name, locale, created_at) VALUES ('p${u}','${u}','adult','','en',${now})`);
 }
+env.AUTH_ALLOWLIST = 'a@test.invalid,b@test.invalid';
 const origin = 'https://be4now.test';
 const login = async (u) => /__Host-session=([^;]+)/.exec(await createSession(env, new Request(origin), u))[1];
 const tok = { a: await login('a'), b: await login('b') };

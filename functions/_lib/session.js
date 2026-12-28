@@ -1,4 +1,5 @@
 /** Sessions: a random cookie token whose SHA-256 is stored; `requireUser()` is the first line of every endpoint. */
+import { isAllowed } from './auth.js';
 import { randomToken, sha256Hex } from './crypto.js';
 
 /** @typedef {import('./db.js').Env} Env */
@@ -123,7 +124,7 @@ export async function endSession(env, request) {
 /**
  * @param {Env} env  The Functions environment.
  * @param {Request} request  The incoming request.
- * @returns {Promise<User | null>}  The signed-in user, or null (no cookie, unknown token or expired).
+ * @returns {Promise<User | null>}  The signed-in user, or null (no cookie, unknown token, expired, or no longer allowed).
  */
 export async function getUser(env, request) {
   const token = readCookie(request, 'session');
@@ -136,6 +137,11 @@ export async function getUser(env, request) {
     .bind(hash, now, now - ABSOLUTE_SECONDS)
     .first();
   if (!row) return null;
+  // The allowlist is asked on every request, so removing an address signs it out everywhere.
+  if (!isAllowed(env, String(row.email))) {
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(String(row.id)).run();
+    return null;
+  }
   if (Number(row.expires_at) - now < IDLE_SECONDS - REFRESH_AFTER_SECONDS) {
     // Activity moves the idle limit forward, never past the absolute one.
     await env.DB.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').bind(Math.min(now + IDLE_SECONDS, Number(row.created_at) + ABSOLUTE_SECONDS), hash).run();

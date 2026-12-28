@@ -10,6 +10,7 @@ import { ABSOLUTE_SECONDS, IDLE_SECONDS, createSession, endSession, getUser, req
 const { sqlite, env } = makeDb();
 sqlite.exec("INSERT INTO users (id, email, provider, provider_sub, locale, created_at) VALUES ('u1','a@test.invalid','test','a','en',0), ('u2','b@test.invalid','test','b','en',0)");
 
+env.AUTH_ALLOWLIST = 'a@test.invalid, b@test.invalid';
 let clock = 1_800_000_000;
 Date.now = () => clock * 1000;
 const DAY = 86400;
@@ -76,6 +77,19 @@ check('rotation keeps the sign-in time, so it cannot extend the 30 days',
   sqlite.prepare('SELECT created_at FROM sessions WHERE token_hash = ?').get(await sha256Hex(t3)).created_at === before);
 check('rotation without a live session issues nothing', (await rotateSession(env, req('nope'), user)) === null && (await rotateSession(env, req(), user)) === null);
 check('rotation refuses a session that belongs to someone else', (await rotateSession(env, req(t3), { id: 'u1', email: '', locale: 'en' })) === null);
+
+// An address taken off the allowlist loses every session at its next request
+const kept = tokenOf(await createSession(env, req(), 'u2'));
+const gone1 = tokenOf(await createSession(env, req(), 'u1'));
+const gone2 = tokenOf(await createSession(env, req(), 'u1'));
+env.AUTH_ALLOWLIST = 'B@test.invalid';
+check('a removed address is signed out at once', (await getUser(env, req(gone1))) === null);
+check('and all its sessions are deleted, on other devices too', rows().every((r) => r.user_id !== 'u1'));
+check('an address still on the list stays signed in', (await getUser(env, req(kept)))?.id === 'u2');
+env.AUTH_ALLOWLIST = '';
+check('an empty list lets nobody stay signed in', (await getUser(env, req(kept))) === null);
+env.AUTH_ALLOWLIST = 'a@test.invalid, b@test.invalid';
+check('adding the address back does not revive a deleted session', (await getUser(env, req(gone2))) === null);
 
 // Sign-out and clean-up
 const cleared = await endSession(env, req(t3));
