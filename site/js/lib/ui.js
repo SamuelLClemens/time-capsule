@@ -180,12 +180,26 @@ export function stripeArc() {
 }
 
 /**
+ * Give the browser bar the colour of the page under it: the sky on the seaside screens (the value written in
+ * index.html), the paper on the old ones (data-paper). Both schemes are set, so a day or night switch needs nothing.
+ * @returns {void}
+ */
+function paintBar() {
+  const paper = !document.querySelector('.seaside');
+  for (const meta of /** @type {NodeListOf<HTMLMetaElement>} */ (document.querySelectorAll('meta[name="theme-color"]'))) {
+    meta.dataset.sky ||= meta.content;
+    meta.content = (paper && meta.dataset.paper) || meta.dataset.sky;
+  }
+}
+
+/**
  * A screen has just opened: give the tab its own title and move the keyboard focus (and so the screen reader) to
  * the screen's heading. A screen that puts the focus somewhere better, such as the writing area, does so after this.
  * @param {string} title  The screen's heading, already translated.
  * @returns {void}
  */
 export function arrive(title) {
+  paintBar();
   const app = t('app.name');
   document.title = title === app ? app : `${title} - ${app}`;
   const heading = document.querySelector('h1');
