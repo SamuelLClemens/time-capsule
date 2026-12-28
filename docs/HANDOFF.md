@@ -63,7 +63,9 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
   do not build or enable storage yet).
 - "Build" means branch, tests and PR only. Each live database file, deploy setting, provider, account or cost
   needs its own yes.
-- The merged 2026-12-27 plan is NOT approved. Choices 4, 5 and 6 are open.
+- The merged 2026-12-27 plan is NOT approved. Its choices are answered (4: keep the recordings; 5: AI stays
+  at $0; 6: Hebrew serif shown in pictures); answers are not a build order.
+- 2026-12-27 or later, relayed by the CEO chat: the owner answered "Not now" to the privacy page text step.
 
 ## Traps
 - `gh pr merge --delete-branch` removes a linked worktree of the branch. GitHub removes the remote branch itself.
@@ -77,15 +79,13 @@ Before launch: run `/security-review` (not run yet). PR 158 (dependency bump) is
   by a helper was not run.
 
 ## Open decisions (need the owner)
-1. Choices 4, 5 and 6 of the merged plan | recommended: keep the plan unbuilt until answered.
-2. Voice recordings against "no voice clip is stored", and consent per story | recommended: decide before any build.
+1. Voice recordings against "no voice clip is stored", and consent per story | recommended: decide before any build.
 
 ## Next session prompt
 ```text
-Model: Sonnet. Effort: medium. Open in: /Users/zim/Claude Code/time-capsule
-be4now project manager. Read CLAUDE.md, the playbook, docs/HANDOFF.md and the 2026-12-27 part of
-docs/plan/decisions.md. Next slice, if the CEO confirms it: the text slice (operator name, info@be4now.com,
-untrue page sentences rewritten, en and he). Done when: merged on green CI, verified at 375 and 1440 px and
-live. Out of scope: voice storage, live database, DNS, accounts, the merged plan. A fresh checker checks.
-Report to the CEO session (id: line 1 of ~/HQ/CEO-NOW.md). Use the weekly limit in the CEO's latest note.
+Model: Sonnet. Effort: low. Open in: /Users/zim/Claude Code/time-capsule
+be4now project manager. Read CLAUDE.md, the playbook and docs/HANDOFF.md. Start no new slice: the CEO chat
+says to stop, and the owner answered "Not now" to the privacy text step. Wait for the next order from the
+CEO chat (id: line 1 of ~/HQ/CEO-NOW.md). Out of scope without the owner's yes: voice storage, live
+database, DNS, accounts, the merged plan.
 ```
