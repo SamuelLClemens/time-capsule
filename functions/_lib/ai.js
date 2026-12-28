@@ -8,8 +8,16 @@
 /** @typedef {import('./db.js').Env} Env */
 /**
  * @typedef {Object} AiClient
- * @property {(request: { system: string, messages: { role: 'user' | 'assistant', content: string }[], maxTokens: number }) => Promise<string>} complete  Returns the model's text; throws on any failure.
+ * @property {(request: { system: string, messages: { role: 'user' | 'assistant', content: string }[], maxTokens: number }) => Promise<string>} complete  Returns the model's text; throws on any failure; `billed` marks one after the provider answered.
  */
+
+/**
+ * @param {unknown} error  What a `complete` call threw.
+ * @returns {boolean}  True when no answer was received (network failure or non-2xx), so the call may be given back.
+ */
+export function refundable(error) {
+  return !(error instanceof Error && 'billed' in error);
+}
 
 /** Default model: the cheapest current one is plenty for one short question. The owner may change it (INTERVIEW_MODEL). */
 export const DEFAULT_MODEL = 'claude-haiku-5-5';
@@ -31,11 +39,16 @@ export function getAiClient(env) {
         body: JSON.stringify({ model, max_tokens: maxTokens, system, messages, thinking: { type: 'disabled' }, output_config: { effort: 'low' } }),
       });
       if (!res.ok) throw new Error(`model ${res.status}`);
-      const body = /** @type {{ stop_reason?: string, content?: { type: string, text?: string }[] }} */ (await res.json());
-      if (body.stop_reason === 'refusal') throw new Error('refusal');
-      const block = (body.content || []).find((b) => b.type === 'text');
-      if (!block || typeof block.text !== 'string') throw new Error('empty');
-      return block.text;
+      // From here the provider has answered, so the call was paid for whatever the answer holds.
+      try {
+        const body = /** @type {{ stop_reason?: string, content?: { type: string, text?: string }[] }} */ (await res.json());
+        if (body.stop_reason === 'refusal') throw new Error('refusal');
+        const block = (body.content || []).find((b) => b.type === 'text');
+        if (!block || typeof block.text !== 'string') throw new Error('empty');
+        return block.text;
+      } catch (error) {
+        throw Object.assign(error instanceof Error ? error : new Error('bad answer'), { billed: true });
+      }
     },
   };
 }
