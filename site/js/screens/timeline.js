@@ -28,8 +28,19 @@ function undoId() {
 }
 
 /**
- * One row of the list: the date, the first words, and an optional note.
- * @param {{ id: string, date: string, text: string, note?: string }} item
+ * The small pictures of one story, loaded only when they come near the screen.
+ * @param {string[]} ids  Photo ids, oldest first.
+ * @returns {HTMLElement}
+ */
+function photoStrip(ids) {
+  return el('span', { class: 'entry-link__photos' }, ids.map((id, i) => el('img', {
+    class: 'entry-link__photo', loading: 'lazy', alt: `${t('photos.alt')} ${i + 1} ${t('photos.of')} ${ids.length}`, src: `/api/media/${encodeURIComponent(id)}`,
+  })));
+}
+
+/**
+ * One row of the list: the date, the first words, the photos, and an optional note.
+ * @param {{ id: string, date: string, text: string, note?: string, photos?: string[] }} item
  * @returns {HTMLElement}
  */
 function row(item) {
@@ -37,6 +48,7 @@ function row(item) {
     el('span', { class: 'entry-link__date' }, [formatDate(item.date, getLanguage())]),
     el('span', { class: 'entry-link__text' }, [item.text]),
   ];
+  if (item.photos?.length) parts.push(photoStrip(item.photos));
   if (item.note) parts.push(el('span', { class: 'entry-link__note' }, [item.note]));
   return el('li', {}, [el('a', { class: 'entry-link', href: `#entry?id=${encodeURIComponent(item.id)}` }, parts)]);
 }
@@ -126,10 +138,10 @@ export async function render(root) {
     return;
   }
   const pending = new Set(listDrafts().filter((d) => d.kind === 'edit').map((d) => d.id));
-  /** @param {{ id: string, occurred_at: string, excerpt: string }[]} entries */
+  /** @param {import('../lib/api.js').EntrySummary[]} entries */
   const add = (entries) => {
     for (const e of entries) {
-      if (!shown.has(e.id)) list.append(row({ id: e.id, date: e.occurred_at, text: e.excerpt, note: pending.has(e.id) ? t('timeline.waiting') : undefined }));
+      if (!shown.has(e.id)) list.append(row({ id: e.id, date: e.occurred_at, text: e.excerpt, photos: e.photos, note: pending.has(e.id) ? t('timeline.waiting') : undefined }));
     }
   };
   add(first.data.entries);

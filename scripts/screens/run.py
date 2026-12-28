@@ -88,7 +88,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send(200, {"entries": TRIP_NOTES})
             if STATE["empty"]:
                 return self.send(200, {"entries": []})
-            return self.send(200, {"entries": [{"id": "ENTRY1", "occurred_at": "1990-05", "excerpt": ENTRY["text"], "created_at": 1}]})
+            return self.send(200, {"entries": [{"id": "ENTRY1", "occurred_at": "1990-05", "excerpt": ENTRY["text"], "created_at": 1, "photos": ["PHOTO1AAAAAAAAAAAAAAA", "PHOTO2AAAAAAAAAAAAAAA"]}]})
+        if path.startswith("/api/media/"):  # so the timeline's pictures are real elements for axe and the layout checks
+            return self.send(200, (SITE / "icons" / "icon-192.png").read_bytes(), "image/png")
         if path == "/api/interviews":
             return self.send(200, {"available": True})
         if path == "/api/collections":

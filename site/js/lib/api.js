@@ -21,6 +21,7 @@
  * @property {string} id
  * @property {string} occurred_at
  * @property {string} excerpt  The first 300 characters of the text.
+ * @property {string[]} [photos]  The ids of the story's photos, oldest first.
  * @property {string} collection_id
  * @property {number | null} lat  Present only when the person kept the place for this note.
  * @property {number | null} lng

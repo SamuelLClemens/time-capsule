@@ -179,14 +179,15 @@ export async function listCollections(env, user, profileId) {
 }
 
 /**
- * The timeline: a profile's live entries, newest event first. Each carries an excerpt, not the whole text.
+ * The timeline: a profile's live entries, newest event first. Each carries an excerpt, not the whole text, and the
+ * ids of its photos (ids only; the files are read through the ownership-checked media route).
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {string} profileId  The profile.
  * @param {number} limit  At most this many (1 to 100).
  * @param {number} offset  Skip this many.
  * @param {string | null} [collectionId]  Only this collection's entries (it must belong to the same profile, else the list is empty).
- * @returns {Promise<(Omit<Entry, 'text'> & { excerpt: string })[] | null>}  The entries, or null when the profile is not theirs.
+ * @returns {Promise<(Omit<Entry, 'text'> & { excerpt: string, photos: string[] })[] | null>}  The entries, or null when the profile is not theirs.
  */
 export async function listEntries(env, user, profileId, limit, offset, collectionId = null) {
   if (!(await canAccess(env, user, 'profile', profileId, 'read'))) return null;
@@ -194,7 +195,12 @@ export async function listEntries(env, user, profileId, limit, offset, collectio
     'SELECT id, profile_id, collection_id, kind, occurred_at, substr(text, 1, 300) AS excerpt, language, lat, lng, place, created_at, updated_at, deleted_at '
     + 'FROM entries WHERE profile_id = ?1 AND deleted_at IS NULL AND (?4 IS NULL OR collection_id = ?4) ORDER BY occurred_at DESC, created_at DESC, id DESC LIMIT ?2 OFFSET ?3',
   ).bind(profileId, limit, offset, collectionId).all();
-  return /** @type {any} */ (results);
+  // One bound value (a JSON list) for any page size: D1 limits how many parameters a query may have. The ids come
+  // from the rows above, so they are all this person's own stories.
+  const { results: media } = await db(env).prepare(
+    "SELECT id, entry_id FROM media WHERE kind = 'photo' AND entry_id IN (SELECT value FROM json_each(?)) ORDER BY created_at, id",
+  ).bind(JSON.stringify(results.map((r) => r.id))).all();
+  return /** @type {any} */ (results.map((r) => ({ ...r, photos: media.filter((m) => m.entry_id === r.id).map((m) => m.id) })));
 }
 
 /**
