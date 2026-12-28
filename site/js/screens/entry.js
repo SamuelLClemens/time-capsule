@@ -16,7 +16,7 @@ import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { land, seasideScreen } from '../lib/seaside.js';
 import { stopSpeaking } from '../lib/speak.js';
-import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, saveDraft, syncDrafts } from '../lib/store.js';
+import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, retryLater, saveDraft, syncDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
 import { button, el, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
@@ -114,7 +114,9 @@ export async function render(root) {
   let said = '';
   // A Save found no connection, so the story is promised to go online later: words typed from then on go with it.
   // Never for words written signed out, which are sent only after a yes.
-  let promised = !!kept && kept.state === 'pending' && !kept.error && !!kept.owner;
+  // Read from the draft as it is now: a background upload may have sent it while this screen was loading.
+  const waits = getDraft(id);
+  let promised = waits?.state === 'pending' && !waits.error && !!waits.owner;
   /** True while Save waits for its reply: what is typed then is not part of it. */
   let saving = false;
 
@@ -183,6 +185,8 @@ export async function render(root) {
     const emptied = !area.value.trim() && !onServer;
     if (heldDraft(id)?.error) promised = false; // the server refused it: only Save sends it again
     if (emptied) { promised = false; removeDraft(id); } else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: mayWait() ? 'pending' : 'open', saved, ...carry, ...mark });
+    // The date or the box may have been unusable when the connection came back: make sure another try is due.
+    if (!emptied && mayWait()) retryLater();
     // The photos hint and the line about the save must stay true when the words leave this device, or come back.
     if (!onServer && onDevice() !== was) photos.refresh(false, onDevice());
     if (emptied) { if (said && status.textContent === said) status.textContent = ''; return; }

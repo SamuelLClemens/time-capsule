@@ -8,6 +8,8 @@ numbers of the others stay as they were.
 3. Home bubble overlaps the roof at 1440 px, English, 200% text (51.4 px in `HANDOFF.md`) | open | `scripts/screens/first_view_test.py:97` skips this case | A2 (reopen)
 4. 404 page and old cream screens (those built by `screen()`) sit under a sky-coloured bar | open | `site/404.html:7` sky colour, `site/404.html:12-14` old stylesheets; `site/index.html:7` | later (seaside rest)
 5. Three needless exports left from B4-M1 | open | `site/js/lib/ask.js:5`, `site/js/lib/store.js:55` and `:116` | later
+6. Signed in, a waiting story, then an unusable date or empty box, then leaving the screen: the words stay on the device until Save is pressed again | open (read from code and a probe) | `site/js/screens/entry.js` `keep` | later
+7. A story refused on reconnect (for example 400) still says "will go online" | open (older behaviour) | `site/js/lib/store.js` `syncDrafts` sends `tc:synced` only when something arrived | later
 
 ## Other open items
 - B4-IDS, create: a free id answers 201, a taken one 404 | open (accepted: ids are random 128-bit) | `scripts/test_ids.mjs:74` | later

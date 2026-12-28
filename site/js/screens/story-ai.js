@@ -47,7 +47,7 @@ export function aiSection({ id, status, ensureSaved, hold }) {
   const request = /** @type {HTMLTextAreaElement} */ (el('textarea', { class: 'field__input', id: 'ai-request', rows: '3', 'aria-describedby': 'ai-request-hint' }));
   const host = el('div', { class: 'ai__host', 'aria-live': 'polite' });
   // A refused Keep, said again where the person is looking: the status line is then far above. Not announced twice.
-  const refused = el('p', { class: 'ai__ask', hidden: '' });
+  const refused = el('p', { class: 'ai__ask', hidden: '', 'aria-live': 'off' });
   /** Show why a Keep was refused, in view. @param {'keepStale' | 'keepFailed'} key  The message under "storyai". */
   const showRefused = (key) => {
     refused.textContent = t(`storyai.${key}`);

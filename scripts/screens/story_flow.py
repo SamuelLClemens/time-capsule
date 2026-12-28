@@ -544,6 +544,48 @@ def offline_then_more(cdp, base):
     run.check("offline more: words typed during a background upload reach the server", STORIES[ONE]["text"] == want, repr(STORIES[ONE]["text"]))
 
 
+def stale_and_broken(cdp, base):
+    """The promise follows the draft as it is now, and survives a moment when the date cannot be used."""
+    # The waiting story goes up while its screen is still loading: nothing more is promised.
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    NET["down"] = True
+    typed(cdp, " Saved offline.")
+    save(cdp)
+    go(cdp, "#home")
+    NET["down"] = False
+    # The screen waits for its second reply (a delayed one), while the upload goes through.
+    cdp.value("window.__real = window.fetch; window.fetch = (u, o) => String(u).includes('/api/suggestions') ? new Promise((r) => setTimeout(r, 4000)).then(() => window.__real(u, o)) : window.__real(u, o)")
+    cdp.value(f"location.hash = '#entry?id={ONE}'")
+    cdp.sleep(800)
+    cdp.value("window.dispatchEvent(new Event('online'))")
+    cdp.sleep(1500)
+    run.check("offline more: the upload finishes while the screen is still loading", "Saved offline." in STORIES[ONE]["text"] and not cdp.value("!!document.getElementById('story')"), STORIES[ONE]["text"])
+    cdp.sleep(4000)
+    cdp.value("window.fetch = window.__real")
+    change(cdp)
+    typed(cdp, " Never saved.")
+    cdp.value("window.dispatchEvent(new Event('online'))")
+    pause(cdp, 1500)
+    run.check("offline more: words typed after a background upload, without Save, are not sent", "Never saved." not in STORIES[ONE]["text"], STORIES[ONE]["text"])
+
+    # The year is unusable when the connection comes back, and is corrected afterwards.
+    fresh(cdp, base, f"entry?id={ONE}")
+    change(cdp)
+    NET["down"] = True
+    typed(cdp, " Saved offline.")
+    save(cdp)
+    year = "(v) => { const y = document.getElementById('year'); y.value = v; y.dispatchEvent(new Event('input', { bubbles: true })); }"
+    cdp.value(f"({year})('197')")
+    reconnect(cdp)
+    cdp.value(f"({year})('1971')")
+    for _ in range(100):
+        if STORIES[ONE]["occurred_at"].startswith("1971"):
+            break
+        cdp.sleep(250)
+    run.check("offline more: a date corrected after reconnect is still sent", STORIES[ONE]["occurred_at"].startswith("1971") and "Saved offline." in STORIES[ONE]["text"], json.dumps(STORIES[ONE]))
+
+
 def typed_during_save(cdp, base):
     """Words or a date changed while Save is on its way are not on the server, so the page must not say they are."""
     for what in ("words", "date"):
@@ -661,6 +703,7 @@ def main():
         two_stories(cdp, base, True)
         background_upload(cdp, base)
         offline_then_more(cdp, base)
+        stale_and_broken(cdp, base)
         skip_and_photo_hint(cdp, base)
     finally:
         stop_chrome(proc, profile)

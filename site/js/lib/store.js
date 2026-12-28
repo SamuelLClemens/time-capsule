@@ -365,6 +365,14 @@ export function syncDrafts() {
 }
 
 /**
+ * Make sure waiting words get another try, when none is due. For words that start to wait again without a Save.
+ * @returns {void}
+ */
+export function retryLater() {
+  if (!retryTimer) scheduleRetry(true);
+}
+
+/**
  * Try again later while uploads are failing for lack of a connection, or words still wait; back off up to five minutes.
  * @param {boolean} needed  True when some upload just failed to reach the server, or newer words wait.
  * @returns {void}
