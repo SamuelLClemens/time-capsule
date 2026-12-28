@@ -1,6 +1,7 @@
 // B4-PURGE: the 30-day job erases a story deleted 31 days ago and keeps one deleted 29 days ago or not deleted at all;
 // the log holds ids and a time only. In-memory database; no network, no live database. Run by scripts/test_api.py.
 import { makeDb } from './fake_d1.mjs';
+import { purgeEntry } from '../functions/_lib/entries.js';
 import { purgeExpired, RETENTION_DAYS } from '../functions/_lib/purge.js';
 
 const { sqlite, env } = makeDb();
@@ -54,4 +55,26 @@ const r3 = await purgeExpired(withBucket, now + 2 * day);
 check('with the bucket the story, its photo rows and its objects are erased', r3.erased >= 2 && !has('ph1') && !has('ph2')
   && sqlite.prepare("SELECT COUNT(*) AS n FROM media WHERE entry_id = 'ph1'").get().n === 0 && !objects.has('p/p/photos/m1.jpg') && !objects.has('p/p/photos/m2.jpg'));
 check('the photo of a story that is not deleted is untouched', objects.has('p/p/photos/keep.jpg') && sqlite.prepare("SELECT COUNT(*) AS n FROM media WHERE entry_id = 'phalive'").get().n === 1);
+// Undo arriving while the job runs, after it has listed the story: nothing of it may be erased or logged.
+add('race', now - 40 * day);
+photo('racem', 'race');
+objects.add('p/p/photos/racem.jpg');
+const restoring = { ...withBucket, DB: { ...env.DB, prepare: (sql) => (sql.startsWith('SELECT id FROM entries WHERE deleted_at') ? { bind: (...a) => ({ all: async () => {
+  const found = await env.DB.prepare(sql).bind(...a).all();
+  sqlite.exec("UPDATE entries SET deleted_at = NULL WHERE id = 'race'");
+  return found;
+} }) } : env.DB.prepare(sql)) } };
+const raced = await purgeExpired(restoring, now + 2 * day);
+check('restored mid-run: the story and its versions survive', has('race') && versions('race'));
+check('restored mid-run: its photo row and object survive', objects.has('p/p/photos/racem.jpg') && sqlite.prepare("SELECT 1 FROM media WHERE id = 'racem'").get() !== undefined);
+check('restored mid-run: not logged and not counted as erased', sqlite.prepare("SELECT 1 FROM purge_log WHERE entry_id = 'race'").get() === undefined && raced.erased === 0);
+
+// "Delete for good" works only on a story the person has already deleted.
+const user = { id: 'u', email: '', locale: 'en' };
+check('delete for good refuses a live story and erases nothing', (await purgeEntry(withBucket, user, 'race')) === 'not_deleted'
+  && has('race') && versions('race') && objects.has('p/p/photos/racem.jpg'));
+sqlite.exec(`UPDATE entries SET deleted_at = ${now} WHERE id = 'race'`);
+check('delete for good erases a deleted story, its versions and photo', (await purgeEntry(withBucket, user, 'race')) === 'purged'
+  && !has('race') && !versions('race') && !objects.has('p/p/photos/racem.jpg'));
+check('delete for good of a missing story', (await purgeEntry(withBucket, user, 'race')) === 'not_found');
 process.exit(failed ? 1 : 0);
