@@ -16,7 +16,7 @@ import { signInAvailable } from '../lib/availability.js';
 import { getLanguage, t } from '../lib/i18n.js';
 import { land, seasideScreen } from '../lib/seaside.js';
 import { stopSpeaking } from '../lib/speak.js';
-import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, retryLater, saveDraft, syncDrafts } from '../lib/store.js';
+import { adoptDraft, getDraft, heldDraft, isDurable, newEntryId, openNewDraft, removeDraft, retryLater, saveDraft, settleDrafts, syncDrafts } from '../lib/store.js';
 import { claimPanel } from './signin.js';
 import { button, el, statusLine } from '../lib/ui.js';
 import { micFor, speakerFor } from '../lib/voice-ui.js';
@@ -116,7 +116,9 @@ export async function render(root) {
   // Never for words written signed out, which are sent only after a yes.
   // Read from the draft as it is now: a background upload may have sent it while this screen was loading.
   const waits = getDraft(id);
-  let promised = waits?.state === 'pending' && !waits.error && !!waits.owner;
+  let promised = !!waits && (waits.state === 'pending' || !!waits.promised) && !waits.error && !!waits.owner;
+  /** The words of the last Save that found no connection: they still go if the box is emptied and left. */
+  let owed = promised ? waits?.promised ?? waits?.text ?? '' : '';
   /** True while Save waits for its reply: what is typed then is not part of it. */
   let saving = false;
 
@@ -183,8 +185,13 @@ export async function render(root) {
     const was = onDevice();
     const mark = guess ? { dateGuess: guess } : {};
     const emptied = !area.value.trim() && !onServer;
-    if (heldDraft(id)?.error) promised = false; // the server refused it: only Save sends it again
-    if (emptied) { promised = false; removeDraft(id); } else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: mayWait() ? 'pending' : 'open', saved, ...carry, ...mark });
+    const error = heldDraft(id)?.error;
+    if (error) promised = false; // the server refused it: only Save sends it again
+    const wait = mayWait();
+    // Held back only by what is on screen: the draft remembers the promise, for when the person leaves.
+    const held = promised && !wait && owed ? { promised: owed } : {};
+    // A new story emptied is removed; the promise still stands for words typed after it.
+    if (emptied) removeDraft(id); else saveDraft({ id, kind: onServer ? 'edit' : 'new', text: area.value, date, language: lang, state: wait ? 'pending' : 'open', saved, ...carry, ...mark, ...held, ...(error ? { error } : {}) });
     // The date or the box may have been unusable when the connection came back: make sure another try is due.
     if (!emptied && mayWait()) retryLater();
     // The photos hint and the line about the save must stay true when the words leave this device, or come back.
@@ -317,8 +324,11 @@ export async function render(root) {
     const result = results[id] ?? (heldDraft(id) ? 'offline' : 'saved');
     const draft = heldDraft(id);
     promised = result === 'offline' && !!draft?.owner;
+    owed = promised ? sent : '';
     // Words typed while the reply was awaited are part of the same promise.
-    if (draft && draft.state === 'open' && mayWait()) saveDraft({ ...draft, state: 'pending' });
+    if (promised && draft && draft.state === 'open') saveDraft(mayWait() ? { ...draft, state: 'pending' } : { ...draft, promised: owed });
+    // The person left while the reply was on its way: nothing on that screen holds the words back now.
+    if (left && settleDrafts(id)) syncDrafts();
     if (result === 'saved') {
       onServer = true;
       del.hidden = false;
@@ -330,10 +340,22 @@ export async function render(root) {
     return result;
   };
 
-  /** A waiting story reached the server while this screen is open: the screen says so and treats it as stored. */
-  const synced = () => {
+  /**
+   * A waiting story reached the server, or was refused, while this screen is open: the screen says so.
+   * @param {Event} event  "tc:synced", with the outcome per draft id as its detail.
+   */
+  const synced = (event) => {
     if (!promised || saving) return;
+    // The server has the words of the last Save now: an older text must never go over newer ones.
+    if (/** @type {CustomEvent} */ (event).detail?.[id] === 'saved') owed = '';
     const draft = heldDraft(id);
+    if (draft?.error) {
+      promised = false;
+      status.textContent = said = t(isDurable() ? 'entry.saveError' : 'entry.notKept');
+      another.hidden = true;
+      save.classList.add('btn--primary');
+      return;
+    }
     if (draft && draft.kind !== 'edit') return; // another story was sent, not this one
     if (!draft && !area.value.trim()) return;
     onServer = true;
@@ -348,7 +370,10 @@ export async function render(root) {
     showVersions();
   };
   window.addEventListener('tc:synced', synced);
-  window.addEventListener('hashchange', () => { window.removeEventListener('tc:synced', synced); }, { once: true });
+  window.addEventListener('hashchange', () => {
+    window.removeEventListener('tc:synced', synced);
+    if (settleDrafts(id)) syncDrafts();
+  }, { once: true });
 
   save.addEventListener('click', async () => {
     save.disabled = true;
