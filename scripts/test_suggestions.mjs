@@ -108,6 +108,7 @@ check('points: a story with a self-harm word shows help and calls no model', awa
 check('points: a model failure gives the call back; past the allowance the model is not called', await (async () => { const c = calls(); const r = await makeSuggestions(env, A, { entry_id: e2, ...ok }, mock([new Error('model 500')])); const tiny = { ...env, INTERVIEW_MONTHLY_CALLS: '0' }; return r.error === 'unavailable' && calls() === c && (await makeSuggestions(tiny, A, { entry_id: e2, ...ok }, never)).error === 'allowance'; })());
 
 // ---- Cascade: points go with the story ----
+await deleteEntry(env, A, e1);
 await purgeEntry(env, A, e1);
 check('erase: purging the story removes its points (cascade); no orphan is left', sqlite.prepare('SELECT COUNT(*) AS n FROM suggestions WHERE entry_id = ?').get(e1).n === 0);
 
