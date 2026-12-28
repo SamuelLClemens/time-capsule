@@ -308,21 +308,24 @@ export async function deleteEntry(env, user, id) {
 
 /**
  * Delete one story for good: the entry and every version are erased now (this is what "off the record" uses for
- * a finished story; an interview answer and its recording follow with the interview slice). Works on a live or a
- * soft-deleted entry. Nothing can be undone afterwards.
+ * a finished story; an interview answer and its recording follow with the interview slice). Works only on a story
+ * already deleted (soft delete), so one brought back with Undo is never erased. Nothing can be undone afterwards.
  * @param {Env} env  The Functions environment.
  * @param {User} user  The signed-in user.
  * @param {string} id  The entry id.
- * @returns {Promise<boolean>}  True when it existed, was theirs, and is now gone.
+ * @returns {Promise<'purged' | 'not_found' | 'not_deleted'>}  'not_found' when missing or not theirs.
  */
 export async function purgeEntry(env, user, id) {
-  if (!(await canAccess(env, user, 'entry', id, 'write'))) return false;
+  if (!(await canAccess(env, user, 'entry', id, 'write'))) return 'not_found';
+  const row = await db(env).prepare('SELECT deleted_at FROM entries WHERE id = ?').bind(id).first();
+  if (!row) return 'not_found';
+  if (row.deleted_at === null) return 'not_deleted';
   await eraseEntryMedia(env, id);
   await db(env).batch([
-    db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ?').bind(id),
-    db(env).prepare('DELETE FROM entries WHERE id = ?').bind(id),
+    db(env).prepare('DELETE FROM entry_versions WHERE entry_id = ? AND EXISTS (SELECT 1 FROM entries WHERE id = ? AND deleted_at IS NOT NULL)').bind(id, id),
+    db(env).prepare('DELETE FROM entries WHERE id = ? AND deleted_at IS NOT NULL').bind(id),
   ]);
-  return true;
+  return (await db(env).prepare('SELECT 1 AS n FROM entries WHERE id = ?').bind(id).first()) ? 'not_deleted' : 'purged';
 }
 
 /**

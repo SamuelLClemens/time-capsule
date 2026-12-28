@@ -210,6 +210,17 @@ def flow(cdp, base):
     cdp.value("document.querySelector('.photos__grid .btn--danger').click()")
     cdp.sleep(900)
     run.check("refused: removing empties the queue and the line goes", cdp.value(idb, wait=True) == 0 and "could not be added" not in cdp.value(grid))
+    # Waiting photos take places: with 20 waiting on the device, no more are accepted.
+    OFFLINE["status"] = 503
+    fill = ("new Promise((r) => { const q = indexedDB.open('be4now-outbox'); q.onsuccess = () => { const t = q.result.transaction('photos', 'readwrite'); const s = t.objectStore('photos');"
+            f" for (let i = 0; i < 20; i++) s.put({{ id: 'waiting-photo-' + (100 + i), entryId: {json.dumps(next(iter(STORIES)))}, blob: new Blob(['x']), takenAt: null, place: null, queuedAt: i }});"
+            " t.oncomplete = () => { window.dispatchEvent(new CustomEvent('tc:photos-synced')); r(true); }; }; })")
+    cdp.value(fill, wait=True)
+    cdp.sleep(900)
+    add_photo(cdp)
+    run.check("limit: waiting photos count toward the 20", "most photos" in cdp.value("document.querySelector('.status').textContent") and cdp.value(idb, wait=True) == 20)
+    cdp.value("new Promise((r) => { const q = indexedDB.open('be4now-outbox'); q.onsuccess = () => { const t = q.result.transaction('photos', 'readwrite'); t.objectStore('photos').clear(); t.oncomplete = () => { window.dispatchEvent(new CustomEvent('tc:photos-synced')); r(true); }; }; })", wait=True)
+    cdp.sleep(900)
     OFFLINE.update(on=False, status=503)
     for width in (375, 1440):
         run.set_env(cdp, width, "light", False)

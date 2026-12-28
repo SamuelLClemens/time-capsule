@@ -348,7 +348,10 @@ def account_tests(port, persist, a, b, pa, pb, child, a_mail, c_mail):
     check("it cannot be undone", a.call("POST", f"/api/entries/{eb}/undelete", {})[0] == 404)
     check("its rows are gone from the database, versions included",
           db_count(persist, "SELECT COUNT(*) FROM entries WHERE id = ?", eb) == 0 and db_count(persist, "SELECT COUNT(*) FROM entry_versions WHERE entry_id = ?", eb) == 0)
-    check("A removes a live story for good, and it leaves the timeline", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 200
+    check("a live story cannot be deleted for good (409), and it stays", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 409
+          and a.call("GET", f"/api/entries/{ek}")[0] == 200)
+    check("A deletes it, then removes it for good, and it leaves the timeline", a.call("DELETE", f"/api/entries/{ek}")[0] == 200
+          and a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 200
           and ek not in [e["id"] for e in a.call("GET", f"/api/entries?profile={child}")[1]["entries"]])
     check("purging twice is 404", a.call("POST", f"/api/entries/{ek}/purge", {})[0] == 404)
     check("B's story is untouched by A's purges", b.call("GET", f"/api/entries/{b_entry}")[0] == 200)
